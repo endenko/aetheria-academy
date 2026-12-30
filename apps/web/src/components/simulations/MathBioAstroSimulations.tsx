@@ -1724,8 +1724,8 @@ export function ParametricMathSim({ slug, onTelemetry }: SimCallbacks & { slug: 
               </>
             )}
             <text x="18" y="26" fontSize="11" fontWeight="bold" fill="#426B57">━ y = aˣ (Hàm mũ)</text>
-            <text x="145" y="26" fontSize="11" fontWeight="bold" fill="#8C3B47">━ y = logₐ(x) (Logarit)</text>
-            <text x="315" y="26" fontSize="10.5" fontFamily="monospace" fill="#C99A43">--- y = x</text>
+            <text x="142" y="26" fontSize="11" fontWeight="bold" fill="#8C3B47">━ y = logₐ(x)</text>
+            <text x="242" y="26" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#C99A43">--- y = x</text>
           </svg>
         </div>
         <div className="lg:col-span-5 space-y-3">
@@ -2510,9 +2510,9 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
     // North-Pole top-down view: Sunlight arrives from LEFT -> left semicircle is DAY, right semicircle is NIGHT.
     // Earth rotates counter-clockwise: local solar noon (12:00) sits at angle PI (pointing directly at Sun on left).
     const cities = [
-      { name: "Hà Nội (UTC+7)", offset: 7, color: "#F6CD91" },
-      { name: "London (UTC+0)", offset: 0, color: "#A9D9EE" },
-      { name: "New York (UTC−5)", offset: -5, color: "#F3B8B8" },
+      { name: "Hà Nội (UTC+7)", shortName: "Hà Nội", offset: 7, color: "#F6CD91" },
+      { name: "London (UTC+0)", shortName: "London", offset: 0, color: "#A9D9EE" },
+      { name: "New York (UTC−5)", shortName: "New York", offset: -5, color: "#F3B8B8" },
     ];
     const cityStats = cities.map((c) => {
       const localH = ((utcHour + c.offset) % 24 + 24) % 24;
@@ -2573,7 +2573,7 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
                 <g key={c.name}>
                   <circle cx={c.cx} cy={c.cy} r="6.5" fill={c.color} stroke="#243447" strokeWidth="2" />
                   <text x={c.cx + (c.cx < 215 ? -10 : 10)} y={c.cy + 4} textAnchor={c.cx < 215 ? "end" : "start"} fill={c.color} fontSize="9.5" fontFamily="monospace" fontWeight="bold">
-                    {c.name.split(" ")[0]}
+                    {c.shortName}
                   </text>
                 </g>
               ))}
