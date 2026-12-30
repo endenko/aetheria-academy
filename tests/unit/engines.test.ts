@@ -137,7 +137,7 @@ describe("Aetheria Platform Catalog, Formula Engine, Curriculum & Assessment Eng
       expect(m.hotspots.length).toBeGreaterThanOrEqual(3);
     }
 
-    expect(Object.keys(PARAMETRIC_CHEMISTRY_MODELS).length).toBeGreaterThanOrEqual(15);
+    expect(Object.keys(PARAMETRIC_CHEMISTRY_MODELS).length).toBeGreaterThanOrEqual(21);
     for (const slug of Object.keys(PARAMETRIC_CHEMISTRY_MODELS)) {
       const res = evaluateParametricChemistry(slug);
       expect(Number.isFinite(res.output.primaryValue)).toBe(true);

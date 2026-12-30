@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/ChemistrySimulations.tsx": {
-    "mtime": 1798649570.661139,
-    "seen": 1798650109.956744,
-    "ast_hash": "ec35282da8fb0f473f87f3f63db5f3c1",
+    "mtime": 1798650642.487208,
+    "seen": 1798650973.6732333,
+    "ast_hash": "119009c17eb2cc3670ee2558588526f8",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/MathBioAstroSimulations.tsx": {
-    "mtime": 1798649949.816303,
-    "seen": 1798650109.9567466,
-    "ast_hash": "0988344805d69cf9a7255f63e9ad9479",
+    "mtime": 1798650780.799631,
+    "seen": 1798650973.6732357,
+    "ast_hash": "47484340355f53533501b85a7d5d279b",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/PhysicsSimulations.tsx": {
-    "mtime": 1798649911.7894824,
-    "seen": 1798650109.9567482,
-    "ast_hash": "7527da2cc4ef1e4bf3ccb7bbe6329087",
+    "mtime": 1798650857.9495707,
+    "seen": 1798650973.6732373,
+    "ast_hash": "504bbca9dac04b51fa32875aa0f6dc37",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/UniversalSimulationWorkspace.tsx": {
@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   "tests/unit/engines.test.ts": {
-    "mtime": 1798649971.9250145,
-    "seen": 1798650109.9611404,
-    "ast_hash": "52cb9c5c65a1b736a1a0b3b2ab45a4b5",
+    "mtime": 1798650868.8533657,
+    "seen": 1798650973.6774695,
+    "ast_hash": "360dc5e16557e76b327cb76e28c57198",
     "semantic_hash": ""
   },
   "tsconfig.base.json": {
@@ -1092,9 +1092,9 @@
     "semantic_hash": ""
   },
   "packages/chemistry-engine/src/parametric.ts": {
-    "mtime": 1798649570.6301372,
-    "seen": 1798650109.958597,
-    "ast_hash": "bcd2535ef445f2090d140095580e8239",
+    "mtime": 1798650583.838303,
+    "seen": 1798650973.6750689,
+    "ast_hash": "18507fa4dc5aa479d0f13e3b292e53fa",
     "semantic_hash": ""
   },
   "packages/educational-content/src/curriculum-lessons.ts": {

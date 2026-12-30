@@ -876,13 +876,27 @@ export function ParametricMathSim({ slug, onTelemetry }: SimCallbacks & { slug: 
   const [p3x, setP3x] = useState(3);
   const [p3y, setP3y] = useState(4);
   const [p3z, setP3z] = useState(3);
-  // 7. Calculus (Riemann Integral, Derivative Tangent) & Linear System
+  // 7. Calculus (Riemann Integral, Derivative Tangent, Limits), Algebra Scale, Linear, Exp/Log, Stats/Ratio/Pct
   const [riemannN, setRiemannN] = useState(8);
   const [derivX0, setDerivX0] = useState(1.5);
   const [m1, setM1] = useState(1.5);
   const [b1, setB1] = useState(-1);
   const [m2, setM2] = useState(-0.5);
   const [b2, setB2] = useState(3);
+  const [eqA, setEqA] = useState(2);
+  const [eqB, setEqB] = useState(3);
+  const [eqC, setEqC] = useState(11);
+  const [eqTestX, setEqTestX] = useState(2);
+  const [expBase, setExpBase] = useState(2);
+  const [expT, setExpT] = useState(1.5);
+  const [limCase, setLimCase] = useState<"sinc" | "hole">("sinc");
+  const [limZoom, setLimZoom] = useState(4);
+  const [propMode, setPropMode] = useState<"direct" | "inverse">("direct");
+  const [propX, setPropX] = useState(3);
+  const [propK, setPropK] = useState(12);
+  const [pctVal, setPctVal] = useState(35);
+  const [pctBase, setPctBase] = useState(200);
+  const [outlierVal, setOutlierVal] = useState(12);
 
   const telemetryRef = useRef(onTelemetry);
   telemetryRef.current = onTelemetry;
@@ -890,9 +904,16 @@ export function ParametricMathSim({ slug, onTelemetry }: SimCallbacks & { slug: 
   const isTrig = ["unit-circle", "sine-function", "cosine-function", "tangent-function"].includes(slug);
   const isVector = ["vectors-2d", "dot-product"].includes(slug);
   const isGauss = slug === "data-distribution";
-  const isProb = ["probability-lab", "statistics-explorer"].includes(slug);
+  const isStats = slug === "statistics-explorer";
+  const isProb = slug === "probability-lab";
   const isNumberLine = ["number-line", "negative-numbers"].includes(slug);
-  const isFraction = ["visual-fractions", "ratios-proportions", "percentages"].includes(slug);
+  const isFraction = slug === "visual-fractions";
+  const isRatio = slug === "ratios-proportions";
+  const isPercent = slug === "percentages";
+  const isLinearEq = slug === "linear-equation";
+  const isLinearFn = slug === "linear-function";
+  const isExpLog = ["exponential-function", "logarithm-function"].includes(slug);
+  const isLimits = slug === "limits-explorer";
   const isSeq = ["arithmetic-sequence", "geometric-sequence"].includes(slug);
   const isThales = ["thales-theorem", "similar-triangles"].includes(slug);
   const isCircleAngle = ["circle-geometry", "inscribed-angle"].includes(slug);
@@ -1558,23 +1579,407 @@ export function ParametricMathSim({ slug, onTelemetry }: SimCallbacks & { slug: 
     );
   }
 
+  if (isLinearEq) {
+    const lhs = eqA * eqTestX + eqB;
+    const rhs = eqC;
+    const diff = lhs - rhs;
+    const balanced = Math.abs(diff) < 0.05;
+    const tilt = Math.max(-18, Math.min(18, -diff * 1.4));
+    const exactSol = (eqC - eqB) / Math.max(1, eqA);
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-4">
+          <svg viewBox="0 0 420 245" className="w-full h-auto block" role="img" aria-label="Cân đĩa đại số giải phương trình bậc nhất ax + b = c">
+            {/* Fulcrum pedestal */}
+            <polygon points="210,126 184,205 236,205" fill="#C99A43" stroke="#243447" strokeWidth="2.5" />
+            <rect x="150" y="205" width="120" height="14" rx="5" fill="#74513C" />
+            {/* Tilting beam */}
+            <g transform={`translate(210, 126) rotate(${tilt})`}>
+              <rect x="-150" y="-7" width="300" height="14" rx="6" fill="#243447" stroke="#C99A43" strokeWidth="2" />
+              {/* Left pan: ax + b */}
+              <line x1="-124" y1="7" x2="-124" y2="38" stroke="#74513C" strokeWidth="2.5" />
+              <rect x="-164" y="38" width="80" height="10" rx="4" fill="#C99A43" />
+              {Array.from({ length: Math.min(5, Math.max(1, Math.round(eqA))) }).map((_, i) => (
+                <g key={i}>
+                  <rect x={-160 + i * 24} y="10" width="22" height="28" rx="4" fill="#426B57" stroke="#FFF8E7" strokeWidth="1.5" />
+                  <text x={-149 + i * 24} y="28" textAnchor="middle" fill="#FFF8E7" fontSize="11" fontWeight="bold">x</text>
+                </g>
+              ))}
+              <rect x="-156" y="-22" width="52" height="22" rx="5" fill="#F6CD91" stroke="#74513C" strokeWidth="1.5" />
+              <text x="-130" y="-7" textAnchor="middle" fill="#243447" fontSize="10.5" fontFamily="monospace" fontWeight="bold">+{eqB}</text>
+              {/* Right pan: c */}
+              <line x1="124" y1="7" x2="124" y2="38" stroke="#74513C" strokeWidth="2.5" />
+              <rect x="84" y="38" width="80" height="10" rx="4" fill="#C99A43" />
+              <rect x="96" y="4" width="56" height="34" rx="6" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="1.8" />
+              <text x="124" y="25" textAnchor="middle" fill="#FFF8E7" fontSize="13" fontFamily="monospace" fontWeight="bold">{eqC}</text>
+            </g>
+            <text x="210" y="26" textAnchor="middle" fontSize="13" fontFamily="monospace" fontWeight="bold" fill={balanced ? "#426B57" : "#8C3B47"}>
+              {balanced ? `✦ CÂN BẰNG! Nghiệm x = ${exactSol.toFixed(2)}` : `Vế trái = ${lhs.toFixed(1)} ${lhs > rhs ? ">" : "<"} Vế phải = ${rhs}`}
+            </text>
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-2.5">
+          <ParameterSlider label="Thử giá trị ẩn x" symbol="x" value={eqTestX} min={-4} max={10} step={0.5} onChange={setEqTestX} />
+          <ParameterSlider label="Hệ số a (số hộp x)" symbol="a" value={eqA} min={1} max={5} step={1} onChange={setEqA} />
+          <ParameterSlider label="Hằng số cộng b" symbol="b" value={eqB} min={0} max={10} step={1} onChange={setEqB} />
+          <ParameterSlider label="Vế phải c" symbol="c" value={eqC} min={1} max={25} step={1} onChange={setEqC} />
+          <AcademyCard className="p-3.5 space-y-2 font-mono text-xs sm:text-sm">
+            <MathFormula latex={`${eqA}x + ${eqB} = ${eqC} \\iff x = \\frac{${eqC} - ${eqB}}{${eqA}} = ${exactSol.toFixed(2)}`} displayMode />
+            <AcademyButton variant="primary" onClick={() => setEqTestX(Number(exactSol.toFixed(1)))} className="w-full">
+              Cân bằng tự động → đặt x = {exactSol.toFixed(2)}
+            </AcademyButton>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLinearFn) {
+    const a = m1;
+    const b = b1;
+    const toX = (x: number) => 200 + x * 28;
+    const toY = (y: number) => 130 - y * 22;
+    const angleDeg = ((Math.atan(a) * 180) / Math.PI).toFixed(1);
+    const xInt = Math.abs(a) > 1e-4 ? -b / a : null;
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+          <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label="Đồ thị hàm số bậc nhất y = ax + b với tam giác hệ số góc">
+            <line x1="16" y1="130" x2="384" y2="130" stroke="#243447" strokeOpacity="0.4" strokeWidth="2" />
+            <line x1="200" y1="15" x2="200" y2="245" stroke="#243447" strokeOpacity="0.4" strokeWidth="2" />
+            {/* Rise-over-run slope triangle from x=0 to x=1 */}
+            <polygon
+              points={`${toX(0)},${toY(b)} ${toX(1)},${toY(b)} ${toX(1)},${toY(a + b)}`}
+              fill="#F6CD91"
+              fillOpacity="0.55"
+              stroke="#C99A43"
+              strokeWidth="2"
+            />
+            <text x={toX(0.5)} y={toY(b) + 14} textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#74513C">Δx=1</text>
+            <text x={toX(1) + 22} y={(toY(b) + toY(a + b)) / 2 + 4} textAnchor="middle" fontSize="10" fontFamily="monospace" fontWeight="bold" fill="#8C3B47">Δy={a}</text>
+            {/* Main line y = ax + b */}
+            <line x1={toX(-6)} y1={toY(a * -6 + b)} x2={toX(6)} y2={toY(a * 6 + b)} stroke="#426B57" strokeWidth="3.5" />
+            {/* Intercepts */}
+            <circle cx={toX(0)} cy={toY(b)} r="6" fill="#C99A43" stroke="#243447" strokeWidth="2" />
+            <text x={toX(0) - 8} y={toY(b) - 8} textAnchor="end" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#243447">(0, {b})</text>
+            {xInt !== null && Math.abs(xInt) <= 6 && (
+              <>
+                <circle cx={toX(xInt)} cy={toY(0)} r="6" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
+                <text x={toX(xInt)} y={toY(0) + 18} textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#8C3B47">({xInt.toFixed(1)}, 0)</text>
+              </>
+            )}
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-3">
+          <ParameterSlider label="Hệ số góc (độ dốc a)" symbol="a" value={a} min={-3} max={3} step={0.5} onChange={setM1} />
+          <ParameterSlider label="Tung độ gốc b (giao Oy)" symbol="b" value={b} min={-4} max={4} step={0.5} onChange={setB1} />
+          <AcademyCard className="p-4 space-y-1.5 font-mono text-sm">
+            <MathFormula latex={`y = ${a}x ${b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`}`} displayMode />
+            <div>Góc nghiêng với Ox: <strong>{angleDeg}°</strong></div>
+            <div>Chiều biến thiên: <strong className="text-[#426B57]">{a > 0 ? "Đồng biến (đi lên)" : a < 0 ? "Nghịch biến (đi xuống)" : "Hàm hằng (nằm ngang)"}</strong></div>
+            <div>Giao trục Ox: <strong>{xInt !== null ? `x = ${xInt.toFixed(2)}` : "Song song Ox"}</strong></div>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isExpLog) {
+    const a = Math.abs(expBase - 1) < 0.05 ? 1.15 : expBase;
+    const toX = (x: number) => 200 + x * 32;
+    const toY = (y: number) => 135 - y * 24;
+    const expPts = Array.from({ length: 81 })
+      .map((_, i) => {
+        const x = -4 + i * 0.1;
+        const y = Math.pow(a, x);
+        return y <= 5.6 && y >= -5 ? `${toX(x).toFixed(1)},${toY(y).toFixed(1)}` : null;
+      })
+      .filter(Boolean)
+      .join(" ");
+    const logPts = Array.from({ length: 75 })
+      .map((_, i) => {
+        const x = 0.08 + i * 0.08;
+        const y = Math.log(x) / Math.log(a);
+        return y <= 5.6 && y >= -5 ? `${toX(x).toFixed(1)},${toY(y).toFixed(1)}` : null;
+      })
+      .filter(Boolean)
+      .join(" ");
+    const py = Math.pow(a, expT);
+    const inBounds = py <= 5.4 && py >= 0.08;
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+          <svg viewBox="0 0 400 265" className="w-full h-auto block" role="img" aria-label="Đồ thị đối xứng hàm số mũ và hàm số logarit qua đường phân giác y = x">
+            <line x1="16" y1="135" x2="384" y2="135" stroke="#243447" strokeOpacity="0.4" strokeWidth="2" />
+            <line x1="200" y1="15" x2="200" y2="250" stroke="#243447" strokeOpacity="0.4" strokeWidth="2" />
+            {/* Mirror line y = x */}
+            <line x1={toX(-4.5)} y1={toY(-4.5)} x2={toX(5)} y2={toY(5)} stroke="#C99A43" strokeWidth="2" strokeDasharray="5 4" />
+            <polyline points={expPts} fill="none" stroke="#426B57" strokeWidth="3.2" />
+            <polyline points={logPts} fill="none" stroke="#8C3B47" strokeWidth="3.2" />
+            {inBounds && (
+              <>
+                <line x1={toX(expT)} y1={toY(py)} x2={toX(py)} y2={toY(expT)} stroke="#C99A43" strokeWidth="1.5" strokeDasharray="3 3" />
+                <circle cx={toX(expT)} cy={toY(py)} r="6" fill="#426B57" stroke="#FFF8E7" strokeWidth="2" />
+                <circle cx={toX(py)} cy={toY(expT)} r="6" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
+              </>
+            )}
+            <text x="18" y="26" fontSize="11" fontWeight="bold" fill="#426B57">━ y = aˣ (Hàm mũ)</text>
+            <text x="145" y="26" fontSize="11" fontWeight="bold" fill="#8C3B47">━ y = logₐ(x) (Logarit)</text>
+            <text x="315" y="26" fontSize="10.5" fontFamily="monospace" fill="#C99A43">--- y = x</text>
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-3">
+          <ParameterSlider label="Cơ số a (a > 0, a ≠ 1)" symbol="a" value={expBase} min={0.3} max={3.5} step={0.1} onChange={setExpBase} />
+          <ParameterSlider label="Điểm khảo sát t" symbol="t" value={expT} min={-2} max={2.5} step={0.25} onChange={setExpT} />
+          <AcademyCard className="p-4 space-y-1.5 font-mono text-sm">
+            <MathFormula latex="y = a^x \iff x = \log_a(y)" displayMode />
+            <div>Trên hàm mũ: <strong className="text-[#426B57]">({expT.toFixed(2)}, {py.toFixed(2)})</strong></div>
+            <div>Điểm đối xứng trên logarit: <strong className="text-[#8C3B47]">({py.toFixed(2)}, {expT.toFixed(2)})</strong></div>
+            <div className="text-xs font-sans text-[#4A433B]">
+              {a > 1 ? "Vì a > 1 nên cả hai hàm đều ĐỒNG BIẾN và đối xứng gương qua đường thẳng y = x." : "Vì 0 < a < 1 nên cả hai hàm đều NGHỊCH BIẾN và vẫn đối xứng qua y = x!"}
+            </div>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLimits) {
+    const x0 = limCase === "sinc" ? 0 : 1;
+    const L = limCase === "sinc" ? 1 : 2;
+    const fn = (x: number) => (limCase === "sinc" ? (Math.abs(x) < 1e-6 ? 1 : Math.sin(x) / x) : x + 1);
+    const span = 3.2 / limZoom;
+    const delta = span * 0.22;
+    const toX = (x: number) => 210 + ((x - x0) / span) * 170;
+    const toY = (y: number) => 125 - ((y - L) / (span * 0.65)) * 88;
+    const curvePts = Array.from({ length: 81 })
+      .map((_, i) => {
+        const x = x0 - span + (i / 80) * (2 * span);
+        return `${toX(x).toFixed(1)},${Math.max(16, Math.min(234, toY(fn(x)))).toFixed(1)}`;
+      })
+      .join(" ");
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setLimCase("sinc")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${limCase === "sinc" ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"}`}
+          >
+            lim (sin x / x) khi x → 0 = 1
+          </button>
+          <button
+            type="button"
+            onClick={() => setLimCase("hole")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${limCase === "hole" ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"}`}
+          >
+            lim ((x² − 1)/(x − 1)) khi x → 1 = 2
+          </button>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+            <svg viewBox="0 0 420 250" className="w-full h-auto block" role="img" aria-label="Phóng to lân cận giới hạn hàm số tại điểm gián đoạn khử được">
+              {/* Target limit horizontal & vertical crosshairs */}
+              <line x1="20" y1="125" x2="400" y2="125" stroke="#C99A43" strokeDasharray="5 4" strokeWidth="1.8" />
+              <line x1="210" y1="16" x2="210" y2="234" stroke="#243447" strokeOpacity="0.3" strokeDasharray="4 4" />
+              <polyline points={curvePts} fill="none" stroke="#243447" strokeWidth="3.2" />
+              {/* Left & right approaching points */}
+              <circle cx={toX(x0 - delta)} cy={toY(fn(x0 - delta))} r="5.5" fill="#426B57" />
+              <circle cx={toX(x0 + delta)} cy={toY(fn(x0 + delta))} r="5.5" fill="#8C3B47" />
+              {/* Hollow discontinuity hole right at (x0, L) */}
+              <circle cx="210" cy="125" r="7" fill="#FFFDF7" stroke="#8C3B47" strokeWidth="3" />
+              <text x="224" y="114" fontSize="11.5" fontFamily="monospace" fontWeight="bold" fill="#8C3B47">Lỗ khuyết ({x0}, {L})</text>
+              <text x="210" y="24" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="#426B57">
+                Độ phóng đại kính lúp: {limZoom}× · Khoảng lân cận δ = ±{delta.toFixed(4)}
+              </text>
+            </svg>
+          </div>
+          <div className="lg:col-span-5 space-y-3">
+            <ParameterSlider label="Độ phóng đại vào điểm x₀" symbol="×" value={limZoom} min={1} max={40} step={1} unit="×" onChange={setLimZoom} />
+            <AcademyCard className="p-4 space-y-2 font-mono text-xs sm:text-sm">
+              <MathFormula latex={limCase === "sinc" ? "\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1" : "\\lim_{x \\to 1} \\frac{x^2 - 1}{x - 1} = 2"} displayMode />
+              <div>Giới hạn trái f({(x0 - delta).toFixed(4)}): <strong className="text-[#426B57]">{fn(x0 - delta).toFixed(6)}</strong></div>
+              <div>Giới hạn phải f({(x0 + delta).toFixed(4)}): <strong className="text-[#8C3B47]">{fn(x0 + delta).toFixed(6)}</strong></div>
+              <p className="text-xs font-sans text-[#4A433B]">
+                Dù hàm không xác định ngay tại x = {x0} (dạng 0/0), khi phóng to càng sát x₀ cả hai nhánh trái và phải đều hội tụ về đúng giá trị L = {L}!
+              </p>
+            </AcademyCard>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isStats) {
+    const baseData = [4, 5, 5, 6, 7, 7, 8, outlierVal];
+    const sorted = [...baseData].sort((a, b) => a - b);
+    const mean = sorted.reduce((s, v) => s + v, 0) / sorted.length;
+    const median = (sorted[3] + sorted[4]) / 2;
+    const q1 = (sorted[1] + sorted[2]) / 2;
+    const q3 = (sorted[5] + sorted[6]) / 2;
+    const stdDev = Math.sqrt(sorted.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / sorted.length);
+    const toX = (v: number) => 36 + (v / 30) * 340;
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-4">
+          <svg viewBox="0 0 410 225" className="w-full h-auto block" role="img" aria-label="Biểu đồ hộp Box Plot và ảnh hưởng của giá trị ngoại lai đến trung bình">
+            {/* Number axis 0..30 */}
+            <line x1="36" y1="168" x2="376" y2="168" stroke="#243447" strokeWidth="2.5" />
+            {[0, 5, 10, 15, 20, 25, 30].map((v) => (
+              <g key={v}>
+                <line x1={toX(v)} y1="163" x2={toX(v)} y2="174" stroke="#243447" strokeWidth="1.5" />
+                <text x={toX(v)} y="190" textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#243447">{v}</text>
+              </g>
+            ))}
+            {/* Whiskers & IQR Box (Q1 to Q3) */}
+            <line x1={toX(sorted[0])} y1="86" x2={toX(q1)} y2="86" stroke="#243447" strokeWidth="2.5" />
+            <line x1={toX(q3)} y1="86" x2={toX(sorted[sorted.length - 1])} y2="86" stroke="#243447" strokeWidth="2.5" />
+            <rect x={toX(q1)} y="58" width={Math.max(8, toX(q3) - toX(q1))} height="56" rx="6" fill="#A9D9EE" fillOpacity="0.6" stroke="#243447" strokeWidth="2.5" />
+            {/* Median line */}
+            <line x1={toX(median)} y1="54" x2={toX(median)} y2="118" stroke="#426B57" strokeWidth="4" />
+            <text x={toX(median)} y="46" textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#426B57">Trung vị {median.toFixed(1)}</text>
+            {/* Mean diamond marker */}
+            <polygon points={`${toX(mean)},122 ${toX(mean) + 7},130 ${toX(mean)},138 ${toX(mean) - 7},130`} fill="#8C3B47" />
+            <text x={toX(mean)} y="152" textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#8C3B47">TB x̄={mean.toFixed(1)}</text>
+            {/* Data dots including draggable outlier */}
+            {baseData.map((v, i) => (
+              <circle key={i} cx={toX(v)} cy={i === baseData.length - 1 ? 86 : 168} r={i === baseData.length - 1 ? 7.5 : 4.5} fill={i === baseData.length - 1 ? "#8C3B47" : "#C99A43"} stroke="#FFF8E7" strokeWidth="1.5" />
+            ))}
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-3">
+          <ParameterSlider label="Kéo giá trị thứ 8 (Tạo điểm ngoại lai!)" value={outlierVal} min={4} max={28} step={1} onChange={setOutlierVal} />
+          <AcademyCard className="p-4 space-y-1.5 font-mono text-sm">
+            <div>Mẫu số liệu: <strong>[{sorted.join(", ")}]</strong></div>
+            <div className="text-[#8C3B47]">Trung bình cộng x̄ = <strong>{mean.toFixed(2)}</strong></div>
+            <div className="text-[#426B57]">Trung vị M_e = <strong>{median.toFixed(2)}</strong> (IQR = {(q3 - q1).toFixed(2)})</div>
+            <div>Độ lệch chuẩn σ = <strong>{stdDev.toFixed(2)}</strong></div>
+            <p className="text-xs font-sans text-[#4A433B] pt-1">
+              Kéo giá trị thứ 8 lên 28 để thấy Trung bình cộng bị kéo lệch mạnh, còn Trung vị (đường xanh lá) gần như bất biến trước giá trị ngoại lai!
+            </p>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isRatio) {
+    const yVal = propMode === "direct" ? (propK / 4) * propX : propK / Math.max(0.5, propX);
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setPropMode("direct")} className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${propMode === "direct" ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"}`}>
+            Tỉ lệ thuận (y = k·x)
+          </button>
+          <button type="button" onClick={() => setPropMode("inverse")} className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${propMode === "inverse" ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"}`}>
+            Tỉ lệ nghịch (x · y = a không đổi)
+          </button>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-4">
+            <svg viewBox="0 0 380 220" className="w-full h-auto block" role="img" aria-label="Trực quan đại lượng tỉ lệ thuận và tỉ lệ nghịch">
+              {propMode === "direct" ? (
+                <>
+                  <text x="20" y="34" fontSize="12" fontWeight="bold" fill="#243447">Thanh x = {propX}</text>
+                  <rect x="20" y="46" width={Math.min(320, propX * 40)} height="32" rx="8" fill="#426B57" />
+                  <text x="20" y="114" fontSize="12" fontWeight="bold" fill="#8C3B47">Thanh y = {(propK / 4).toFixed(1)} · x = {yVal.toFixed(1)}</text>
+                  <rect x="20" y="126" width={Math.min(340, yVal * 12)} height="32" rx="8" fill="#C99A43" />
+                  <text x="190" y="196" textAnchor="middle" fontSize="11.5" fontFamily="monospace" fill="#243447">
+                    Tỉ số y / x = {(yVal / propX).toFixed(2)} luôn không đổi!
+                  </text>
+                </>
+              ) : (
+                <>
+                  <rect x="60" y={185 - Math.min(140, yVal * 14)} width={Math.min(240, propX * 32)} height={Math.min(140, yVal * 14)} rx="6" fill="#A9D9EE" fillOpacity="0.65" stroke="#243447" strokeWidth="2.8" />
+                  <text x={60 + Math.min(240, propX * 32) / 2} y={185 - Math.min(140, yVal * 14) / 2} textAnchor="middle" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="#243447">
+                    Diện tích x·y = {propK}
+                  </text>
+                  <text x="190" y="210" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="#8C3B47">
+                    Chiều rộng x = {propX} tăng → Chiều cao y = {yVal.toFixed(2)} giảm tương ứng!
+                  </text>
+                </>
+              )}
+            </svg>
+          </div>
+          <div className="lg:col-span-5 space-y-3">
+            <ParameterSlider label="Giá trị đại lượng x" symbol="x" value={propX} min={1} max={8} step={0.5} onChange={setPropX} />
+            <ParameterSlider label={propMode === "direct" ? "Hệ số tỉ lệ (4k)" : "Tích không đổi a = x·y"} value={propK} min={4} max={24} step={2} onChange={setPropK} />
+            <AcademyCard className="p-4 font-mono text-sm">
+              <MathFormula latex={propMode === "direct" ? "\\frac{y_1}{x_1} = \\frac{y_2}{x_2} = k" : "x_1 y_1 = x_2 y_2 = a"} displayMode />
+              <div className="mt-2">x = <strong>{propX}</strong> ⇒ y = <strong className="text-[#426B57]">{yVal.toFixed(2)}</strong></div>
+            </AcademyCard>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isPercent) {
+    const partAmount = (pctBase * pctVal) / 100;
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-6 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-4 space-y-3">
+          <div className="grid grid-cols-10 gap-1 max-w-[260px] mx-auto" aria-label={`Lưới 100 ô biểu diễn ${pctVal}%`}>
+            {Array.from({ length: 100 }).map((_, i) => (
+              <div key={i} className={`aspect-square rounded-[3px] border border-[#243447]/20 ${i < pctVal ? "bg-[#426B57]" : "bg-[#F4E4C1]/65"}`} />
+            ))}
+          </div>
+          <div className="text-center font-mono text-sm font-bold text-[#243447]">
+            {pctVal} / 100 ô = {pctVal}% = {(pctVal / 100).toFixed(2)}
+          </div>
+        </div>
+        <div className="lg:col-span-6 space-y-3">
+          <ParameterSlider label="Tỉ lệ phần trăm p%" symbol="%" value={pctVal} min={0} max={100} step={1} unit="%" onChange={setPctVal} />
+          <ParameterSlider label="Giá trị gốc (100%)" value={pctBase} min={50} max={1000} step={10} onChange={setPctBase} />
+          <AcademyCard className="p-4 space-y-1.5 font-mono text-sm">
+            <div>{pctVal}% của {pctBase} = <strong className="text-[#426B57]">{partAmount.toFixed(1)}</strong></div>
+            <div>Nếu TĂNG {pctVal}%: <strong>{(pctBase + partAmount).toFixed(1)}</strong></div>
+            <div>Nếu GIẢM {pctVal}%: <strong className="text-[#8C3B47]">{(pctBase - partAmount).toFixed(1)}</strong></div>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
   if (isFraction) {
     const gcd = (x: number, y: number): number => (y === 0 ? Math.abs(x) : gcd(y, x % y));
     const g = gcd(num, den);
     const pct = ((num / den) * 100).toFixed(1);
+    const sectorPaths = Array.from({ length: den }).map((_, i) => {
+      const a0 = (i / den) * Math.PI * 2 - Math.PI / 2;
+      const a1 = ((i + 1) / den) * Math.PI * 2 - Math.PI / 2;
+      const r = 64;
+      const x0 = 80 + r * Math.cos(a0), y0 = 80 + r * Math.sin(a0);
+      const x1 = 80 + r * Math.cos(a1), y1 = 80 + r * Math.sin(a1);
+      const large = 1 / den > 0.5 ? 1 : 0;
+      return {
+        d: den === 1 ? "" : `M 80 80 L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`,
+        filled: i < num,
+      };
+    });
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
         <div className="lg:col-span-6 rounded-2xl border border-[#C99A43]/55 bg-[#FFFDF7] p-5 space-y-4">
-          <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${Math.min(12, den)}, minmax(0, 1fr))` }}>
-            {Array.from({ length: den }).map((_, i) => (
-              <div
-                key={i}
-                className={`h-14 rounded-lg border-2 border-[#243447] ${i < num ? "bg-[#426B57]" : "bg-[#F4E4C1]/60"}`}
-              />
-            ))}
-          </div>
-          <div className="text-center font-mono text-sm text-[#243447]">
-            {num}/{den} = Tối giản <strong>{num / g}/{den / g}</strong> = <strong>{(num / den).toFixed(3)}</strong> = <strong>{pct}%</strong>
+          <div className="flex flex-col sm:flex-row items-center gap-4 justify-center">
+            <svg viewBox="0 0 160 160" className="w-36 h-36 shrink-0" role="img" aria-label={`Biểu đồ hình tròn phân số ${num}/${den}`}>
+              {den === 1 ? (
+                <circle cx="80" cy="80" r="64" fill={num >= 1 ? "#426B57" : "#F4E4C1"} stroke="#243447" strokeWidth="2.5" />
+              ) : (
+                sectorPaths.map((s, i) => (
+                  <path key={i} d={s.d} fill={s.filled ? "#426B57" : "#F4E4C1"} stroke="#243447" strokeWidth="2" />
+                ))
+              )}
+            </svg>
+            <div className="w-full space-y-2">
+              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.min(12, den)}, minmax(0, 1fr))` }}>
+                {Array.from({ length: den }).map((_, i) => (
+                  <div key={i} className={`h-10 rounded-md border-2 border-[#243447] ${i < num ? "bg-[#426B57]" : "bg-[#F4E4C1]/60"}`} />
+                ))}
+              </div>
+              <div className="text-center font-mono text-sm text-[#243447]">
+                {num}/{den} = Tối giản <strong>{num / g}/{den / g}</strong> = <strong>{(num / den).toFixed(3)}</strong> ({pct}%)
+              </div>
+            </div>
           </div>
         </div>
         <div className="lg:col-span-6 space-y-3">
@@ -1640,10 +2045,83 @@ export function BiologyModelSim({ slug }: { slug: string }) {
   const [controlVal, setControlVal] = useState(model.interactiveControl?.defaultValue ?? 70);
   const [p1, setP1] = useState<"AA" | "Aa" | "aa">("Aa");
   const [p2, setP2] = useState<"AA" | "Aa" | "aa">("Aa");
+  const [dnaSeq, setDnaSeq] = useState<string[]>(["T", "A", "C", "A", "A", "A", "C", "C", "G"]);
 
   const spot = model.hotspots.find((h) => h.id === selectedSpotId) ?? model.hotspots[0];
 
-  if (slug === "mendelian-inheritance" || slug === "basic-genetics") {
+  if (slug === "basic-genetics") {
+    const transcribe: Record<string, string> = { A: "U", T: "A", G: "C", C: "G" };
+    const codonTable: Record<string, string> = {
+      AUG: "Met (Mở đầu)", UUU: "Phe", UUC: "Phe", UUA: "Leu", UUG: "Leu",
+      GGC: "Gly", GGU: "Gly", GGA: "Gly", GGG: "Gly",
+      AAA: "Lys", AAG: "Lys", CCC: "Pro", CCU: "Pro", CCA: "Pro", CCG: "Pro",
+      GAA: "Glu", GAG: "Glu", UAA: "KẾT THÚC", UAG: "KẾT THÚC", UGA: "KẾT THÚC",
+    };
+    const mrna = dnaSeq.map((b) => transcribe[b] ?? "U");
+    const codons = [mrna.slice(0, 3).join(""), mrna.slice(3, 6).join(""), mrna.slice(6, 9).join("")];
+    const aminoAcids = codons.map((c) => codonTable[c] ?? `aa(${c})`);
+    const cycleBase = (idx: number) => {
+      const order = ["A", "T", "G", "C"];
+      setDnaSeq((prev) => prev.map((b, i) => (i === idx ? order[(order.indexOf(b) + 1) % 4] : b)));
+    };
+    const baseColor = (b: string) => (b === "A" ? "#426B57" : b === "T" || b === "U" ? "#8C3B47" : b === "G" ? "#C99A43" : "#3B74B8");
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { label: "Chuỗi chuẩn (Met–Phe–Gly)", seq: ["T", "A", "C", "A", "A", "A", "C", "C", "G"] },
+            { label: "Đột biến thay 1 cặp (Met–Lys–Pro)", seq: ["T", "A", "C", "T", "T", "T", "G", "G", "G"] },
+            { label: "Đột biến vô nghĩa (Mã Kết thúc sớm)", seq: ["T", "A", "C", "A", "T", "T", "C", "C", "G"] },
+          ].map((pr) => (
+            <button
+              key={pr.label}
+              type="button"
+              onClick={() => setDnaSeq(pr.seq)}
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#C99A43]/60 bg-[#FFF8E7] text-[#243447] hover:bg-[#F4E4C1] cursor-pointer"
+            >
+              {pr.label}
+            </button>
+          ))}
+        </div>
+        <div className="rounded-2xl border border-[#426B57]/55 bg-[#1B2838] p-4">
+          <svg viewBox="0 0 460 220" className="w-full h-auto block" role="img" aria-label="Học thuyết trung tâm: Phiên mã DNA sang mRNA và Dịch mã tạo chuỗi Protein">
+            <text x="16" y="34" fill="#A9D9EE" fontSize="11" fontFamily="monospace" fontWeight="bold">Mạch gốc DNA (3&apos;→5&apos;):</text>
+            <text x="16" y="106" fill="#F6CD91" fontSize="11" fontFamily="monospace" fontWeight="bold">Phiên mã mRNA (5&apos;→3&apos;):</text>
+            <text x="16" y="178" fill="#B8D8B2" fontSize="11" fontFamily="monospace" fontWeight="bold">Dịch mã Protein (Axit amin):</text>
+            {dnaSeq.map((b, i) => {
+              const bx = 42 + i * 44 + Math.floor(i / 3) * 14;
+              return (
+                <g key={i} onClick={() => cycleBase(i)} className="cursor-pointer">
+                  <rect x={bx} y="44" width="34" height="32" rx="7" fill={baseColor(b)} stroke="#FFF8E7" strokeWidth="1.6" />
+                  <text x={bx + 17} y="65" textAnchor="middle" fill="#FFF8E7" fontSize="13" fontFamily="monospace" fontWeight="bold">{b}</text>
+                  <line x1={bx + 17} y1="76" x2={bx + 17} y2="114" stroke="#F4E4C1" strokeOpacity="0.45" strokeDasharray="3 2" />
+                  <rect x={bx} y="114" width="34" height="32" rx="7" fill={baseColor(mrna[i])} stroke="#F6CD91" strokeWidth="1.6" />
+                  <text x={bx + 17} y="135" textAnchor="middle" fill="#FFF8E7" fontSize="13" fontFamily="monospace" fontWeight="bold">{mrna[i]}</text>
+                </g>
+              );
+            })}
+            {/* Amino Acid Beads */}
+            {aminoAcids.map((aa, ci) => {
+              const cx = 104 + ci * 146;
+              return (
+                <g key={ci}>
+                  {ci < 2 && <line x1={cx + 52} y1="196" x2={cx + 94} y2="196" stroke="#C99A43" strokeWidth="3.5" />}
+                  <rect x={cx - 52} y="182" width="104" height="28" rx="14" fill={aa === "KẾT THÚC" ? "#8C3B47" : "#426B57"} stroke="#FFF8E7" strokeWidth="1.8" />
+                  <text x={cx} y="200" textAnchor="middle" fill="#FFF8E7" fontSize="11" fontFamily="monospace" fontWeight="bold">{aa}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <p className="text-xs text-[#5A4636]">
+          ✦ Nhấp trực tiếp vào từng ô bazơ nitơ DNA (A, T, G, C) phía trên để tạo đột biến điểm và quan sát bộ ba mã sao mRNA cùng chuỗi axit amin thay đổi ngay lập tức!
+        </p>
+      </div>
+    );
+  }
+
+  if (slug === "mendelian-inheritance") {
     const punnett = computeMendelianPunnett(p1, p2);
     return (
       <div className="space-y-4">
@@ -1688,13 +2166,39 @@ export function BiologyModelSim({ slug }: { slug: string }) {
 
   const renderBiologyCanvas = () => {
     if (slug === "dna-structure") {
+      const pairs = [
+        { x: 96, top: "A", bot: "T", bonds: 2, y1: 68, y2: 192 },
+        { x: 132, top: "G", bot: "X", bonds: 3, y1: 96, y2: 164 },
+        { x: 168, top: "T", bot: "A", bonds: 2, y1: 112, y2: 148 },
+        { x: 204, top: "X", bot: "G", bonds: 3, y1: 60, y2: 200 },
+        { x: 240, top: "A", bot: "T", bonds: 2, y1: 92, y2: 168 },
+        { x: 276, top: "G", bot: "X", bonds: 3, y1: 112, y2: 148 },
+        { x: 310, top: "T", bot: "A", bonds: 2, y1: 72, y2: 188 },
+      ];
       return (
         <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
-          <path d="M 80 40 C 140 40, 140 220, 200 220 C 260 220, 260 40, 320 40" fill="none" stroke="#243447" strokeWidth="6" />
-          <path d="M 80 220 C 140 220, 140 40, 200 40 C 260 40, 260 220, 320 220" fill="none" stroke="#426B57" strokeWidth="6" />
-          {[100, 130, 170, 200, 230, 270, 300].map((x, idx) => (
-            <line key={x} x1={x} y1={idx % 2 === 0 ? 78 : 96} x2={x} y2={idx % 2 === 0 ? 182 : 164} stroke={idx % 2 === 0 ? "#C99A43" : "#8C3B47"} strokeWidth="5" strokeLinecap="round" />
-          ))}
+          <path d="M 66 44 C 126 44, 140 216, 204 216 C 268 216, 282 44, 342 44" fill="none" stroke="#243447" strokeWidth="6.5" strokeLinecap="round" />
+          <path d="M 66 216 C 126 216, 140 44, 204 44 C 268 44, 282 216, 342 216" fill="none" stroke="#426B57" strokeWidth="6.5" strokeLinecap="round" />
+          <text x="52" y="48" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#243447">5&apos;</text>
+          <text x="348" y="48" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#243447">3&apos;</text>
+          <text x="52" y="220" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#426B57">3&apos;</text>
+          <text x="348" y="220" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#426B57">5&apos;</text>
+          {pairs.map((bp) => {
+            const mid = (bp.y1 + bp.y2) / 2;
+            const col = bp.bonds === 2 ? "#C99A43" : "#8C3B47";
+            return (
+              <g key={bp.x}>
+                <line x1={bp.x} y1={bp.y1} x2={bp.x} y2={mid - 6} stroke={col} strokeWidth="5" strokeLinecap="round" />
+                <line x1={bp.x} y1={mid + 6} x2={bp.x} y2={bp.y2} stroke={col} strokeWidth="5" strokeLinecap="round" />
+                {/* Hydrogen bond dots (2 for A-T, 3 for G-X) */}
+                {Array.from({ length: bp.bonds }).map((_, bi) => (
+                  <circle key={bi} cx={bp.x - (bp.bonds - 1) * 3.5 + bi * 7} cy={mid} r="2.2" fill="#243447" />
+                ))}
+                <text x={bp.x} y={bp.y1 - 6} textAnchor="middle" fontSize="10" fontFamily="monospace" fontWeight="bold" fill="#243447">{bp.top}</text>
+                <text x={bp.x} y={bp.y2 + 14} textAnchor="middle" fontSize="10" fontFamily="monospace" fontWeight="bold" fill="#426B57">{bp.bot}</text>
+              </g>
+            );
+          })}
         </svg>
       );
     }
@@ -1849,16 +2353,59 @@ export function BiologyModelSim({ slug }: { slug: string }) {
         </svg>
       );
     }
+    if (slug === "plant-cell") {
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          {/* Rigid Cellulose Cell Wall & inner plasma membrane */}
+          <rect x="24" y="20" width="352" height="220" rx="28" fill="#B8D8B2" fillOpacity="0.45" stroke="#355E3B" strokeWidth="9" />
+          <rect x="34" y="30" width="332" height="200" rx="22" fill="#EDF7EB" stroke="#426B57" strokeWidth="2.5" strokeDasharray="6 3" />
+          {/* Large Central Vacuole */}
+          <path d="M 165 72 Q 250 56 306 108 Q 320 176 244 202 Q 160 206 156 142 Z" fill="#A9D9EE" fillOpacity="0.62" stroke="#3B74B8" strokeWidth="2.8" />
+          {/* Nucleus pushed to side */}
+          <circle cx="110" cy="172" r="34" fill="#C9B6E4" fillOpacity="0.72" stroke="#6D5694" strokeWidth="3" />
+          <circle cx="110" cy="172" r="12" fill="#6D5694" fillOpacity="0.6" />
+          {/* Chloroplasts with stacked thylakoid grana */}
+          {[
+            { cx: 104, cy: 78, rot: -15 },
+            { cx: 292, cy: 72, rot: 20 },
+            { cx: 318, cy: 176, rot: -25 },
+          ].map((ch, idx) => (
+            <g key={idx} transform={`translate(${ch.cx}, ${ch.cy}) rotate(${ch.rot})`}>
+              <ellipse cx="0" cy="0" rx="28" ry="14" fill="#4CAF50" fillOpacity="0.75" stroke="#2E6B38" strokeWidth="2.5" />
+              <line x1="-14" y1="-4" x2="-4" y2="-4" stroke="#1E4624" strokeWidth="3" />
+              <line x1="-14" y1="2" x2="-4" y2="2" stroke="#1E4624" strokeWidth="3" />
+              <line x1="4" y1="-3" x2="14" y2="-3" stroke="#1E4624" strokeWidth="3" />
+              <line x1="4" y1="3" x2="14" y2="3" stroke="#1E4624" strokeWidth="3" />
+            </g>
+          ))}
+          {/* Mitochondrion with cristae */}
+          <g transform="translate(292, 118) rotate(22)">
+            <ellipse cx="0" cy="0" rx="24" ry="11" fill="#F3B8B8" stroke="#8C3B47" strokeWidth="2.2" />
+            <path d="M -14 0 Q -8 -6 -2 0 Q 4 6 10 0" fill="none" stroke="#8C3B47" strokeWidth="2" />
+          </g>
+        </svg>
+      );
+    }
+    /* Detailed Animal Cell SVG with Nucleus, ER, Golgi, Mitochondria & Lysosomes */
     return (
       <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
-        {slug === "plant-cell" ? (
-          <rect x="30" y="24" width="340" height="212" rx="32" fill="#B8D8B2" fillOpacity="0.45" stroke="#355E3B" strokeWidth="8" />
-        ) : (
-          <ellipse cx="200" cy="130" rx="165" ry="108" fill="#F4E4C1" fillOpacity="0.55" stroke="#426B57" strokeWidth="5" />
-        )}
-        <circle cx="200" cy="126" r="42" fill="#C9B6E4" fillOpacity="0.65" stroke="#6D5694" strokeWidth="3" />
-        <ellipse cx="110" cy="160" rx="28" ry="14" fill="#F3B8B8" stroke="#8C3B47" strokeWidth="2" />
-        <ellipse cx="285" cy="95" rx="24" ry="15" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+        <ellipse cx="200" cy="130" rx="166" ry="108" fill="#F4E4C1" fillOpacity="0.6" stroke="#426B57" strokeWidth="5" />
+        {/* Rough Endoplasmic Reticulum folds */}
+        <path d="M 132 74 Q 168 58 192 78 M 122 92 Q 158 76 184 94 M 118 110 Q 150 96 172 110" fill="none" stroke="#3B74B8" strokeWidth="4.5" strokeLinecap="round" />
+        {/* Golgi Apparatus stacked cisternae */}
+        <path d="M 248 74 Q 278 64 304 80 M 252 88 Q 278 78 302 92 M 256 102 Q 278 94 298 106" fill="none" stroke="#C99A43" strokeWidth="4.5" strokeLinecap="round" />
+        {/* Nucleus + Nucleolus */}
+        <circle cx="200" cy="126" r="40" fill="#C9B6E4" fillOpacity="0.72" stroke="#6D5694" strokeWidth="3.2" />
+        <circle cx="200" cy="126" r="14" fill="#6D5694" fillOpacity="0.65" />
+        {/* Mitochondria with inner cristae */}
+        <g transform="translate(112, 162) rotate(-18)">
+          <ellipse cx="0" cy="0" rx="28" ry="13" fill="#F3B8B8" stroke="#8C3B47" strokeWidth="2.4" />
+          <path d="M -18 0 Q -10 -7 -2 0 Q 6 7 14 0" fill="none" stroke="#8C3B47" strokeWidth="2" />
+        </g>
+        {/* Lysosome vesicles */}
+        <circle cx="272" cy="176" r="16" fill="#E07A7A" fillOpacity="0.75" stroke="#8C3B47" strokeWidth="2.5" />
+        <circle cx="268" cy="172" r="3" fill="#FFF8E7" />
+        <circle cx="277" cy="180" r="2.5" fill="#FFF8E7" />
       </svg>
     );
   };
@@ -1928,12 +2475,14 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
   const [starMass, setStarMass] = useState(1.0);
   const [speedFactor, setSpeedFactor] = useState(1.0);
   const [spinSpeed, setSpinSpeed] = useState(1.5);
+  const [utcHour, setUtcHour] = useState(5); // 5:00 UTC = 12:00 trưa tại Hà Nội!
   const [orbit, setOrbit] = useState(() => createInitialOrbit(1.0, 1.0, 1.0));
   const [simDays, setSimDays] = useState(0);
 
   const isOrbital = slug === "orbital-mechanics-sandbox" || slug === "planetary-orbits";
   const isMoon = slug === "moon-phases" || slug === "solar-eclipse" || slug === "lunar-eclipse";
-  const isSeasons = slug === "earth-seasons" || slug === "day-and-night";
+  const isDayNight = slug === "day-and-night";
+  const isSeasons = slug === "earth-seasons";
   const isGravity = slug === "planetary-gravity";
   const isRotation = slug === "planet-rotation";
   const isRevolution = slug === "planet-revolution";
@@ -1956,6 +2505,106 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [isOrbital, isRotation, isRevolution, starMass, spinSpeed]);
+
+  if (isDayNight) {
+    // North-Pole top-down view: Sunlight arrives from LEFT -> left semicircle is DAY, right semicircle is NIGHT.
+    // Earth rotates counter-clockwise: local solar noon (12:00) sits at angle PI (pointing directly at Sun on left).
+    const cities = [
+      { name: "Hà Nội (UTC+7)", offset: 7, color: "#F6CD91" },
+      { name: "London (UTC+0)", offset: 0, color: "#A9D9EE" },
+      { name: "New York (UTC−5)", offset: -5, color: "#F3B8B8" },
+    ];
+    const cityStats = cities.map((c) => {
+      const localH = ((utcHour + c.offset) % 24 + 24) % 24;
+      // 12:00 -> angle PI (left, facing Sun); 00:00 -> angle 0 (right, midnight); 06:00 -> angle PI/2 (bottom, sunrise); 18:00 -> 3PI/2 (top, sunset)
+      const rad = ((localH / 24) * Math.PI * 2);
+      const cx = 215 + Math.cos(rad) * 58;
+      const cy = 112 + Math.sin(rad) * 58;
+      const phaseVi =
+        localH >= 5 && localH < 7
+          ? "Bình minh"
+          : localH >= 7 && localH < 17
+          ? "Ban ngày (Có nắng)"
+          : localH >= 17 && localH < 19
+          ? "Hoàng hôn"
+          : "Ban đêm (Tối)";
+      return { ...c, localH, cx, cy, phaseVi };
+    });
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { h: 5, label: "12:00 Trưa Hà Nội" },
+            { h: 12, label: "12:00 Trưa London" },
+            { h: 17, label: "12:00 Trưa New York" },
+            { h: 23, label: "06:00 Bình minh Hà Nội" },
+          ].map((pr) => (
+            <button
+              key={pr.h}
+              type="button"
+              onClick={() => setUtcHour(pr.h)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                Math.abs(utcHour - pr.h) < 0.5 ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"
+              }`}
+            >
+              {pr.label}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-6 rounded-2xl bg-[#162231] border border-[#C99A43] p-4">
+            <svg viewBox="0 0 360 230" className="w-full h-auto block" role="img" aria-label="Ngày và đêm trên Trái Đất nhìn từ Cực Bắc">
+              {/* Parallel Sunlight Rays from left */}
+              {[44, 78, 112, 146, 180].map((ry) => (
+                <line key={ry} x1="48" y1={ry} x2="152" y2={ry} stroke="#F6CD91" strokeWidth="2" strokeOpacity="0.45" strokeDasharray="6 4" />
+              ))}
+              <circle cx="24" cy="112" r="24" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
+              <text x="12" y="154" fill="#F6CD91" fontSize="10" fontFamily="monospace">Mặt Trời</text>
+              {/* Earth Globe (Day left half, Night right half) */}
+              <circle cx="215" cy="112" r="64" fill="#4B9CD3" stroke="#FFF8E7" strokeWidth="2.5" />
+              <path d="M 215 48 A 64 64 0 0 1 215 176 Z" fill="#0B1320" fillOpacity="0.78" />
+              {/* Terminator Line */}
+              <line x1="215" y1="36" x2="215" y2="188" stroke="#C99A43" strokeWidth="2" strokeDasharray="4 3" />
+              <text x="176" y="34" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace" fontWeight="bold">BAN NGÀY</text>
+              <text x="258" y="34" textAnchor="middle" fill="#A9D9EE" fontSize="10" fontFamily="monospace" fontWeight="bold">BAN ĐÊM</text>
+              {/* City pins rotating counter-clockwise */}
+              {cityStats.map((c) => (
+                <g key={c.name}>
+                  <circle cx={c.cx} cy={c.cy} r="6.5" fill={c.color} stroke="#243447" strokeWidth="2" />
+                  <text x={c.cx + (c.cx < 215 ? -10 : 10)} y={c.cy + 4} textAnchor={c.cx < 215 ? "end" : "start"} fill={c.color} fontSize="9.5" fontFamily="monospace" fontWeight="bold">
+                    {c.name.split(" ")[0]}
+                  </text>
+                </g>
+              ))}
+              <text x="180" y="216" textAnchor="middle" fill="#F4E4C1" fontSize="10" fontFamily="monospace">
+                Trái Đất tự quay Tây → Đông (ngược chiều kim đồng hồ từ Cực Bắc)
+              </text>
+            </svg>
+          </div>
+          <div className="lg:col-span-6 space-y-3">
+            <ParameterSlider label="Giờ quốc tế (UTC)" value={utcHour} min={0} max={23.5} step={0.5} unit="h" onChange={setUtcHour} />
+            <div className="space-y-2">
+              {cityStats.map((c) => (
+                <AcademyCard key={c.name} className="p-3 flex items-center justify-between gap-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full border border-[#243447]" style={{ backgroundColor: c.color }} />
+                    <strong className="text-[#243447]">{c.name}</strong>
+                  </div>
+                  <div className="font-mono text-xs sm:text-sm text-[#426B57]">
+                    <strong>{String(Math.floor(c.localH)).padStart(2, "0")}:{c.localH % 1 >= 0.5 ? "30" : "00"}</strong> · {c.phaseVi}
+                  </div>
+                </AcademyCard>
+              ))}
+            </div>
+            <p className="text-xs text-[#5A4636]">
+              Vì Trái Đất hình cầu tự quay quanh trục một vòng mất 24 giờ, mỗi thời điểm luôn có đúng một nửa hướng về Mặt Trời (Ban ngày) và một nửa khuất sáng (Ban đêm), sinh ra các múi giờ khác nhau trên toàn cầu!
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isRotation) {
     const absHours = Math.abs(selectedPlanet.rotationHours);

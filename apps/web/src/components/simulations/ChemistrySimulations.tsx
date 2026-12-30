@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   APPROVED_LAB_SCENARIOS,
   calculateMolarMass,
@@ -976,12 +976,270 @@ function ParametricChemistryDiagram({
   visualKind,
   params,
   primaryValue,
+  t,
 }: {
   slug: string;
   visualKind: ChemistryVisualKind;
   params: Record<string, number>;
   primaryValue: number;
+  t: number;
 }) {
+  if (visualKind === "orbitals") {
+    const z = Math.max(1, Math.min(20, Math.round(params.Z ?? 8)));
+    const subshells = [
+      { label: "1s", boxes: 1, cap: 2, y: 152, x0: 36 },
+      { label: "2s", boxes: 1, cap: 2, y: 118, x0: 36 },
+      { label: "2p", boxes: 3, cap: 6, y: 118, x0: 112 },
+      { label: "3s", boxes: 1, cap: 2, y: 78, x0: 36 },
+      { label: "3p", boxes: 3, cap: 6, y: 78, x0: 112 },
+      { label: "4s", boxes: 1, cap: 2, y: 38, x0: 36 },
+    ];
+    let rem = z;
+    const filled = subshells.map((s) => {
+      const count = Math.min(s.cap, Math.max(0, rem));
+      rem -= count;
+      // Hund's rule: first fill spin-up in every box, then spin-down
+      const boxArrows = Array.from({ length: s.boxes }).map((_, bi) => {
+        const up = bi < count;
+        const down = bi + s.boxes < count;
+        return { up, down };
+      });
+      return { ...s, count, boxArrows };
+    });
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Giản đồ ô lượng tử phân bố electron Aufbau và Hund">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {/* Energy vertical arrow on far left */}
+        <line x1="18" y1="168" x2="18" y2="24" stroke="#F6CD91" strokeWidth="2" />
+        <polygon points="18,16 13,26 23,26" fill="#F6CD91" />
+        <text x="275" y="34" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+          Z = {z} electron
+        </text>
+        <text x="275" y="52" textAnchor="middle" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace">
+          ↑ spin +½ · ↓ spin −½
+        </text>
+        {filled.map((s) => (
+          <g key={s.label}>
+            <text x={s.x0} y={s.y + 16} fill="#F4E4C1" fontSize="11" fontFamily="monospace" fontWeight="bold">{s.label}</text>
+            {s.boxArrows.map((a, bi) => {
+              const bx = s.x0 + 24 + bi * 28;
+              return (
+                <g key={bi}>
+                  <rect
+                    x={bx}
+                    y={s.y}
+                    width="24"
+                    height="24"
+                    rx="4"
+                    fill={a.up ? "#2B3F56" : "#15202D"}
+                    stroke={a.up ? "#C99A43" : "#FFF8E7"}
+                    strokeOpacity={a.up ? 0.95 : 0.3}
+                    strokeWidth="1.8"
+                  />
+                  {a.up && <text x={bx + 7} y={s.y + 17} textAnchor="middle" fill="#A9D9EE" fontSize="14" fontWeight="bold">↑</text>}
+                  {a.down && <text x={bx + 17} y={s.y + 17} textAnchor="middle" fill="#F3B8B8" fontSize="14" fontWeight="bold">↓</text>}
+                </g>
+              );
+            })}
+          </g>
+        ))}
+        <text x="275" y="168" textAnchor="middle" fill="#B8D8B2" fontSize="9.5" fontFamily="monospace">Quy tắc Hund &amp; Pauli</text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "mass-balance") {
+    const isSealed = Math.round(params.sealed ?? 1) === 1;
+    const mBefore = (params.mSolid ?? 10) + (params.mAcid ?? 100);
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Bình phản ứng trên cân điện tử kiểm chứng bảo toàn khối lượng">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {/* Digital Scale Base */}
+        <rect x="85" y="138" width="170" height="36" rx="8" fill="#2E3F52" stroke="#C99A43" strokeWidth="2.2" />
+        <rect x="115" y="145" width="110" height="22" rx="4" fill="#111A24" />
+        <text x="170" y="160" textAnchor="middle" fill={isSealed ? "#B8D8B2" : "#F3B8B8"} fontSize="12" fontFamily="monospace" fontWeight="bold">
+          {primaryValue.toFixed(2)} g
+        </text>
+        {/* Scale pan */}
+        <rect x="108" y="130" width="124" height="8" rx="3" fill="#C99A43" />
+        {/* Conical Erlenmeyer Flask */}
+        <path d="M 152 54 L 152 78 L 122 128 L 218 128 L 188 78 L 188 54" fill="#A9D9EE" fillOpacity="0.16" stroke="#FFF8E7" strokeWidth="2.5" strokeLinejoin="round" />
+        <polygon points="134,110 206,110 214,126 126,126" fill="#5CA4C9" fillOpacity="0.58" />
+        {/* Bubbles inside flask */}
+        {[154, 170, 184].map((bx, i) => (
+          <circle key={bx} cx={bx} cy={104 - ((t * 28 + i * 16) % 28)} r="3.5" fill="#FFF8E7" fillOpacity="0.8" />
+        ))}
+        {/* Stopper OR escaping CO2 gas */}
+        {isSealed ? (
+          <>
+            <rect x="150" y="42" width="40" height="14" rx="3" fill="#8C3B47" stroke="#F6CD91" strokeWidth="1.8" />
+            <text x="170" y="28" textAnchor="middle" fill="#B8D8B2" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+              Bình ĐẬY KÍN: Khí CO₂ giữ lại ⇒ m = {mBefore.toFixed(1)} g
+            </text>
+          </>
+        ) : (
+          <>
+            {[0, 1, 2].map((i) => (
+              <circle key={i} cx={158 + i * 12} cy={44 - ((t * 24 + i * 12) % 28)} r="4" fill="#F3B8B8" fillOpacity="0.75" />
+            ))}
+            <text x="170" y="22" textAnchor="middle" fill="#F3B8B8" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+              Bình MỞ NẮP: CO₂ bay ra ⇒ cân giảm còn {primaryValue.toFixed(1)} g
+            </text>
+          </>
+        )}
+      </svg>
+    );
+  }
+
+  if (visualKind === "electrolyte") {
+    const solType = Math.round(params.solType ?? 3);
+    const bright = primaryValue / 100;
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Thiết bị thử độ dẫn điện của dung dịch chất điện li">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {/* Beaker & Solution */}
+        <path d="M 96 78 L 96 164 Q 96 174 108 174 L 232 174 Q 244 174 244 164 L 244 78" fill="none" stroke="#FFF8E7" strokeWidth="2.8" />
+        <rect x="100" y="102" width="140" height="68" rx="6" fill="#5CA4C9" fillOpacity="0.38" />
+        {/* Electrodes & Wire to Bulb */}
+        <rect x="128" y="64" width="10" height="82" rx="2" fill="#9BA5B4" />
+        <rect x="202" y="64" width="10" height="82" rx="2" fill="#9BA5B4" />
+        <path d="M 133 64 L 133 34 L 207 34 L 207 64" fill="none" stroke="#C99A43" strokeWidth="2.8" />
+        {/* Test Lightbulb */}
+        {bright > 0.04 && <circle cx="170" cy="34" r={16 + bright * 16} fill="#F6CD91" opacity={0.18 + bright * 0.52} />}
+        <circle cx="170" cy="34" r="13" fill={bright > 0.5 ? "#FFE599" : bright > 0.04 ? "#C99A43" : "#37475A"} stroke="#FFF8E7" strokeWidth="2" />
+        {/* Dissolved Species: Sugar molecules (1), Weak acid (2), Strong NaCl ions (3) */}
+        {solType === 1 ? (
+          [120, 152, 186, 214].map((x, i) => (
+            <g key={x}>
+              <circle cx={x} cy={126 + (i % 2) * 24} r="8" fill="#F4E4C1" stroke="#243447" strokeWidth="1.5" />
+              <text x={x} y={130 + (i % 2) * 24} textAnchor="middle" fill="#243447" fontSize="7.5" fontWeight="bold">S</text>
+            </g>
+          ))
+        ) : (
+          Array.from({ length: solType === 3 ? 10 : 4 }).map((_, i) => {
+            const isPos = i % 2 === 0;
+            const drift = Math.sin(t * 2.5 + i) * 6;
+            const ix = 114 + (i % 5) * 28 + (isPos ? drift : -drift);
+            const iy = 118 + Math.floor(i / 5) * 32;
+            return (
+              <g key={i}>
+                <circle cx={ix} cy={iy} r="8.5" fill={isPos ? "#F3B8B8" : "#B8D8B2"} stroke="#243447" strokeWidth="1.5" />
+                <text x={ix} y={iy + 3.5} textAnchor="middle" fill="#243447" fontSize="9.5" fontWeight="bold">{isPos ? "+" : "−"}</text>
+              </g>
+            );
+          })
+        )}
+        <text x="170" y="186" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace">
+          {solType === 1 ? "Không có ion tự do → Đèn TẮT" : solType === 2 ? "Ít ion tự do (α ≈ 6%) → Đèn sáng MỜ" : "Phân li hoàn toàn Na⁺, Cl⁻ → Đèn sáng RỰC!"}
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "dissolution") {
+    const prog = Math.max(0, Math.min(1, (params.progress ?? 60) / 100));
+    const detachedCount = Math.round(prog * 6);
+    const crystalNodes = [
+      { r: 0, c: 0, pos: true }, { r: 0, c: 1, pos: false }, { r: 0, c: 2, pos: true },
+      { r: 1, c: 0, pos: false }, { r: 1, c: 1, pos: true }, { r: 1, c: 2, pos: false },
+      { r: 2, c: 0, pos: true }, { r: 2, c: 1, pos: false }, { r: 2, c: 2, pos: true },
+    ];
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Cơ chế hòa tan tinh thể muối bởi phân tử nước phân cực">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {/* Water solvent backdrop */}
+        <rect x="18" y="24" width="304" height="142" rx="12" fill="#3B74B8" fillOpacity="0.22" stroke="#A9D9EE" strokeOpacity="0.4" />
+        {/* Crystal lattice & detached solvated ions */}
+        {crystalNodes.map((nd, idx) => {
+          const detached = idx < detachedCount;
+          const baseX = 52 + nd.c * 24;
+          const baseY = 98 + nd.r * 22;
+          const cx = detached ? 168 + (idx % 3) * 48 + Math.sin(t * 2 + idx) * 5 : baseX;
+          const cy = detached ? 58 + Math.floor(idx / 3) * 66 + Math.cos(t * 2 + idx) * 5 : baseY;
+          return (
+            <g key={idx}>
+              {detached && (
+                /* Surrounding polar H2O hydration shell dots */
+                [0, 1, 2, 3].map((k) => {
+                  const a = (k * Math.PI) / 2 + t * 0.8;
+                  return <circle key={k} cx={cx + Math.cos(a) * 16} cy={cy + Math.sin(a) * 16} r="3.5" fill={nd.pos ? "#F3B8B8" : "#A9D9EE"} />;
+                })
+              )}
+              <circle cx={cx} cy={cy} r="9" fill={nd.pos ? "#F6CD91" : "#B8D8B2"} stroke="#243447" strokeWidth="1.6" />
+              <text x={cx} y={cy + 3.5} textAnchor="middle" fill="#243447" fontSize="9" fontWeight="bold">{nd.pos ? "Na⁺" : "Cl⁻"}</text>
+            </g>
+          );
+        })}
+        <text x="170" y="181" textAnchor="middle" fill="#A9D9EE" fontSize="10" fontFamily="monospace">
+          Phân tử H₂O bao bọc (solvat hóa) &amp; tách ion ({primaryValue}% đã tan)
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "redox-ladder") {
+    const r = Math.round(params.rxn ?? 1);
+    const items =
+      r === 1
+        ? { redSym: "Zn", redFrom: 0, redTo: 2, oxSym: "Cu", oxFrom: 2, oxTo: 0 }
+        : r === 2
+        ? { redSym: "Mg", redFrom: 0, redTo: 2, oxSym: "O", oxFrom: 0, oxTo: -2 }
+        : { redSym: "Fe", redFrom: 0, redTo: 3, oxSym: "Cl", oxFrom: 0, oxTo: -1 };
+    const toX = (ox: number) => 170 + ox * 42;
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Thang số oxi hóa và chiều nhường nhận electron">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {/* Oxidation number axis -3..+3 */}
+        <line x1="26" y1="98" x2="314" y2="98" stroke="#FFF8E7" strokeOpacity="0.6" strokeWidth="2.5" />
+        {[-3, -2, -1, 0, 1, 2, 3].map((v) => (
+          <g key={v}>
+            <line x1={toX(v)} y1="92" x2={toX(v)} y2="104" stroke="#FFF8E7" strokeWidth="2" />
+            <text x={toX(v)} y="118" textAnchor="middle" fill="#F4E4C1" fontSize="10.5" fontFamily="monospace" fontWeight={v === 0 ? "bold" : "normal"}>
+              {v > 0 ? `+${v}` : v}
+            </text>
+          </g>
+        ))}
+        {/* Reducing agent arc (increasing oxidation number — above axis) */}
+        <path d={`M ${toX(items.redFrom)} 86 Q ${(toX(items.redFrom) + toX(items.redTo)) / 2} 28 ${toX(items.redTo)} 86`} fill="none" stroke="#B8D8B2" strokeWidth="3.2" />
+        <circle cx={toX(items.redTo)} cy="86" r="5" fill="#B8D8B2" />
+        <text x={(toX(items.redFrom) + toX(items.redTo)) / 2} y="40" textAnchor="middle" fill="#B8D8B2" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+          {items.redSym}: {items.redFrom} → +{items.redTo} (Nhường e⁻)
+        </text>
+        {/* Oxidizing agent arc (decreasing oxidation number — below axis) */}
+        <path d={`M ${toX(items.oxFrom)} 124 Q ${(toX(items.oxFrom) + toX(items.oxTo)) / 2} 174 ${toX(items.oxTo)} 124`} fill="none" stroke="#F3B8B8" strokeWidth="3.2" />
+        <circle cx={toX(items.oxTo)} cy="124" r="5" fill="#F3B8B8" />
+        <text x={(toX(items.oxFrom) + toX(items.oxTo)) / 2} y="176" textAnchor="middle" fill="#F3B8B8" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+          {items.oxSym}: {items.oxFrom > 0 ? `+${items.oxFrom}` : items.oxFrom} → {items.oxTo} (Nhận e⁻)
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "thermal-motion") {
+    const vNorm = Math.min(2.2, Math.max(0.35, primaryValue / 500));
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Chuyển động nhiệt hỗn loạn của các phân tử khí">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        <rect x="26" y="22" width="288" height="136" rx="10" fill="#131E2A" stroke="#C99A43" strokeWidth="2.2" />
+        {Array.from({ length: 14 }).map((_, i) => {
+          const vx = Math.cos(i * 1.7 + 0.4) * vNorm;
+          const vy = Math.sin(i * 2.3 + 0.9) * vNorm;
+          const px = 42 + ((((i * 43 + t * 85 * vx) % 256) + 256) % 256);
+          const py = 36 + ((((i * 31 + t * 85 * vy) % 108) + 108) % 108);
+          return (
+            <g key={i}>
+              <line x1={px} y1={py} x2={px + vx * 14} y2={py + vy * 14} stroke="#F6CD91" strokeWidth="1.8" strokeOpacity="0.7" />
+              <circle cx={px} cy={py} r="5.5" fill={i % 2 === 0 ? "#A9D9EE" : "#F3B8B8"} stroke="#FFF8E7" strokeWidth="1" />
+            </g>
+          );
+        })}
+        <text x="170" y="176" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+          v_rms ≈ {primaryValue} m/s (T = {params.tempC ?? 25}°C · M = {params.molarG ?? 28} g/mol)
+        </text>
+      </svg>
+    );
+  }
+
   if (visualKind === "ionic-bond") {
     const f = Math.max(0, Math.min(1, (params.transfer ?? 100) / 100));
     const isMgO = Math.round(params.pairType ?? 1) === 2;
@@ -1451,9 +1709,30 @@ function ParametricChemistryDiagram({
 }
 
 export function ParametricChemistrySim({ slug }: { slug: string }) {
-  const initial = evaluateParametricChemistry(slug);
-  const [params, setParams] = useState<Record<string, number>>(initial.params);
+  const [params, setParams] = useState<Record<string, number>>(() => evaluateParametricChemistry(slug).params);
+  const [t, setT] = useState(0);
+
+  useEffect(() => {
+    setParams(evaluateParametricChemistry(slug).params);
+  }, [slug]);
+
   const { spec, output } = evaluateParametricChemistry(slug, params);
+  const needsAnim = ["thermal-motion", "mass-balance", "electrolyte", "dissolution"].includes(spec.visualKind);
+
+  useEffect(() => {
+    if (!needsAnim) return;
+    let raf = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      if (!document.hidden) {
+        setT((prev) => (prev + (now - last) / 1000) % 60);
+      }
+      last = now;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [needsAnim]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -1467,6 +1746,7 @@ export function ParametricChemistrySim({ slug }: { slug: string }) {
           visualKind={spec.visualKind}
           params={params}
           primaryValue={output.primaryValue}
+          t={t}
         />
         <div className="rounded-2xl bg-[#243447] text-[#FFF8E7] p-4 flex items-center justify-between gap-2">
           <div className="text-xs text-[#F4E4C1]/85">{output.primaryLabelVi}</div>

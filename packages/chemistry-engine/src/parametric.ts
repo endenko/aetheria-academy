@@ -13,7 +13,13 @@ export type ChemistryVisualKind =
   | "solubility"
   | "organic"
   | "vsepr"
-  | "indicators";
+  | "indicators"
+  | "orbitals"
+  | "mass-balance"
+  | "electrolyte"
+  | "dissolution"
+  | "redox-ladder"
+  | "thermal-motion";
 
 export interface ParametricChemistrySpec {
   slug: string;
@@ -463,18 +469,179 @@ export const PARAMETRIC_CHEMISTRY_MODELS: Record<string, ParametricChemistrySpec
       };
     },
   },
+  "electron-configuration": {
+    slug: "electron-configuration",
+    titleVi: "Cấu hình Electron — Giản đồ Ô lượng tử Aufbau & Hund",
+    formulaLatex: "1s^2\\;2s^2\\;2p^6\\;3s^2\\;3p^6\\;4s^2",
+    visualKind: "orbitals",
+    parameters: [
+      { key: "Z", labelVi: "Số hiệu nguyên tử Z (Số electron)", symbol: "Z", unit: "e⁻", min: 1, max: 20, step: 1, defaultValue: 8, descriptionVi: "Điền dần electron vào các phân lớp 1s, 2s, 2p, 3s, 3p, 4s theo quy tắc Hund" },
+    ],
+    compute: (p) => {
+      const z = Math.max(1, Math.min(20, Math.round(p.Z)));
+      const extra: Record<number, { sym: string; nameVi: string; config: string }> = {
+        ...ELEMENT_BY_PROTON,
+        19: { sym: "K", nameVi: "Kali", config: "[Ar] 4s¹" },
+        20: { sym: "Ca", nameVi: "Canxi", config: "[Ar] 4s²" },
+      };
+      const el = extra[z] ?? { sym: "?", nameVi: "Nguyên tố", config: "—" };
+      const outer = z <= 2 ? z : z <= 10 ? z - 2 : z <= 18 ? z - 10 : z - 18;
+      const period = z <= 2 ? 1 : z <= 10 ? 2 : z <= 18 ? 3 : 4;
+      const kindVi = z === 2 || z === 10 || z === 18 ? "Khí hiếm (lớp ngoài bão hòa)" : outer <= 3 && z > 2 ? "Kim loại (dễ nhường e⁻)" : "Phi kim (dễ nhận/góp chung e⁻)";
+      return {
+        primaryLabelVi: `${el.nameVi} (${el.sym}, Z = ${z}) — ${el.config}`,
+        primaryValue: outer,
+        primaryUnit: "e⁻ lớp ngoài cùng",
+        metrics: [
+          { labelVi: "Chu kỳ (Số lớp e⁻)", value: `Chu kỳ ${period}` },
+          { labelVi: "Tính chất đặc trưng", value: kindVi },
+        ],
+        explanationVi: `Electron điền theo thứ tự năng lượng tăng dần (nguyên lý vững bền Aufbau) và ưu tiên điền độc thân cùng chiều spin trước khi ghép đôi trong phân lớp p (quy tắc Hund).`,
+      };
+    },
+  },
+  "mass-conservation": {
+    slug: "mass-conservation",
+    titleVi: "Định luật Bảo toàn Khối lượng — Bình Kín & Bình Hở",
+    formulaLatex: "m_A + m_B = m_C + m_D",
+    visualKind: "mass-balance",
+    parameters: [
+      { key: "mSolid", labelVi: "Khối lượng đá vôi CaCO₃", symbol: "m₁", unit: "g", min: 5, max: 50, step: 5, defaultValue: 10, descriptionVi: "Tác dụng với dung dịch axit HCl" },
+      { key: "mAcid", labelVi: "Khối lượng dung dịch HCl", symbol: "m₂", unit: "g", min: 50, max: 200, step: 10, defaultValue: 100, descriptionVi: "Dung dịch trong bình tam giác" },
+      { key: "sealed", labelVi: "Đậy nút kín bình (1: Kín, 0: Mở nắp)", symbol: "nắp", unit: "", min: 0, max: 1, step: 1, defaultValue: 1, descriptionVi: "So sánh số chỉ cân khi giữ khí CO₂ bên trong vs để khí bay ra ngoài" },
+    ],
+    compute: (p) => {
+      const mBefore = p.mSolid + p.mAcid;
+      const co2Gas = Number((p.mSolid * 0.44).toFixed(2)); // 44/100 molar ratio
+      const isSealed = Math.round(p.sealed) === 1;
+      const mAfter = isSealed ? mBefore : Number((mBefore - co2Gas).toFixed(2));
+      return {
+        primaryLabelVi: isSealed ? "Số chỉ cân sau phản ứng (Bình kín — Bảo toàn!)" : "Số chỉ cân sau phản ứng (Bình hở — CO₂ thoát ra)",
+        primaryValue: mAfter,
+        primaryUnit: "g",
+        metrics: [
+          { labelVi: "Tổng khối lượng trước phản ứng", value: `${mBefore.toFixed(2)} g` },
+          { labelVi: "Khí CO₂ sinh ra", value: `${co2Gas} g (${isSealed ? "giữ kín trong bình" : "đã bay ra không khí"})` },
+        ],
+        explanationVi: isSealed
+          ? `Trong bình đậy kín, tổng khối lượng trước (${mBefore} g) và sau phản ứng (${mAfter} g) bằng nhau tuyệt đối vì số nguyên tử mọi nguyên tố được bảo toàn!`
+          : `Khi mở nắp, ${co2Gas} g khí CO₂ thoát ra không khí làm cân giảm còn ${mAfter} g — nhưng tổng khối lượng dung dịch + khí CO₂ vẫn bằng đúng ${mBefore} g!`,
+      };
+    },
+  },
+  "ionic-dissociation": {
+    slug: "ionic-dissociation",
+    titleVi: "Sự Phân li Ion & Kiểm tra Độ Dẫn điện Dung dịch",
+    formulaLatex: "\\text{NaCl} \\rightarrow \\text{Na}^+ + \\text{Cl}^-, \\quad \\text{CH}_3\\text{COOH} \\rightleftharpoons \\text{H}^+ + \\text{CH}_3\\text{COO}^-",
+    visualKind: "electrolyte",
+    parameters: [
+      { key: "solType", labelVi: "Loại chất tan (1: Đường, 2: Giấm, 3: Muối NaCl)", symbol: "chất", unit: "", min: 1, max: 3, step: 1, defaultValue: 3, descriptionVi: "1 = Không điện li, 2 = Điện li yếu, 3 = Điện li mạnh" },
+      { key: "conc", labelVi: "Nồng độ dung dịch", symbol: "C_M", unit: "M", min: 0.1, max: 2, step: 0.1, defaultValue: 1, descriptionVi: "Mật độ chất tan trong cốc đo dẫn điện" },
+    ],
+    compute: (p) => {
+      const t = Math.round(p.solType);
+      const alpha = t === 1 ? 0 : t === 2 ? 0.06 : 1.0;
+      const ionConc = Number((2 * p.conc * alpha).toFixed(3));
+      const brightness = Math.min(100, Math.round(ionConc * 55));
+      const label = t === 1 ? "Chất KHÔNG điện li (C₁₂H₂₂O₁₁)" : t === 2 ? "Chất điện li YẾU (CH₃COOH)" : "Chất điện li MẠNH (NaCl)";
+      return {
+        primaryLabelVi: `Độ sáng bóng đèn mạch thử (${label})`,
+        primaryValue: brightness,
+        primaryUnit: "%",
+        metrics: [
+          { labelVi: "Độ điện li α", value: `${Math.round(alpha * 100)}%` },
+          { labelVi: "Tổng nồng độ ion tự do", value: `${ionConc} M` },
+        ],
+        explanationVi: t === 1
+          ? "Phân tử đường saccarozơ tan trong nước nhưng KHÔNG phân li thành ion nên dung dịch không dẫn điện, bóng đèn tắt."
+          : t === 2
+          ? "Axit axetic chỉ phân li một phần nhỏ (~6%) thành ion H⁺ và CH₃COO⁻ nên bóng đèn chỉ sáng mờ."
+          : "Muối ăn NaCl phân li hoàn toàn 100% thành các ion Na⁺ và Cl⁻ chuyển động tự do giúp dẫn điện mạnh, đèn sáng rực!",
+      };
+    },
+  },
+  "dissolution-model": {
+    slug: "dissolution-model",
+    titleVi: "Cơ chế Hòa tan Tinh thể bằng Phân tử Nước (Solvat hóa)",
+    formulaLatex: "\\text{NaCl}(s) \\xrightarrow{\\text{H}_2\\text{O}} \\text{Na}^+(aq) + \\text{Cl}^-(aq)",
+    visualKind: "dissolution",
+    parameters: [
+      { key: "progress", labelVi: "Tiến trình hòa tan & khuấy", symbol: "t", unit: "%", min: 0, max: 100, step: 10, defaultValue: 60, descriptionVi: "Quan sát phân tử nước lưỡng cực tách dần ion khỏi tinh thể" },
+      { key: "tempC", labelVi: "Nhiệt độ nước", symbol: "T", unit: "°C", min: 10, max: 90, step: 10, defaultValue: 40, descriptionVi: "Nước càng nóng, phân tử va chạm mạnh và hòa tan càng nhanh" },
+    ],
+    compute: (p) => {
+      const dissolvedPct = Math.min(100, Math.round(p.progress * (0.7 + p.tempC / 140)));
+      return {
+        primaryLabelVi: "Tỉ lệ tinh thể đã tách thành ion ngậm nước",
+        primaryValue: dissolvedPct,
+        primaryUnit: "%",
+        metrics: [
+          { labelVi: "Đầu δ⁻ (Oxi) của H₂O", value: "Hút & bao bọc cation Na⁺" },
+          { labelVi: "Đầu δ⁺ (Hydro) của H₂O", value: "Hút & bao bọc anion Cl⁻" },
+        ],
+        explanationVi: `Phân tử nước có tính phân cực (O mang δ⁻, H mang δ⁺) tấn công bề mặt tinh thể muối, kéo rời từng ion Na⁺ và Cl⁻ ra phân tán đều trong dung dịch.`,
+      };
+    },
+  },
+  "oxidation-number": {
+    slug: "oxidation-number",
+    titleVi: "Số Oxi hóa & Quá trình Trao đổi Electron (Oxi hóa – Khử)",
+    formulaLatex: "\\text{Zn}^0 + \\text{Cu}^{2+} \\longrightarrow \\text{Zn}^{2+} + \\text{Cu}^0",
+    visualKind: "redox-ladder",
+    parameters: [
+      { key: "rxn", labelVi: "Phản ứng (1: Zn+Cu²⁺, 2: Mg+O₂, 3: Fe+Cl₂)", symbol: "hệ", unit: "", min: 1, max: 3, step: 1, defaultValue: 1, descriptionVi: "Quan sát chất khử (tăng số oxi hóa) và chất oxi hóa (giảm số oxi hóa)" },
+    ],
+    compute: (p) => {
+      const r = Math.round(p.rxn);
+      const cfg =
+        r === 1
+          ? { title: "Zn⁰ → Zn⁺² (Khử) · Cu⁺² → Cu⁰ (Oxi hóa)", ne: 2, red: "Zn (0 → +2, nhường 2e⁻)", ox: "Cu²⁺ (+2 → 0, nhận 2e⁻)", note: "Khử cho — O nhận: Kẽm nhường 2e⁻ nên số oxi hóa tăng (bị oxi hóa), ion Cu²⁺ nhận 2e⁻ nên số oxi hóa giảm (bị khử)." }
+          : r === 2
+          ? { title: "2Mg⁰ + O₂⁰ → 2Mg⁺²O⁻²", ne: 4, red: "Mg (0 → +2, nhường 2e⁻/ng.tử)", ox: "O₂ (0 → -2, nhận 4e⁻/ph.tử)", note: "Mỗi nguyên tử Magie nhường 2 electron cho nguyên tử Oxi tạo oxit bazơ MgO." }
+          : { title: "2Fe⁰ + 3Cl₂⁰ → 2Fe⁺³Cl₃⁻¹", ne: 6, red: "Fe (0 → +3, nhường 3e⁻/ng.tử)", ox: "Cl₂ (0 → -1, nhận 2e⁻/ph.tử)", note: "Khí Clo có tính oxi hóa mạnh đưa Sắt từ 0 lên mức oxi hóa cao nhất +3 (tổng trao đổi 6 electron trong phương trình cân bằng)." };
+      return {
+        primaryLabelVi: cfg.title,
+        primaryValue: cfg.ne,
+        primaryUnit: "e⁻ trao đổi",
+        metrics: [
+          { labelVi: "Chất khử (Nhường e⁻, tăng)", value: cfg.red },
+          { labelVi: "Chất oxi hóa (Nhận e⁻, giảm)", value: cfg.ox },
+        ],
+        explanationVi: cfg.note,
+      };
+    },
+  },
+  "molecular-motion": {
+    slug: "molecular-motion",
+    titleVi: "Chuyển động Nhiệt Hỗn loạn & Tốc độ Phân tử khí",
+    formulaLatex: "v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}}",
+    visualKind: "thermal-motion",
+    parameters: [
+      { key: "tempC", labelVi: "Nhiệt độ khí", symbol: "t", unit: "°C", min: -50, max: 300, step: 10, defaultValue: 25, descriptionVi: "Tăng nhiệt độ làm các phân tử chuyển động và va chạm nhanh hơn rõ rệt" },
+      { key: "molarG", labelVi: "Khối lượng mol khí M", symbol: "M", unit: "g/mol", min: 2, max: 44, step: 2, defaultValue: 28, descriptionVi: "H₂ = 2, He = 4, N₂ = 28, O₂ = 32, CO₂ = 44" },
+    ],
+    compute: (p) => {
+      const T = p.tempC + 273.15;
+      const vRms = Math.sqrt((3 * 8.314 * T) / (p.molarG * 1e-3));
+      const ekAvg = 1.5 * 1.38e-23 * T;
+      return {
+        primaryLabelVi: "Tốc độ căn quân phương phân tử v_rms",
+        primaryValue: Math.round(vRms),
+        primaryUnit: "m/s",
+        metrics: [
+          { labelVi: "Nhiệt độ tuyệt đối T", value: `${T.toFixed(1)} K` },
+          { labelVi: "Động năng tịnh tiến TB", value: `${(ekAvg * 1e21).toFixed(2)} × 10⁻²¹ J` },
+        ],
+        explanationVi: `Phân tử nhẹ (như H₂, M = 2) hoặc ở nhiệt độ cao chuyển động hỗn loạn nhanh hơn nhiều (v_rms = ${Math.round(vRms)} m/s) theo thuyết động học phân tử!`,
+      };
+    },
+  },
 };
 
 export function evaluateParametricChemistry(slug: string, params?: Record<string, number>) {
   // Route every Chemistry catalog slug to its accurate domain model
   const aliasMap: Record<string, string> = {
     "protons-neutrons-electrons": "atomic-structure",
-    "electron-configuration": "atomic-structure",
-    "mass-conservation": "mole-molar-mass",
-    "dissolution-model": "solubility-curve",
-    "ionic-dissociation": "solution-concentration",
-    "molecular-motion": "states-of-matter",
-    "oxidation-number": "ionic-bonding",
     "isomerism-explorer": "organic-structures",
     "polymer-chains": "organic-structures",
     "molecular-polarity": "molecular-geometry",

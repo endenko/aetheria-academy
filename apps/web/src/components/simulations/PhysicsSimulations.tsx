@@ -1374,50 +1374,112 @@ function ParametricPhysicsDiagram({
       .map((_, i) => `L ${i % 2 === 0 ? 158 : 202} ${(22 + (i + 0.5) * stepY).toFixed(1)} L 180 ${(22 + (i + 1) * stepY).toFixed(1)}`)
       .join(" ");
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Mô hình lò xo đàn hồi">
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Mô hình lò xo đàn hồi Hooke">
+        <defs>
+          <marker id="sprUp" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+            <path d="M0,0 L10,4 L0,8 Z" fill="#A9D9EE" />
+          </marker>
+          <marker id="sprDn" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+            <path d="M0,0 L10,4 L0,8 Z" fill="#F3B8B8" />
+          </marker>
+        </defs>
+        {/* Graduated vertical ruler on left */}
+        <line x1="88" y1="24" x2="88" y2="174" stroke="#F4E4C1" strokeOpacity="0.45" strokeWidth="2" />
+        {[48, 74, 100, 126, 152].map((ry) => (
+          <line key={ry} x1="80" y1={ry} x2="94" y2={ry} stroke="#F4E4C1" strokeOpacity="0.55" strokeWidth="1.5" />
+        ))}
+        <line x1="94" y1="48" x2="222" y2="48" stroke="#C99A43" strokeOpacity="0.4" strokeDasharray="4 3" />
+        <text x="74" y="51" textAnchor="end" fontSize="9.5" fill="#C99A43" fontFamily="monospace">l₀</text>
+        <line x1="94" y1={endY} x2="148" y2={endY} stroke="#B8D8B2" strokeOpacity="0.65" strokeDasharray="3 3" />
+        <text x="74" y={endY + 3} textAnchor="end" fontSize="9.5" fill="#B8D8B2" fontFamily="monospace">Δl={(params.dx ?? 0.15).toFixed(2)}m</text>
         <rect x="100" y="10" width="160" height="12" rx="4" fill="#C99A43" />
         <path d={`M 180 22 ${pathD}`} fill="none" stroke="#FFF8E7" strokeWidth="3" strokeLinejoin="round" />
-        <rect x="150" y={endY} width="60" height="36" rx="8" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
-        <text x="180" y={endY + 22} textAnchor="middle" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#243447">
-          k={params.k ?? 50}
+        <rect x="150" y={endY} width="60" height="34" rx="8" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
+        <text x="180" y={endY + 21} textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#243447">
+          k={params.k ?? 100}
         </text>
-        <line x1="230" y1={endY + 18} x2="230" y2={Math.max(28, endY - 24 * p)} stroke="#A9D9EE" strokeWidth="3.5" />
-        <text x="238" y={endY + 8} fontSize="11" fill="#A9D9EE" fontFamily="monospace">F_đh</text>
+        <line x1="230" y1={endY + 17} x2="230" y2={Math.max(24, endY - 12 - 34 * p)} stroke="#A9D9EE" strokeWidth="3.2" markerEnd="url(#sprUp)" />
+        <text x="242" y={Math.max(30, endY - 8)} fontSize="10.5" fill="#A9D9EE" fontFamily="monospace" fontWeight="bold">F_đh</text>
+        <line x1="230" y1={endY + 17} x2="230" y2={Math.min(182, endY + 26 + 22 * p)} stroke="#F3B8B8" strokeWidth="3.2" markerEnd="url(#sprDn)" />
+        <text x="242" y={Math.min(182, endY + 42)} fontSize="10.5" fill="#F3B8B8" fontFamily="monospace" fontWeight="bold">P</text>
       </svg>
     );
   }
 
   if (visualKind === "inclined-plane") {
     const deg = params.alpha ?? params.theta ?? 30;
+    const mu = params.mu ?? 0.1;
     const theta = (deg * Math.PI) / 180;
-    const baseLen = 210;
-    const rampH = Math.min(125, Math.max(25, Math.tan(theta) * baseLen * 0.65));
-    const slideFrac = primaryValue > 0 ? (t * 0.22) % 0.88 : 0.22;
-    const bx = 65 + baseLen - 24 - slideFrac * (baseLen - 40);
-    const by = 162 - rampH + slideFrac * rampH;
+    const baseLen = 216;
+    const rampH = Math.min(122, Math.max(26, Math.tan(theta) * baseLen * 0.62));
+    const slideFrac = primaryValue > 0 ? (t * 0.22) % 0.8 : 0.35;
+    const bx = 68 + baseLen - 34 - slideFrac * (baseLen - 54);
+    const by = 164 - rampH + slideFrac * rampH;
+    const slopeRad = Math.atan2(rampH, baseLen);
+    const slopeDeg = (slopeRad * 180) / Math.PI;
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Mặt phẳng nghiêng">
-        <polygon points={`65,162 ${65 + baseLen},162 ${65 + baseLen},${162 - rampH}`} fill="#74513C" stroke="#C99A43" strokeWidth="2.5" />
-        <g transform={`translate(${bx}, ${by - 12}) rotate(${-deg})`}>
-          <rect x="-18" y="-14" width="36" height="24" rx="4" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Mặt phẳng nghiêng phân tích lực P, Px, N, Fms">
+        <defs>
+          <marker id="incP" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#F3B8B8" /></marker>
+          <marker id="incN" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#A9D9EE" /></marker>
+          <marker id="incPx" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#B8D8B2" /></marker>
+          <marker id="incF" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#F6CD91" /></marker>
+        </defs>
+        <polygon points={`68,164 ${68 + baseLen},164 ${68 + baseLen},${164 - rampH}`} fill="#74513C" stroke="#C99A43" strokeWidth="2.5" />
+        {/* Gravity straight down P */}
+        <line x1={bx} y1={by - 12} x2={bx} y2={Math.min(182, by + 32)} stroke="#F3B8B8" strokeWidth="2.8" markerEnd="url(#incP)" />
+        <text x={bx + 7} y={Math.min(180, by + 28)} fill="#F3B8B8" fontSize="9.5" fontFamily="monospace" fontWeight="bold">P</text>
+        {/* Rotated block + Normal N + Px down-slope + Friction Fms up-slope */}
+        <g transform={`translate(${bx}, ${by - 12}) rotate(${-slopeDeg})`}>
+          <rect x="-18" y="-13" width="36" height="24" rx="4" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+          <line x1="0" y1="0" x2="0" y2="-40" stroke="#A9D9EE" strokeWidth="2.6" markerEnd="url(#incN)" />
+          <text x="6" y="-34" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace" fontWeight="bold">N</text>
+          <line x1="0" y1="0" x2="-40" y2="0" stroke="#B8D8B2" strokeWidth="2.6" markerEnd="url(#incPx)" />
+          <text x="-44" y="-6" textAnchor="end" fill="#B8D8B2" fontSize="9" fontFamily="monospace" fontWeight="bold">P_x</text>
+          {mu > 0 && (
+            <>
+              <line x1="0" y1="8" x2={Math.min(38, 12 + mu * 36)} y2="8" stroke="#F6CD91" strokeWidth="2.4" markerEnd="url(#incF)" />
+              <text x="26" y="20" fill="#F6CD91" fontSize="8.5" fontFamily="monospace">F_ms</text>
+            </>
+          )}
         </g>
-        <text x="285" y="154" fill="#F6CD91" fontSize="12" fontFamily="monospace">α={deg}°</text>
+        <text x="292" y="156" fill="#F6CD91" fontSize="11.5" fontFamily="monospace" fontWeight="bold">α={deg}°</text>
       </svg>
     );
   }
 
   if (visualKind === "lever") {
-    const tiltDeg = (p - 0.5) * 28;
+    const f1 = params.F1 ?? 40;
+    const d1 = params.d1 ?? 1.5;
+    const f2 = params.F2 ?? 30;
+    const d2 = params.d2 ?? 2.0;
+    const balanced = Math.abs(f1 * d1 - f2 * d2) < 0.5;
+    const tiltDeg = (p - 0.5) * 26;
+    const x1 = -Math.max(26, Math.min(126, d1 * 42));
+    const x2 = Math.max(26, Math.min(126, d2 * 42));
+    const h1 = 18 + (f1 / 100) * 24;
+    const h2 = 18 + (f2 / 100) * 24;
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Đòn bẩy cân bằng momen">
-        <polygon points="180,108 158,162 202,162" fill="#C99A43" stroke="#FFF8E7" strokeWidth="2" />
-        <g transform={`translate(180, 108) rotate(${tiltDeg})`}>
-          <rect x="-135" y="-6" width="270" height="12" rx="5" fill="#74513C" stroke="#F6CD91" strokeWidth="2" />
-          <rect x="-120" y="-34" width="36" height="28" rx="4" fill="#426B57" stroke="#FFF8E7" strokeWidth="1.5" />
-          <text x="-102" y="-16" textAnchor="middle" fill="#FFF8E7" fontSize="10" fontFamily="monospace">F₁</text>
-          <rect x="84" y="-34" width="36" height="28" rx="4" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="1.5" />
-          <text x="102" y="-16" textAnchor="middle" fill="#FFF8E7" fontSize="10" fontFamily="monospace">F₂</text>
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Đòn bẩy cân bằng momen lực F1·d1 = F2·d2">
+        <polygon points="180,114 158,166 202,166" fill={balanced ? "#426B57" : "#C99A43"} stroke="#FFF8E7" strokeWidth="2" />
+        <g transform={`translate(180, 114) rotate(${tiltDeg})`}>
+          <rect x="-140" y="-6" width="280" height="12" rx="5" fill="#74513C" stroke="#F6CD91" strokeWidth="2" />
+          {/* Distance graduation ticks */}
+          {[-126, -84, -42, 42, 84, 126].map((gx) => (
+            <line key={gx} x1={gx} y1="-6" x2={gx} y2="6" stroke="#FFF8E7" strokeOpacity="0.4" strokeWidth="1.5" />
+          ))}
+          {/* Weight 1 positioned at exact arm d1 */}
+          <rect x={x1 - 18} y={-6 - h1} width="36" height={h1} rx="4" fill="#426B57" stroke="#FFF8E7" strokeWidth="1.6" />
+          <text x={x1} y={-10 - h1 / 2 + 6} textAnchor="middle" fill="#FFF8E7" fontSize="9.5" fontFamily="monospace" fontWeight="bold">{f1}N</text>
+          <text x={x1} y="20" textAnchor="middle" fill="#B8D8B2" fontSize="9.5" fontFamily="monospace">d₁={d1}m</text>
+          {/* Weight 2 positioned at exact arm d2 */}
+          <rect x={x2 - 18} y={-6 - h2} width="36" height={h2} rx="4" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="1.6" />
+          <text x={x2} y={-10 - h2 / 2 + 6} textAnchor="middle" fill="#FFF8E7" fontSize="9.5" fontFamily="monospace" fontWeight="bold">{f2}N</text>
+          <text x={x2} y="20" textAnchor="middle" fill="#F3B8B8" fontSize="9.5" fontFamily="monospace">d₂={d2}m</text>
         </g>
+        <text x="180" y="24" textAnchor="middle" fill={balanced ? "#B8D8B2" : "#F6CD91"} fontSize="11" fontFamily="monospace" fontWeight="bold">
+          M₁ = {(f1 * d1).toFixed(1)} N·m {balanced ? "=" : f1 * d1 > f2 * d2 ? ">" : "<"} M₂ = {(f2 * d2).toFixed(1)} N·m
+        </text>
       </svg>
     );
   }
@@ -1441,17 +1503,28 @@ function ParametricPhysicsDiagram({
   }
 
   if (visualKind === "buoyancy-tank") {
-    // p = submergedFraction: 0.2 floats high near water line (y=72), 1.0 sinks to tank floor (y=124)
-    const blockY = 48 + p * 76;
+    const blockY = 50 + p * 72;
+    const floats = (params.rhoObj ?? 700) < (params.rhoFluid ?? 1000);
     return (
       <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Bể thí nghiệm lực đẩy Archimedes">
+        <defs>
+          <marker id="buoyUp" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#B8D8B2" /></marker>
+          <marker id="buoyDn" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#F3B8B8" /></marker>
+        </defs>
         <rect x="75" y="28" width="210" height="145" rx="10" fill="none" stroke="#FFF8E7" strokeWidth="3" />
         <rect x="78" y="72" width="204" height="98" rx="6" fill="#5CA4C9" fillOpacity="0.6" />
+        <line x1="78" y1="72" x2="282" y2="72" stroke="#A9D9EE" strokeWidth="2" />
         <rect x="150" y={blockY} width="60" height="44" rx="6" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
-        <line x1="180" y1={blockY} x2="180" y2={Math.max(18, blockY - 26)} stroke="#B8D8B2" strokeWidth="3.5" />
-        <text x="190" y={Math.max(24, blockY - 10)} fill="#B8D8B2" fontSize="11" fontFamily="monospace">F_A</text>
-        <line x1="180" y1={blockY + 44} x2="180" y2={Math.min(182, blockY + 66)} stroke="#F3B8B8" strokeWidth="3.5" />
-        <text x="190" y={Math.min(180, blockY + 60)} fill="#F3B8B8" fontSize="11" fontFamily="monospace">P</text>
+        <text x="180" y={blockY + 26} textAnchor="middle" fill="#243447" fontSize="10" fontFamily="monospace" fontWeight="bold">
+          {Math.round(p * 100)}% chìm
+        </text>
+        <line x1="180" y1={blockY} x2="180" y2={Math.max(14, blockY - 34)} stroke="#B8D8B2" strokeWidth="3.2" markerEnd="url(#buoyUp)" />
+        <text x="192" y={Math.max(24, blockY - 12)} fill="#B8D8B2" fontSize="11" fontFamily="monospace" fontWeight="bold">F_A</text>
+        <line x1="180" y1={blockY + 44} x2="180" y2={Math.min(184, blockY + 74)} stroke="#F3B8B8" strokeWidth="3.2" markerEnd="url(#buoyDn)" />
+        <text x="192" y={Math.min(182, blockY + 68)} fill="#F3B8B8" fontSize="11" fontFamily="monospace" fontWeight="bold">P</text>
+        <text x="180" y="20" textAnchor="middle" fill={floats ? "#B8D8B2" : "#F3B8B8"} fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+          {floats ? "Vật NỔI cân bằng (F_A = P)" : "Vật CHÌM xuống đáy (P > F_A max)"}
+        </text>
       </svg>
     );
   }
@@ -1903,16 +1976,60 @@ function ParametricPhysicsDiagram({
   }
 
   if (visualKind === "orbit") {
+    if (slug === "universal-gravitation") {
+      const rKm = params.rKm ?? 7000;
+      const sep = 82 + Math.min(120, ((rKm - 6500) / 38500) * 120);
+      const x1 = 180 - sep / 2;
+      const x2 = 180 + sep / 2;
+      const m1R = 16 + Math.min(14, (params.m1 ?? 6) * 0.7);
+      const fLen = Math.max(18, Math.min(54, 48 * (7000 / Math.max(6500, rKm))));
+      return (
+        <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Định luật vạn vật hấp dẫn Newton giữa hai thiên thể">
+          <defs>
+            <marker id="gravArr" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+              <path d="M0,0 L10,4 L0,8 Z" fill="#F3B8B8" />
+            </marker>
+          </defs>
+          <line x1={x1} y1="98" x2={x2} y2="98" stroke="#FFF8E7" strokeOpacity="0.3" strokeDasharray="4 4" />
+          {/* Equal & opposite mutual gravitational force arrows */}
+          <line x1={x1 + m1R} y1="98" x2={x1 + m1R + fLen} y2="98" stroke="#F3B8B8" strokeWidth="3.2" markerEnd="url(#gravArr)" />
+          <line x1={x2 - 12} y1="98" x2={x2 - 12 - fLen} y2="98" stroke="#F3B8B8" strokeWidth="3.2" markerEnd="url(#gravArr)" />
+          <circle cx={x1} cy="98" r={m1R} fill="#4B9CD3" stroke="#FFF8E7" strokeWidth="2.2" />
+          <text x={x1} y="102" textAnchor="middle" fill="#FFF8E7" fontSize="10" fontWeight="bold">M₁</text>
+          <circle cx={x2} cy="98" r="11" fill="#F6CD91" stroke="#FFF8E7" strokeWidth="2" />
+          <text x={x2} y="102" textAnchor="middle" fill="#243447" fontSize="9.5" fontWeight="bold">m₂</text>
+          <text x="180" y="34" textAnchor="middle" fill="#F3B8B8" fontSize="11" fontFamily="monospace" fontWeight="bold">
+            F₁₂ = F₂₁ = {primaryValue} N (r = {rKm} km)
+          </text>
+          <text x="180" y="164" textAnchor="middle" fill="#A9D9EE" fontSize="10" fontFamily="monospace">
+            Khoảng cách r tăng 2 lần → Lực hấp dẫn giảm 4 lần (1/r²)
+          </text>
+        </svg>
+      );
+    }
+
     const ang = t * (0.9 + p * 1.4);
     const r = 56;
     const px = 180 + r * Math.cos(ang);
     const py = 95 + r * Math.sin(ang);
+    // Tangent velocity unit vector (-sin, cos)
+    const tx = px - Math.sin(ang) * 34;
+    const ty = py + Math.cos(ang) * 34;
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Chuyển động tròn và hấp dẫn">
-        <circle cx="180" cy="95" r={r} fill="none" stroke="#FFF8E7" strokeOpacity="0.25" strokeDasharray="4 4" />
-        <circle cx="180" cy="95" r="16" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
-        <line x1={px} y1={py} x2={180 + (px - 180) * 0.45} y2={95 + (py - 95) * 0.45} stroke="#F3B8B8" strokeWidth="3" />
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Chuyển động tròn đều với vectơ vận tốc tiếp tuyến và lực hướng tâm">
+        <defs>
+          <marker id="orbF" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#F3B8B8" /></marker>
+          <marker id="orbV" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#B8D8B2" /></marker>
+        </defs>
+        <circle cx="180" cy="95" r={r} fill="none" stroke="#FFF8E7" strokeOpacity="0.28" strokeDasharray="4 4" />
+        <circle cx="180" cy="95" r="14" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
+        {/* Centripetal force pointing inward */}
+        <line x1={px} y1={py} x2={180 + (px - 180) * 0.42} y2={95 + (py - 95) * 0.42} stroke="#F3B8B8" strokeWidth="3" markerEnd="url(#orbF)" />
+        {/* Tangent velocity vector perpendicular to radius */}
+        <line x1={px} y1={py} x2={tx} y2={ty} stroke="#B8D8B2" strokeWidth="3" markerEnd="url(#orbV)" />
         <circle cx={px} cy={py} r="9" fill="#A9D9EE" stroke="#FFF8E7" strokeWidth="2" />
+        <text x="20" y="24" fill="#B8D8B2" fontSize="10" fontFamily="monospace">→ v tiếp tuyến</text>
+        <text x="20" y="40" fill="#F3B8B8" fontSize="10" fontFamily="monospace">→ F_ht hướng tâm (vuông góc v)</text>
       </svg>
     );
   }
@@ -2134,17 +2251,47 @@ function ParametricPhysicsDiagram({
   }
 
   if (visualKind === "energy-bar") {
-    // p = 0 at top (max potential), p = 1 at bottom (max kinetic)
+    if (slug === "mechanical-power") {
+      // Dedicated Lifting Crane + Analog Wattmeter Gauge for Power P = A / t
+      const liftY = 148 - (((t * (0.15 + p * 0.65)) % 1) * 76);
+      const needleRad = Math.PI - p * Math.PI;
+      return (
+        <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Cần trục nâng tải và đồng hồ đo công suất cơ học P = A / t">
+          {/* Crane tower & boom on left */}
+          <rect x="44" y="24" width="14" height="148" rx="3" fill="#74513C" stroke="#C99A43" strokeWidth="2" />
+          <rect x="44" y="24" width="110" height="12" rx="3" fill="#C99A43" />
+          <line x1="132" y1="36" x2="132" y2={liftY} stroke="#FFF8E7" strokeWidth="2.2" />
+          <rect x="110" y={liftY} width="44" height="28" rx="5" fill="#426B57" stroke="#FFF8E7" strokeWidth="2" />
+          <text x="132" y={liftY + 18} textAnchor="middle" fill="#FFF8E7" fontSize="9.5" fontFamily="monospace" fontWeight="bold">A={params.A ?? 1200}J</text>
+          {/* Analog Wattmeter Dial on right */}
+          <path d="M 205 130 A 56 56 0 0 1 317 130" fill="none" stroke="#FFF8E7" strokeOpacity="0.25" strokeWidth="10" strokeLinecap="round" />
+          <path d="M 205 130 A 56 56 0 0 1 317 130" fill="none" stroke="#F6CD91" strokeWidth="4" strokeDasharray={`${Math.round(p * 176)} 200`} />
+          <line x1="261" y1="130" x2={261 + Math.cos(needleRad) * 44} y2={130 - Math.sin(needleRad) * 44} stroke="#F3B8B8" strokeWidth="3.2" strokeLinecap="round" />
+          <circle cx="261" cy="130" r="6" fill="#C99A43" />
+          <text x="261" y="156" textAnchor="middle" fill="#F6CD91" fontSize="12" fontFamily="monospace" fontWeight="bold">
+            P = {primaryValue} W
+          </text>
+          <text x="261" y="172" textAnchor="middle" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace">
+            Thời gian t = {params.t ?? 10} s
+          </text>
+        </svg>
+      );
+    }
+
+    // energy-conservation: p = 0 at top (max potential), p = 1 at bottom (max kinetic)
     const cx = 48 + p * 256;
     const cy = 40 + p * 92;
     return (
       <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label={primaryLabel}>
         <path d="M 40 40 Q 150 132 320 132" fill="none" stroke="#C99A43" strokeWidth="4" />
-        <circle cx={cx} cy={cy} r="12" fill="#F6CD91" stroke="#FFF8E7" strokeWidth="2" />
-        <rect x="44" y="152" width="272" height="12" rx="6" fill="#FFF8E7" fillOpacity="0.16" />
-        <rect x="44" y="152" width={Math.max(12, 272 * p)} height="12" rx="6" fill="#426B57" />
-        <rect x="44" y="168" width="272" height="12" rx="6" fill="#FFF8E7" fillOpacity="0.16" />
-        <rect x="44" y="168" width={Math.max(12, 272 * (1 - p))} height="12" rx="6" fill="#C99A43" />
+        <line x1={cx} y1={cy} x2={cx} y2="132" stroke="#F6CD91" strokeOpacity="0.45" strokeDasharray="3 3" />
+        <circle cx={cx} cy={cy} r="11" fill="#F6CD91" stroke="#FFF8E7" strokeWidth="2" />
+        <text x="14" y="160" fill="#B8D8B2" fontSize="9.5" fontFamily="monospace" fontWeight="bold">W_đ</text>
+        <rect x="44" y="150" width="272" height="12" rx="6" fill="#FFF8E7" fillOpacity="0.16" />
+        <rect x="44" y="150" width={Math.max(12, 272 * p)} height="12" rx="6" fill="#426B57" />
+        <text x="14" y="176" fill="#F6CD91" fontSize="9.5" fontFamily="monospace" fontWeight="bold">W_t</text>
+        <rect x="44" y="166" width="272" height="12" rx="6" fill="#FFF8E7" fillOpacity="0.16" />
+        <rect x="44" y="166" width={Math.max(12, 272 * (1 - p))} height="12" rx="6" fill="#C99A43" />
       </svg>
     );
   }
