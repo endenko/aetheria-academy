@@ -144,23 +144,77 @@ export default function AcademyMapPage() {
           className="relative w-full h-[480px] transition-transform duration-300"
           style={{ transform: `scale(${zoom})`, transformOrigin: "center center" }}
         >
-          {/* Decorative courtyard, compass rose, river & cobblestone paths */}
+          {/* Illustrated European Academy Scenery: hills, river, arched bridge, fountain plaza, trees & night sky */}
           <svg viewBox="0 0 1000 480" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-            {/* Courtyard central plaza circle */}
-            <circle cx="500" cy="235" r="76" fill="#FFF8E7" fillOpacity={nightMode ? "0.1" : "0.45"} stroke="#C99A43" strokeWidth="3" strokeDasharray="8 6" />
-            <path d="M 180 110 Q 500 235 790 115" fill="none" stroke="#C99A43" strokeWidth="6" strokeDasharray="10 8" strokeOpacity="0.65" />
-            <path d="M 240 330 Q 500 235 770 330" fill="none" stroke="#C99A43" strokeWidth="6" strokeDasharray="10 8" strokeOpacity="0.65" />
-            <path d="M 490 85 L 500 390" fill="none" stroke="#C99A43" strokeWidth="6" strokeDasharray="10 8" strokeOpacity="0.65" />
-            {/* Decorative compass rose in bottom-right corner */}
-            <g transform="translate(935, 425)" opacity="0.5">
-              <circle cx="0" cy="0" r="24" fill="none" stroke={nightMode ? "#F6CD91" : "#74513C"} strokeWidth="1.5" />
-              <polygon points="0,-22 5,-4 0,-8 -5,-4" fill="#8C3B47" />
-              <polygon points="0,22 5,4 0,8 -5,4" fill={nightMode ? "#FFF8E7" : "#243447"} />
-              <text x="-4" y="-26" fontSize="9" fontWeight="bold" fill={nightMode ? "#F6CD91" : "#243447"}>B</text>
+            {/* Distant rolling hills */}
+            <path
+              d="M 0 210 Q 190 135 420 185 T 820 165 Q 920 155 1000 185 L 1000 480 L 0 480 Z"
+              fill={nightMode ? "#1A3229" : "#D3E3C8"}
+              fillOpacity={nightMode ? "0.7" : "0.65"}
+            />
+            <path
+              d="M 0 320 Q 260 270 540 315 T 1000 295 L 1000 480 L 0 480 Z"
+              fill={nightMode ? "#172A24" : "#BBD5B5"}
+              fillOpacity="0.6"
+            />
+            {/* Sun or Crescent Moon + Constellations */}
+            {nightMode ? (
+              <g>
+                <circle cx="88" cy="56" r="22" fill="#F6CD91" opacity="0.92" />
+                <circle cx="96" cy="50" r="19" fill="#182536" />
+                <polyline points="260,36 310,64 368,42 420,66" fill="none" stroke="#F6CD91" strokeOpacity="0.35" strokeWidth="1.2" strokeDasharray="3 3" />
+              </g>
+            ) : (
+              <g>
+                <circle cx="88" cy="56" r="26" fill="#F6CD91" opacity="0.85" />
+                <circle cx="88" cy="56" r="36" fill="#F6CD91" opacity="0.2" />
+              </g>
+            )}
+            {/* Winding Campus River & Stone Bridge */}
+            <path
+              d="M 0 412 Q 210 375 355 425 T 730 432 Q 870 405 1000 438"
+              fill="none"
+              stroke={nightMode ? "#2D5270" : "#7CB5D2"}
+              strokeWidth="26"
+              strokeOpacity="0.72"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 465 414 Q 500 396 535 414"
+              fill="none"
+              stroke="#C99A43"
+              strokeWidth="9"
+              strokeLinecap="round"
+            />
+            {/* Park Trees scattered gracefully */}
+            {[
+              [82, 195], [108, 210], [340, 145], [648, 140], [886, 178],
+              [915, 195], [118, 365], [375, 378], [645, 385], [888, 355],
+            ].map(([tx, ty], ti) => (
+              <g key={ti} transform={`translate(${tx}, ${ty})`}>
+                <rect x="-2" y="8" width="4" height="10" fill="#74513C" />
+                <circle cx="0" cy="4" r="11" fill={nightMode ? "#254C3B" : "#4E7F64"} fillOpacity="0.85" />
+                <circle cx="-5" cy="7" r="7" fill={nightMode ? "#2D5A47" : "#629478"} fillOpacity="0.8" />
+              </g>
+            ))}
+            {/* Courtyard central plaza & stone fountain */}
+            <circle cx="500" cy="235" r="82" fill="#FFF8E7" fillOpacity={nightMode ? "0.1" : "0.52"} stroke="#C99A43" strokeWidth="3" strokeDasharray="8 6" />
+            <circle cx="500" cy="235" r="24" fill="#A9D9EE" fillOpacity={nightMode ? "0.25" : "0.55"} stroke="#C99A43" strokeWidth="2" />
+            {/* Cobblestone avenues radiating from Grand Hall */}
+            <path d="M 180 110 Q 500 235 790 115" fill="none" stroke="#C99A43" strokeWidth="6" strokeDasharray="10 8" strokeOpacity="0.72" />
+            <path d="M 240 330 Q 500 235 770 330" fill="none" stroke="#C99A43" strokeWidth="6" strokeDasharray="10 8" strokeOpacity="0.72" />
+            <path d="M 490 85 L 500 390" fill="none" stroke="#C99A43" strokeWidth="6" strokeDasharray="10 8" strokeOpacity="0.72" />
+            <path d="M 140 225 L 860 222" fill="none" stroke="#C99A43" strokeWidth="4.5" strokeDasharray="8 8" strokeOpacity="0.52" />
+            {/* Decorative brass compass rose in bottom-right corner */}
+            <g transform="translate(935, 425)" opacity="0.65">
+              <circle cx="0" cy="0" r="24" fill={nightMode ? "#172333" : "#FFF8E7"} fillOpacity="0.75" stroke={nightMode ? "#F6CD91" : "#74513C"} strokeWidth="1.5" />
+              <polygon points="0,-21 5,-4 0,-8 -5,-4" fill="#8C3B47" />
+              <polygon points="0,21 5,4 0,8 -5,4" fill={nightMode ? "#FFF8E7" : "#243447"} />
+              <text x="-4" y="-26" fontSize="9.5" fontWeight="bold" fill={nightMode ? "#F6CD91" : "#243447"}>B</text>
             </g>
             {nightMode &&
-              Array.from({ length: 28 }).map((_, i) => (
-                <circle key={i} cx={40 + ((i * 83) % 920)} cy={18 + ((i * 37) % 150)} r="2" fill="#FFF8E7" className="animate-twinkle" />
+              Array.from({ length: 34 }).map((_, i) => (
+                <circle key={i} cx={40 + ((i * 83) % 920)} cy={16 + ((i * 37) % 150)} r={i % 3 === 0 ? 2.2 : 1.5} fill="#FFF8E7" className="animate-twinkle" />
               ))}
           </svg>
 

@@ -41,11 +41,11 @@ export function AcademyButton({
     "inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C99A43] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF8E7] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none";
   const sizes = size === "lg" ? "min-h-[52px] px-6 text-base rounded-2xl" : "min-h-[44px] px-4 text-sm sm:text-base rounded-xl";
   const variants: Record<NonNullable<AcademyButtonProps["variant"]>, string> = {
-    primary: "bg-[#426B57] text-[#FFF8E7] hover:bg-[#355847] border border-[#2F4E3E] shadow-sm",
-    secondary: "bg-[#F4E4C1] text-[#243447] hover:bg-[#ECD6A5] border border-[#C99A43]",
-    gold: "bg-[#C99A43] text-[#243447] hover:bg-[#B88935] border border-[#9E7328] shadow-sm",
-    burgundy: "bg-[#8C3B47] text-[#FFF8E7] hover:bg-[#75303A] border border-[#61252E]",
-    ghost: "bg-transparent text-[#243447] hover:bg-[#F4E4C1]/60 border border-transparent hover:border-[#C99A43]/60",
+    primary: "bg-[#426B57] text-[#FFF8E7] hover:bg-[#355847] border border-[#2F4E3E] shadow-[0_2px_0_#274234] active:translate-y-[1px]",
+    secondary: "bg-[#F4E4C1] text-[#243447] hover:bg-[#EAD4A5] border border-[#C99A43] shadow-[0_2px_0_rgba(116,81,60,0.22)] active:translate-y-[1px]",
+    gold: "bg-gradient-to-b from-[#D7AC54] to-[#C29137] text-[#243447] hover:from-[#CCA048] hover:to-[#B5852E] border border-[#9E7328] shadow-[0_2px_0_#7F5B1E] active:translate-y-[1px]",
+    burgundy: "bg-[#8C3B47] text-[#FFF8E7] hover:bg-[#75303A] border border-[#61252E] shadow-[0_2px_0_#4E1D24] active:translate-y-[1px]",
+    ghost: "bg-transparent text-[#243447] hover:bg-[#F4E4C1]/65 border border-transparent hover:border-[#C99A43]/60",
   };
   return (
     <button className={`${base} ${sizes} ${variants[variant]} ${className}`} {...props}>
@@ -63,7 +63,7 @@ export function AcademyCard({
 }) {
   return (
     <div
-      className={`rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/45 shadow-[0_8px_24px_-8px_rgba(36,52,71,0.12)] ${className}`}
+      className={`rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_26px_-12px_rgba(36,52,71,0.16)] ${className}`}
     >
       {children}
     </div>
@@ -85,12 +85,17 @@ export function ParchmentPanel({
 }) {
   return (
     <section
-      className={`rounded-2xl bg-[#F4E4C1]/55 border border-[#C99A43]/60 p-5 sm:p-6 shadow-[inset_0_1px_0_rgba(255,248,231,0.85),0_8px_20px_-10px_rgba(116,81,60,0.18)] ${className}`}
+      className={`relative rounded-3xl bg-gradient-to-br from-[#F7E9C9]/80 via-[#F4E4C1]/60 to-[#FFF8E7]/85 border border-[#C99A43]/75 p-5 sm:p-7 shadow-[inset_0_1px_0_rgba(255,252,240,0.92),inset_0_0_0_4px_rgba(255,248,231,0.45),0_12px_28px_-14px_rgba(116,81,60,0.22)] ${className}`}
     >
+      {/* Antique brass corner accents */}
+      <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2 border-[#C99A43]/80 rounded-tl-sm" />
+      <span aria-hidden="true" className="pointer-events-none absolute top-2.5 right-2.5 w-3 h-3 border-t-2 border-r-2 border-[#C99A43]/80 rounded-tr-sm" />
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 w-3 h-3 border-b-2 border-l-2 border-[#C99A43]/80 rounded-bl-sm" />
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 w-3 h-3 border-b-2 border-r-2 border-[#C99A43]/80 rounded-br-sm" />
       {(title || action) && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#C99A43]/35 pb-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#C99A43]/40 pb-3.5">
           <div>
-            {title && <h2 className="font-serif text-xl font-bold text-[#243447]">{title}</h2>}
+            {title && <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#243447]">{title}</h2>}
             {subtitle && <p className="text-sm text-[#5A4636] mt-0.5">{subtitle}</p>}
           </div>
           {action}
@@ -137,11 +142,17 @@ export function LessonCard({
 }) {
   const theme = SUBJECT_THEMES[subject];
   return (
-    <AcademyCard className="p-5 flex flex-col justify-between hover:border-[#C99A43] transition-colors">
+    <AcademyCard className="relative overflow-hidden pl-6 pr-5 py-5 flex flex-col justify-between hover:border-[#243447] transition-colors">
+      {/* Antique Book Binding Spine */}
+      <span
+        aria-hidden="true"
+        className="absolute left-0 top-0 bottom-0 w-2.5 border-r border-[#243447]/15"
+        style={{ backgroundColor: theme.accentHex }}
+      />
       <div>
         <div className="flex items-center justify-between gap-2 mb-3">
           <span
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-[#243447]"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-[#243447] border border-[#243447]/15"
             style={{ backgroundColor: theme.accentHex }}
           >
             <BookOpen className="w-3.5 h-3.5" />
@@ -152,8 +163,8 @@ export function LessonCard({
         <h3 className="font-serif text-lg font-bold text-[#243447] leading-snug">{title}</h3>
         <p className="mt-2 text-sm text-[#4A433B] leading-relaxed">{summary}</p>
       </div>
-      <div className="mt-4 pt-3 border-t border-[#C99A43]/25 flex items-center justify-between gap-2">
-        <span className="text-xs font-mono text-[#74513C]">{durationMinutes} phút học tương tác</span>
+      <div className="mt-4 pt-3 border-t border-[#C99A43]/30 flex items-center justify-between gap-2">
+        <span className="text-xs font-mono text-[#74513C]">{durationMinutes} phút học</span>
         {footer}
       </div>
     </AcademyCard>
@@ -177,11 +188,12 @@ export function FormulaCard({
 }) {
   const theme = SUBJECT_THEMES[subject];
   return (
-    <AcademyCard className="p-5 flex flex-col justify-between hover:border-[#C99A43] transition-colors">
+    <AcademyCard className="p-5 flex flex-col justify-between hover:border-[#243447] transition-colors relative overflow-hidden">
+      <div className="absolute top-0 inset-x-0 h-1" style={{ backgroundColor: theme.accentHex }} />
       <div>
         <div className="flex items-center justify-between gap-2 mb-2">
           <span
-            className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-[#243447]"
+            className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-[#243447] border border-[#243447]/15"
             style={{ backgroundColor: theme.accentHex }}
           >
             {theme.nameVi}
@@ -189,12 +201,12 @@ export function FormulaCard({
           <span className="text-xs font-mono text-[#74513C]">Lớp {grades.join(", ")}</span>
         </div>
         <h3 className="font-serif text-base font-bold text-[#243447]">{nameVi}</h3>
-        <div className="my-3 rounded-xl bg-[#FFF8E7] border border-[#C99A43]/35 px-3 py-2 text-center text-[#243447]">
+        <div className="my-3 rounded-xl bg-gradient-to-b from-[#FFF9EB] to-[#F4E4C1]/65 border border-[#C99A43]/55 px-3 py-2.5 text-center text-[#243447] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
           <MathFormula latex={latex} displayMode />
         </div>
         <p className="text-sm text-[#4A433B] line-clamp-2">{explanationVi}</p>
       </div>
-      {action && <div className="mt-4 pt-3 border-t border-[#C99A43]/25">{action}</div>}
+      {action && <div className="mt-4 pt-3 border-t border-[#C99A43]/30">{action}</div>}
     </AcademyCard>
   );
 }
@@ -220,11 +232,12 @@ export function SimulationCard({
 }) {
   const theme = SUBJECT_THEMES[subject];
   return (
-    <AcademyCard className="p-5 flex flex-col justify-between hover:border-[#C99A43] transition-colors">
+    <AcademyCard className="p-5 flex flex-col justify-between hover:border-[#243447] transition-colors relative overflow-hidden">
+      <div className="absolute top-0 inset-x-0 h-1.5" style={{ backgroundColor: theme.accentHex }} />
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 pt-1">
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#243447] text-[#FFF8E7]">
+            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-[#243447] text-[#F6CD91] border border-[#C99A43]/50">
               {code}
             </span>
             <span
@@ -234,7 +247,7 @@ export function SimulationCard({
               {theme.nameVi}
             </span>
             {mvpBadge && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-[#C99A43]/25 text-[#74513C]">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-[#C99A43]/25 text-[#74513C] border border-[#C99A43]/40">
                 <Sparkles className="w-3 h-3" /> Trọng tâm
               </span>
             )}
@@ -244,7 +257,7 @@ export function SimulationCard({
         <h3 className="font-serif text-lg font-bold text-[#243447] leading-snug">{titleVi}</h3>
         <p className="mt-2 text-sm text-[#4A433B] leading-relaxed">{interactionVi}</p>
       </div>
-      <div className="mt-4 pt-3 border-t border-[#C99A43]/25 flex items-center justify-between gap-2">
+      <div className="mt-4 pt-3 border-t border-[#C99A43]/30 flex items-center justify-between gap-2">
         <span className="text-xs font-mono text-[#74513C]">Lớp {grades.join(", ")}</span>
         {action}
       </div>
@@ -267,28 +280,36 @@ export function SubjectCard({
 }) {
   const theme = SUBJECT_THEMES[subject];
   return (
-    <AcademyCard className="p-5 overflow-hidden relative">
+    <AcademyCard className="p-5 overflow-hidden relative flex flex-col justify-between">
       <div
-        className="h-2 w-full absolute top-0 left-0"
+        className="h-2.5 w-full absolute top-0 left-0 border-b border-[#243447]/10"
         style={{ backgroundColor: theme.accentHex }}
       />
-      <div className="flex items-start justify-between gap-3 pt-1">
-        <div>
-          <p className="text-xs font-semibold text-[#74513C]">{theme.locationVi}</p>
-          <h3 className="font-serif text-xl font-bold text-[#243447] mt-0.5">{theme.nameVi}</h3>
+      {/* Subtle architectural watermark corner */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-6 -bottom-6 w-28 h-28 rounded-full opacity-20"
+        style={{ backgroundColor: theme.accentHex }}
+      />
+      <div>
+        <div className="flex items-start justify-between gap-3 pt-1.5">
+          <div>
+            <p className="text-xs font-semibold text-[#74513C]">{theme.locationVi}</p>
+            <h3 className="font-serif text-xl font-bold text-[#243447] mt-0.5">{theme.nameVi}</h3>
+          </div>
+          <CharacterAvatar character={theme.characterId} state="Idle" size={64} />
         </div>
-        <CharacterAvatar character={theme.characterId} state="Idle" size={62} />
+        <p className="mt-3 text-sm text-[#4A433B] leading-relaxed relative z-10">{descriptionVi}</p>
+        <div className="mt-4 flex items-center gap-2.5 text-xs font-mono text-[#243447] relative z-10">
+          <span className="rounded-lg bg-[#FFF8E7] border border-[#C99A43]/50 px-2.5 py-1 font-semibold">
+            {simulationCount} mô phỏng
+          </span>
+          <span className="rounded-lg bg-[#FFF8E7] border border-[#C99A43]/50 px-2.5 py-1 font-semibold">
+            {formulaCount} công thức
+          </span>
+        </div>
       </div>
-      <p className="mt-3 text-sm text-[#4A433B] leading-relaxed">{descriptionVi}</p>
-      <div className="mt-4 flex items-center gap-3 text-xs font-mono text-[#243447]">
-        <span className="rounded-lg bg-[#FFF8E7] border border-[#C99A43]/40 px-2.5 py-1">
-          {simulationCount} mô phỏng
-        </span>
-        <span className="rounded-lg bg-[#FFF8E7] border border-[#C99A43]/40 px-2.5 py-1">
-          {formulaCount} công thức
-        </span>
-      </div>
-      {action && <div className="mt-4">{action}</div>}
+      {action && <div className="mt-4 relative z-10">{action}</div>}
     </AcademyCard>
   );
 }

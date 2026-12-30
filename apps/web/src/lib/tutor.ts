@@ -20,11 +20,19 @@ export function generateLumiReply(
 
   // Prioritize explicit topic keywords in the student's question FIRST before falling back to context
   const askPendulum = q.includes("con lắc") || q.includes("chu kỳ");
-  const askChemistry = q.includes("ph") || q.includes("axit") || q.includes("bazơ") || q.includes("mol") || q.includes("nước") || q.includes("nguyên tố") || q.includes("phương trình hóa");
+  const askChemistry =
+    /(^|[\s,(])ph($|[\s,?.!)=0-9])/i.test(q) ||
+    /(^|[\s,(])mol($|[\s,?.!)=0-9])/i.test(q) ||
+    q.includes("axit") ||
+    q.includes("bazơ") ||
+    q.includes("dung dịch") ||
+    q.includes("nguyên tố") ||
+    q.includes("phương trình hóa") ||
+    q.includes("hóa học");
   const askMath = q.includes("parabol") || q.includes("bậc hai") || q.includes("pythagoras") || q.includes("đồ thị") || q.includes("hệ số a");
-  const askOhm = q.includes("ohm") || q.includes("điện trở") || q.includes("mạch điện") || q.includes("dòng điện") || q.includes("song song") || q.includes("nối tiếp");
+  const askOhm = /(^|[\s,(])ohm($|[\s,?.!)=])/i.test(q) || q.includes("điện trở") || q.includes("mạch điện") || q.includes("dòng điện") || q.includes("song song") || q.includes("nối tiếp");
   const askFreeFall = q.includes("rơi tự do") || q.includes("chân không") || q.includes("ném xiên") || q.includes("chạm đất");
-  const askBio = q.includes("tế bào") || q.includes("quang hợp") || q.includes("di truyền") || q.includes("mendel") || q.includes("dna") || q.includes("tuần hoàn") || q.includes("hô hấp");
+  const askBio = q.includes("tế bào") || q.includes("quang hợp") || q.includes("di truyền") || q.includes("mendel") || /(^|[\s,(])(dna|adn)($|[\s,?.!)=])/i.test(q) || q.includes("tuần hoàn") || q.includes("hô hấp");
   const askAstro = q.includes("mặt trăng") || q.includes("nhật thực") || q.includes("nguyệt thực") || q.includes("hành tinh") || q.includes("quỹ đạo") || q.includes("bốn mùa");
   const askNewton = q.includes("newton") || q.includes("gia tốc") || q.includes("chậm hơn") || q.includes("quán tính") || (q.includes("khối lượng") && !askPendulum);
 

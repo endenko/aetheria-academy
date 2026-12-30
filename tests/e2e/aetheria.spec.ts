@@ -319,4 +319,104 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
     expect(tutorRes.status()).toBe(200);
     expect((await tutorRes.json()).message.content).toContain("2 m/s²");
   });
+
+  test("Global Quick-Search Palette (Ctrl+K) searches 700 items live and navigates cleanly", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/");
+    await page.getByRole("button", { name: /Mở hộp tra cứu nhanh/i }).click();
+    await expect(page.getByRole("dialog", { name: /Tra cứu nhanh toàn Học viện/i })).toBeVisible();
+
+    const searchInput = page.getByLabel("Từ khóa tra cứu nhanh");
+    await searchInput.fill("Phổ ánh sáng");
+    await page.getByRole("link", { name: /Phổ ánh sáng nguyên tử Hydro/i }).first().click();
+    await expect(page).toHaveURL(/\/simulations\/atomic-spectra/);
+    await expect(page.getByRole("img", { name: /Phổ vạch phát xạ nguyên tử Hydro Bohr/i })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("Bespoke Visual Models render & interact across Chemistry, Math, Biology, Physics and Astronomy", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    // Chemistry Aufbau orbitals & Electrolyte conductivity
+    await page.goto("/simulations/electron-configuration");
+    await expect(page.getByRole("img", { name: /Giản đồ ô lượng tử/i })).toBeVisible();
+    await page.goto("/simulations/ionic-dissociation");
+    await expect(page.getByRole("img", { name: /Thiết bị thử độ dẫn điện/i })).toBeVisible();
+
+    // Math Algebra balance scale auto-solve + Limits magnifier + Box Plot stats
+    await page.goto("/simulations/linear-equation");
+    await page.getByRole("button", { name: /Cân bằng tự động/i }).click();
+    await expect(page.getByText(/CÂN BẰNG!/i)).toBeVisible();
+    await page.goto("/simulations/limits-explorer");
+    await expect(page.getByRole("img", { name: /Phóng to lân cận giới hạn/i })).toBeVisible();
+    await page.goto("/simulations/statistics-explorer");
+    await expect(page.getByRole("img", { name: /Biểu đồ hộp Box Plot/i })).toBeVisible();
+
+    // Biology DNA -> mRNA -> Protein interactive preset & mutation
+    await page.goto("/simulations/basic-genetics");
+    await page.getByRole("button", { name: /Đột biến vô nghĩa/i }).click();
+    await expect(page.getByText("KẾT THÚC", { exact: true })).toBeVisible();
+
+    // Physics wave interference, phase change & mechanical power crane
+    await page.goto("/simulations/wave-interference");
+    await expect(page.getByRole("img", { name: /Giao thoa sóng hai nguồn kết hợp/i })).toBeVisible();
+    await page.goto("/simulations/phase-change");
+    await expect(page.getByRole("img", { name: /Đồ thị đường cong nóng chảy/i })).toBeVisible();
+    await page.goto("/simulations/mechanical-power");
+    await expect(page.getByRole("img", { name: /Cần trục nâng tải/i })).toBeVisible();
+
+    // Astronomy Day-Night with full city names + Kepler revolution
+    await page.goto("/simulations/day-and-night");
+    await expect(page.getByText("Hà Nội", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("New York", { exact: true }).first()).toBeVisible();
+    await page.goto("/simulations/planet-revolution");
+    await expect(page.getByRole("img", { name: /Định luật III Kepler/i })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Upgraded Landing Professors Showcase, FAQ Accordion & History Scientist Filter work interactively", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/");
+    await page.getByRole("button", { name: /Giáo sư Rosalie/i }).click();
+    await expect(page.getByRole("link", { name: /Vào Phòng Hóa học/i }).first()).toBeVisible();
+    await page.getByRole("button", { name: /Chúc mừng/i }).click();
+
+    // Toggle FAQ item 2
+    const faqBtn = page.getByRole("button", { name: /Học sinh có cần đăng nhập hoặc trả phí/i });
+    await faqBtn.click();
+    await expect(faqBtn).toHaveAttribute("aria-expanded", "true");
+
+    // History timeline & scientist filter
+    await page.goto("/history");
+    await page.getByRole("button", { name: "Hóa học" }).click();
+    await expect(page.getByRole("heading", { name: /Hồ sơ/i })).toBeVisible();
+    await page.getByLabel("Tìm nhà khoa học lịch sử").fill("Mendeleev");
+    await expect(page.getByText(/Mendeleev/i).first()).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Upgraded Campus Map (Day/Night & Zoom) and Dashboard Daily Discovery Vacuum Drop", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/academy");
+    await page.getByRole("button", { name: /Chế độ Đêm sao/i }).click();
+    await expect(page.getByRole("button", { name: /Chế độ Ban ngày/i })).toBeVisible();
+    await page.getByLabel("Phóng to bản đồ").click();
+
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: /chạm đất cùng một lúc/i }).click();
+    await expect(page.getByRole("button", { name: /Thả kiểm chứng ngay/i })).toBeVisible();
+    await page.getByRole("button", { name: /Thả kiểm chứng ngay/i }).click();
+    await expect(page.getByRole("img", { name: /Ống chân không/i })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
 });

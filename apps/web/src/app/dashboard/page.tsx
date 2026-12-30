@@ -21,6 +21,23 @@ export default function StudentDashboardPage() {
   const [notesCount, setNotesCount] = useState(0);
   const [quizCount, setQuizCount] = useState(0);
   const [dailyPick, setDailyPick] = useState<number | null>(null);
+  const [dropProgress, setDropProgress] = useState(0);
+  const [dropping, setDropping] = useState(false);
+
+  useEffect(() => {
+    if (!dropping) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const elapsed = Math.min(1.1, (now - start) / 1000);
+      const frac = Math.min(1, (elapsed / 1.1) ** 2); // s = 1/2 g t^2 quadratic free-fall easing!
+      setDropProgress(frac);
+      if (frac < 1) raf = requestAnimationFrame(tick);
+      else setDropping(false);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [dropping]);
 
   useEffect(() => {
     fetch("/api/profile")
@@ -52,7 +69,7 @@ export default function StudentDashboardPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
       {/* Greeting Banner */}
-      <div className="rounded-3xl bg-[#243447] text-[#FFF8E7] border-2 border-[#C99A43] p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      <div className="rounded-3xl observatory-night text-[#FFF8E7] border-2 border-[#C99A43] p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-xl">
         <div className="flex items-center gap-4">
           <CharacterAvatar character="lumi" state="Happy" size={82} />
           <div>
@@ -144,13 +161,42 @@ export default function StudentDashboardPage() {
             ))}
           </div>
           {dailyPick !== null && (
-            <div className="mt-4 rounded-xl bg-[#FFFDF7] border border-[#C99A43]/60 p-3.5 text-sm space-y-2">
+            <div className="mt-4 rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/60 p-4 text-sm space-y-3">
               <p className="text-[#243447]">
                 <strong>{dailyPick === dailyQ.correctIndex ? "✓ Dự đoán xuất sắc (+10 XP)!" : "Thú vị đấy! Hãy xem giải thích:"}</strong> {dailyQ.explanationVi}
               </p>
-              <Link href={`/simulations/${dailyQ.simulationSlug}`}>
-                <AcademyButton variant="primary">Chạy thí nghiệm Rơi tự do kiểm chứng ngay</AcademyButton>
-              </Link>
+              {/* Inline Mini Vacuum Bell-Jar Verification Experiment */}
+              <div className="rounded-xl bg-[#192636] border border-[#C99A43]/55 p-3 flex flex-col sm:flex-row items-center gap-4">
+                <svg viewBox="0 0 180 112" className="w-40 h-auto shrink-0" role="img" aria-label="Ống chân không chứng minh bi sắt và lông vũ rơi đồng thời">
+                  <rect x="26" y="8" width="128" height="96" rx="14" fill="#A9D9EE" fillOpacity="0.1" stroke="#C99A43" strokeWidth="2" />
+                  <line x1="28" y1="96" x2="152" y2="96" stroke="#C99A43" strokeWidth="2.5" />
+                  {/* Heavy Metal Ball */}
+                  <circle cx="62" cy={24 + dropProgress * 62} r="9" fill="#9BA5B4" stroke="#FFF8E7" strokeWidth="1.5" />
+                  {/* Light Feather falling at identical y */}
+                  <path
+                    d={`M 110 ${24 + dropProgress * 62} Q 124 ${18 + dropProgress * 62} 134 ${26 + dropProgress * 62} Q 122 ${31 + dropProgress * 62} 110 ${24 + dropProgress * 62} Z`}
+                    fill="#F6CD91"
+                    stroke="#FFF8E7"
+                    strokeWidth="1.2"
+                  />
+                  <text x="90" y="109" textAnchor="middle" fill="#A9D9EE" fontSize="8.5" fontFamily="monospace">
+                    {dropProgress >= 1 ? "Chạm đáy CÙNG LÚC!" : "Ống chân không (g = 9.8 m/s²)"}
+                  </text>
+                </svg>
+                <div className="space-y-2 text-center sm:text-left">
+                  <div className="text-xs text-[#F4E4C1]">
+                    Thả thử ngay bi sắt (5 kg) và lông vũ (2 g) trong ống chân không:
+                  </div>
+                  <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
+                    <AcademyButton variant="gold" onClick={() => { setDropProgress(0); setDropping(true); }}>
+                      Thả kiểm chứng ngay
+                    </AcademyButton>
+                    <Link href={`/simulations/${dailyQ.simulationSlug}`}>
+                      <AcademyButton variant="primary">Mở phòng thí nghiệm đầy đủ</AcademyButton>
+                    </Link>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </ParchmentPanel>

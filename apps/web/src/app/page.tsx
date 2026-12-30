@@ -13,6 +13,7 @@ import { getCatalogStats, getMvpSimulations } from "@aetheria/simulation-core";
 import { FORMULA_LIBRARY } from "@aetheria/formula-engine";
 import { TIME_MACHINE_ERAS } from "@aetheria/design-system";
 import { HeroPendulumLab } from "@/components/HeroPendulumLab";
+import { AcademyFaqAccordion, AcademyProfessorsShowcase } from "@/components/LandingInteractiveSections";
 import { ArrowRight, Sparkles, Compass, GraduationCap, FlaskConical, CheckCircle2, Clock, Search, Swords, RotateCcw, Wand2 } from "lucide-react";
 
 const LEARNING_CYCLE = [
@@ -52,20 +53,38 @@ export default function LandingPage() {
   return (
     <div className="space-y-16 pb-8">
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-[#C99A43]/40 parchment-grid">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section className="relative overflow-hidden border-b border-[#C99A43]/50 parchment-grid">
+        {/* Engraved Brass Astrolabe & Celestial Watermark */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 600 600"
+          className="pointer-events-none absolute -top-24 -left-24 w-[460px] h-[460px] text-[#C99A43] opacity-[0.14]"
+        >
+          <circle cx="300" cy="300" r="240" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 6" />
+          <circle cx="300" cy="300" r="185" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="300" cy="300" r="120" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 5" />
+          <line x1="60" y1="300" x2="540" y2="300" stroke="currentColor" strokeWidth="1" />
+          <line x1="300" y1="60" x2="300" y2="540" stroke="currentColor" strokeWidth="1" />
+          <polygon points="300,90 312,288 300,265 288,288" fill="currentColor" opacity="0.45" />
+        </svg>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#F4E4C1] border border-[#C99A43] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#243447]">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#F4E4C1] border border-[#C99A43] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#243447] shadow-sm">
               <Sparkles className="w-4 h-4 text-[#8C3B47]" />
               Học viện Khoa học Kỳ diệu · Lớp 6 – Lớp 12
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#243447] leading-[1.15]">
+            <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#243447] leading-[1.14] tracking-[-0.01em]">
               Nếu em có thể chạm vào những định luật của vũ trụ thì sao?
             </h1>
 
             <p className="text-base sm:text-lg text-[#4A433B] leading-relaxed max-w-xl">
               Thay đổi công thức, thực hiện thí nghiệm và khám phá cách thế giới vận hành qua những bài học tương tác.
+            </p>
+
+            <p className="font-handwritten text-xl text-[#8C3B47]">
+              ✦ Chạm vào kiến thức – Khám phá thế giới.
             </p>
 
             <div className="flex flex-wrap gap-3">
@@ -358,28 +377,39 @@ export default function LandingPage() {
           </div>
         </ParchmentPanel>
 
+        {/* 5.5. HỘI ĐỒNG GIÁO SƯ & LINH VẬT HỌC VIỆN */}
+        <AcademyProfessorsShowcase />
+
         {/* 6. CÁCH HỌC VỚI AETHERIA (7 BƯỚC) */}
         <section className="space-y-5">
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">
-            Chu trình Học tập 7 Bước tại Aetheria
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
-            {LEARNING_CYCLE.map((c) => (
-              <AcademyCard key={c.step} className="p-4 flex flex-col justify-between">
-                <div>
-                  <span className="inline-flex w-8 h-8 rounded-full bg-[#243447] text-[#F6CD91] font-mono font-bold text-sm items-center justify-center">
-                    {c.step}
-                  </span>
-                  <h3 className="font-serif font-bold text-base text-[#243447] mt-2">{c.title}</h3>
-                  <p className="text-xs text-[#5A4636] mt-1 leading-relaxed">{c.desc}</p>
-                </div>
-              </AcademyCard>
-            ))}
+          <div>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">
+              Chu trình Học tập 7 Bước tại Aetheria
+            </h2>
+            <p className="text-sm text-[#5A4636] mt-1">
+              Mỗi bài học dẫn dắt học sinh tự khám phá bản chất hiện tượng theo đúng phương pháp thực nghiệm khoa học.
+            </p>
+          </div>
+          <div className="relative">
+            <div aria-hidden="true" className="hidden lg:block absolute top-8 left-8 right-8 h-0.5 bg-gradient-to-r from-[#C99A43]/30 via-[#C99A43] to-[#C99A43]/30" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 relative z-10">
+              {LEARNING_CYCLE.map((c) => (
+                <AcademyCard key={c.step} className="p-4 flex flex-col justify-between bg-[#FFFDF7]">
+                  <div>
+                    <span className="inline-flex w-9 h-9 rounded-full bg-[#243447] text-[#F6CD91] border-2 border-[#C99A43] font-mono font-bold text-sm items-center justify-center shadow-sm">
+                      {c.step}
+                    </span>
+                    <h3 className="font-serif font-bold text-base text-[#243447] mt-2.5">{c.title}</h3>
+                    <p className="text-xs text-[#5A4636] mt-1 leading-relaxed">{c.desc}</p>
+                  </div>
+                </AcademyCard>
+              ))}
+            </div>
           </div>
         </section>
 
         {/* 7. DÀNH CHO GIÁO VIÊN */}
-        <section className="rounded-3xl bg-[#243447] text-[#FFF8E7] border-2 border-[#C99A43] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <section className="rounded-3xl observatory-night text-[#FFF8E7] border-2 border-[#C99A43] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center shadow-xl">
           <div className="lg:col-span-8 space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-mono text-[#F6CD91]">
               <GraduationCap className="w-4 h-4" /> Dành cho Giáo viên THCS & THPT
@@ -403,14 +433,7 @@ export default function LandingPage() {
         {/* 8. CÂU HỎI THƯỜNG GẶP */}
         <section className="space-y-4">
           <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">Câu hỏi thường gặp</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {FAQ_ITEMS.map((item, i) => (
-              <AcademyCard key={i} className="p-5">
-                <h3 className="font-serif font-bold text-base text-[#243447]">{item.q}</h3>
-                <p className="text-sm text-[#4A433B] mt-2 leading-relaxed">{item.a}</p>
-              </AcademyCard>
-            ))}
-          </div>
+          <AcademyFaqAccordion items={FAQ_ITEMS} />
         </section>
       </div>
     </div>

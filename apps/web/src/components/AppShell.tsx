@@ -13,8 +13,10 @@ import {
   LogOut,
   GraduationCap,
   ChevronDown,
+  Search,
 } from "lucide-react";
 import type { UserProfile } from "@aetheria/shared-types";
+import { QuickSearchModal } from "./QuickSearchModal";
 
 const PRIMARY_NAV = [
   { href: "/", label: "Trang chủ" },
@@ -44,6 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
@@ -74,9 +77,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      } else if (e.key === "Escape") {
         setExploreOpen(false);
         setMobileOpen(false);
+        setSearchOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -122,14 +129,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Điều hướng chính" className="hidden xl:flex items-center gap-1">
+          <nav aria-label="Điều hướng chính" className="hidden xl:flex items-center gap-0.5">
             {PRIMARY_NAV.map((item) => {
               const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  className={`whitespace-nowrap px-2.5 py-2 rounded-xl text-sm font-medium transition-colors ${
                     active
                       ? "bg-[#C99A43] text-[#243447] font-semibold"
                       : "text-[#FFF8E7]/90 hover:bg-[#FFF8E7]/10"
@@ -146,7 +153,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 aria-expanded={exploreOpen}
                 onClick={() => setExploreOpen((v) => !v)}
-                className="whitespace-nowrap inline-flex items-center gap-1 px-3 py-2 rounded-xl text-sm font-medium text-[#FFF8E7]/90 hover:bg-[#FFF8E7]/10 cursor-pointer"
+                className="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-sm font-medium text-[#FFF8E7]/90 hover:bg-[#FFF8E7]/10 cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-[#F6CD91]" />
                 Khám phá
@@ -177,18 +184,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Right Actions */}
-          <div className="hidden xl:flex items-center gap-2 shrink-0">
+          <div className="hidden xl:flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Mở hộp tra cứu nhanh (Ctrl+K)"
+              title="Tra cứu nhanh (Ctrl+K)"
+              className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-sm font-medium bg-[#FFF8E7]/10 text-[#F4E4C1] border border-[#C99A43]/45 hover:bg-[#FFF8E7]/20 cursor-pointer"
+            >
+              <Search className="w-4 h-4 text-[#F6CD91]" />
+              <span className="hidden 2xl:inline font-mono text-xs opacity-85">Ctrl+K</span>
+            </button>
             <Link
               href="/tutor"
-              className="px-3 py-2 rounded-xl text-sm font-medium bg-[#C9B6E4]/20 text-[#F4E4C1] border border-[#C9B6E4]/45 hover:bg-[#C9B6E4]/30"
+              className="whitespace-nowrap px-2.5 py-2 rounded-xl text-sm font-medium bg-[#C9B6E4]/20 text-[#F4E4C1] border border-[#C9B6E4]/45 hover:bg-[#C9B6E4]/30"
             >
               Lumi AI
             </Link>
             {user && user.role !== "guest" ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <Link
                   href={user.role === "teacher" ? "/teacher" : user.role === "admin" ? "/admin" : "/dashboard"}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#426B57] hover:bg-[#355847] text-sm font-semibold text-[#FFF8E7]"
+                  className="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#426B57] hover:bg-[#355847] text-sm font-semibold text-[#FFF8E7]"
                 >
                   <User className="w-4 h-4" />
                   {user.displayName} · Cấp {user.level}
@@ -206,13 +223,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <>
                 <Link
                   href="/login"
-                  className="px-3.5 py-2 rounded-xl text-sm font-medium text-[#FFF8E7] hover:bg-[#FFF8E7]/10"
+                  className="whitespace-nowrap px-3 py-2 rounded-xl text-sm font-medium text-[#FFF8E7] hover:bg-[#FFF8E7]/10"
                 >
                   Đăng nhập
                 </Link>
                 <Link
                   href="/dashboard"
-                  className="px-4 py-2 rounded-xl bg-[#426B57] hover:bg-[#355847] border border-[#C99A43]/60 text-sm font-semibold text-[#FFF8E7]"
+                  className="whitespace-nowrap px-3.5 py-2 rounded-xl bg-[#426B57] hover:bg-[#355847] border border-[#C99A43]/60 text-sm font-semibold text-[#FFF8E7]"
                 >
                   Bắt đầu học
                 </Link>
@@ -220,16 +237,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
 
-          {/* Mobile Hamburger */}
-          <button
-            type="button"
-            aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
-            onClick={() => setMobileOpen((v) => !v)}
-            className="xl:hidden p-2.5 rounded-xl bg-[#FFF8E7]/10 hover:bg-[#FFF8E7]/20 text-[#FFF8E7] cursor-pointer"
-          >
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          {/* Mobile Quick Search & Hamburger */}
+          <div className="xl:hidden flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-label="Tra cứu nhanh"
+              onClick={() => setSearchOpen(true)}
+              className="p-2.5 rounded-xl bg-[#FFF8E7]/10 hover:bg-[#FFF8E7]/20 text-[#F6CD91] cursor-pointer"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
+              onClick={() => setMobileOpen((v) => !v)}
+              className="p-2.5 rounded-xl bg-[#FFF8E7]/10 hover:bg-[#FFF8E7]/20 text-[#FFF8E7] cursor-pointer"
+            >
+              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
+
+        <QuickSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
 
         {/* Mobile Drawer */}
         {mobileOpen && (

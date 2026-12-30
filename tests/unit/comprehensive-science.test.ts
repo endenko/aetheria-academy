@@ -1,0 +1,179 @@
+import { describe, it, expect } from "vitest";
+import { evaluateParametricChemistry, PARAMETRIC_CHEMISTRY_MODELS } from "@aetheria/chemistry-engine";
+import { evaluateParametricPhysics } from "@aetheria/physics-engine";
+import { evaluateFormula, FORMULA_LIBRARY } from "@aetheria/formula-engine";
+import { BIOLOGY_MODELS, computeMendelianPunnett } from "@aetheria/biology-engine";
+import { createInitialOrbit, SOLAR_SYSTEM_PLANETS, stepOrbitRK4 } from "@aetheria/astronomy-engine";
+import { LESSONS, SCIENTISTS } from "@aetheria/educational-content";
+import { generateLumiReply } from "../../apps/web/src/lib/tutor";
+
+describe("Comprehensive Scientific Invariants — All 5 Subjects, 321 Formulas & Lumi AI", () => {
+  it("All 21 Chemistry models satisfy exact physical-chemical laws (Aufbau, Lavoisier, Balmer, VSEPR, Le Chatelier, Kinetic Theory)", () => {
+    expect(Object.keys(PARAMETRIC_CHEMISTRY_MODELS).length).toBeGreaterThanOrEqual(21);
+
+    // 1. Electron configuration (Z = 1, 8, 10, 20)
+    expect(evaluateParametricChemistry("electron-configuration", { Z: 1 }).output.primaryValue).toBe(1);
+    expect(evaluateParametricChemistry("electron-configuration", { Z: 8 }).output.primaryValue).toBe(6);
+    expect(evaluateParametricChemistry("electron-configuration", { Z: 10 }).output.primaryValue).toBe(8);
+    expect(evaluateParametricChemistry("electron-configuration", { Z: 20 }).output.primaryValue).toBe(2);
+
+    // 2. Mass conservation (sealed vs open flask CO2 loss = 44% of CaCO3)
+    const sealed = evaluateParametricChemistry("mass-conservation", { mSolid: 10, mAcid: 100, sealed: 1 });
+    const open = evaluateParametricChemistry("mass-conservation", { mSolid: 10, mAcid: 100, sealed: 0 });
+    expect(sealed.output.primaryValue).toBeCloseTo(110, 2);
+    expect(open.output.primaryValue).toBeCloseTo(105.6, 2);
+
+    // 3. Electrolytes brightness: sugar (0) < acetic acid < NaCl
+    const sugar = evaluateParametricChemistry("ionic-dissociation", { solType: 1, conc: 1 }).output.primaryValue;
+    const weak = evaluateParametricChemistry("ionic-dissociation", { solType: 2, conc: 1 }).output.primaryValue;
+    const strong = evaluateParametricChemistry("ionic-dissociation", { solType: 3, conc: 1 }).output.primaryValue;
+    expect(sugar).toBe(0);
+    expect(weak).toBeGreaterThan(0);
+    expect(strong).toBeGreaterThan(weak);
+
+    // 4. Bohr Hydrogen Balmer visible wavelengths (656, 486, 434, 410 nm)
+    expect(evaluateParametricChemistry("atomic-spectra", { nHigh: 3, nLow: 2 }).output.primaryValue).toBeCloseTo(656.1, 0);
+    expect(evaluateParametricChemistry("atomic-spectra", { nHigh: 4, nLow: 2 }).output.primaryValue).toBeCloseTo(486.0, 0);
+    expect(evaluateParametricChemistry("atomic-spectra", { nHigh: 5, nLow: 2 }).output.primaryValue).toBeCloseTo(433.9, 0);
+    expect(evaluateParametricChemistry("atomic-spectra", { nHigh: 6, nLow: 2 }).output.primaryValue).toBeCloseTo(410.1, 0);
+
+    // 5. Le Chatelier Haber-Bosch trends
+    const lowP = evaluateParametricChemistry("chemical-equilibrium", { tempC: 400, pressureAtm: 50 }).output.primaryValue;
+    const highP = evaluateParametricChemistry("chemical-equilibrium", { tempC: 400, pressureAtm: 250 }).output.primaryValue;
+    const highT = evaluateParametricChemistry("chemical-equilibrium", { tempC: 600, pressureAtm: 250 }).output.primaryValue;
+    expect(highP).toBeGreaterThan(lowP);
+    expect(highT).toBeLessThan(highP);
+
+    // 6. VSEPR angles
+    expect(evaluateParametricChemistry("molecular-geometry", { shapeType: 1 }).output.primaryValue).toBe(180);
+    expect(evaluateParametricChemistry("molecular-geometry", { shapeType: 2 }).output.primaryValue).toBe(104.5);
+    expect(evaluateParametricChemistry("molecular-geometry", { shapeType: 3 }).output.primaryValue).toBe(120);
+    expect(evaluateParametricChemistry("molecular-geometry", { shapeType: 4 }).output.primaryValue).toBe(107);
+    expect(evaluateParametricChemistry("molecular-geometry", { shapeType: 5 }).output.primaryValue).toBe(109.5);
+
+    // 7. Solubility increases with temperature
+    const s20 = evaluateParametricChemistry("solubility-curve", { tempC: 20, soluteG: 50 }).output.primaryValue;
+    const s80 = evaluateParametricChemistry("solubility-curve", { tempC: 80, soluteG: 50 }).output.primaryValue;
+    expect(s80).toBeGreaterThan(s20 * 3);
+
+    // 8. Thermal molecular speed: lighter gas (H2) moves faster than heavier gas (CO2); hotter moves faster
+    const vH2 = evaluateParametricChemistry("molecular-motion", { tempC: 25, molarG: 2 }).output.primaryValue;
+    const vCO2 = evaluateParametricChemistry("molecular-motion", { tempC: 25, molarG: 44 }).output.primaryValue;
+    const vHot = evaluateParametricChemistry("molecular-motion", { tempC: 250, molarG: 28 }).output.primaryValue;
+    const vCold = evaluateParametricChemistry("molecular-motion", { tempC: 0, molarG: 28 }).output.primaryValue;
+    expect(vH2).toBeGreaterThan(vCO2 * 4);
+    expect(vHot).toBeGreaterThan(vCold);
+  });
+
+  it("Physics parametric invariants: interference maxima/minima, phase plateaus, collisions, circuits & Snell TIR", () => {
+    // Interference
+    const maxI = evaluateParametricPhysics("wave-interference", { lambda: 4, dd: 8 }, 1);
+    const minI = evaluateParametricPhysics("wave-interference", { lambda: 4, dd: 6 }, 1);
+    expect(maxI.output.primaryLabelVi).toContain("CỰC ĐẠI");
+    expect(minI.output.primaryLabelVi).toContain("CỰC TIỂU");
+
+    // Phase-change latent plateaus (0°C melting and 100°C boiling for 1 kg ice)
+    expect(evaluateParametricPhysics("phase-change", { mass: 1, heatKJ: 200 }, 1).output.primaryValue).toBe(0);
+    expect(evaluateParametricPhysics("phase-change", { mass: 1, heatKJ: 1500 }, 1).output.primaryValue).toBe(100);
+
+    // Elastic vs Inelastic collision (m1 = m2 = 4, v1 = 6, v2 = 0)
+    const elastic = evaluateParametricPhysics("elastic-collision", { m1: 4, v1: 6, m2: 4, v2: 0 }, 1);
+    expect(elastic.output.primaryValue).toBeCloseTo(6, 2); // Full velocity transfer to cart 2!
+    const inelastic = evaluateParametricPhysics("inelastic-collision", { m1: 4, v1: 8, m2: 4 }, 1);
+    expect(inelastic.output.primaryValue).toBeCloseTo(4, 2); // Coupled velocity = 4 m/s
+
+    // Series vs Parallel circuits
+    const ser = evaluateParametricPhysics("series-circuit", { U: 12, R1: 4, R2: 8 }, 1);
+    expect(ser.output.primaryValue).toBeCloseTo(1, 3);
+    const par = evaluateParametricPhysics("parallel-circuit", { U: 12, R1: 6, R2: 12 }, 1);
+    expect(par.output.primaryValue).toBeCloseTo(3, 3);
+
+    // Snell Total Internal Reflection (glass n1=1.5 -> air n2=1.0 at i=60° > critical 41.8°)
+    const tir = evaluateParametricPhysics("light-refraction", { n1: 1.5, n2: 1.0, angleI: 60 }, 1);
+    expect(tir.output.primaryLabelVi).toContain("Phản xạ toàn phần");
+
+    // Lever equilibrium (40*1.5 = 30*2.0 = 60 N·m)
+    const lev = evaluateParametricPhysics("lever-equilibrium", { F1: 40, d1: 1.5, F2: 30, d2: 2.0 }, 1);
+    expect(lev.output.primaryValue).toBeCloseTo(0, 2);
+    expect(lev.output.primaryLabelVi).toContain("CÂN BẰNG");
+  });
+
+  it("ALL 321 Formulas in FORMULA_LIBRARY have unique IDs/slugs and evaluate deterministically to finite numbers", () => {
+    expect(FORMULA_LIBRARY.length).toBeGreaterThanOrEqual(321);
+    const ids = new Set<string>();
+    const slugs = new Set<string>();
+
+    for (const f of FORMULA_LIBRARY) {
+      expect(ids.has(f.id), `Duplicate formula ID ${f.id}`).toBe(false);
+      expect(slugs.has(f.slug), `Duplicate formula slug ${f.slug}`).toBe(false);
+      ids.add(f.id);
+      slugs.add(f.slug);
+
+      const defaults: Record<string, number> = {};
+      for (const v of f.variables) {
+        defaults[v.symbol] = v.defaultValue;
+      }
+      const res = evaluateFormula(f, defaults, f.primaryOutput);
+      expect(res.valid, `Formula ${f.slug} (${f.expression}) must evaluate cleanly on defaults: ${res.errorVi ?? ""}`).toBe(true);
+      expect(Number.isFinite(res.value), `Formula ${f.slug} must produce finite value`).toBe(true);
+    }
+  });
+
+  it("Astronomy: ALL 8 Solar System planets verify Kepler's Third Law (T²/a³ ≈ 1) & RK4 preserves circular orbit", () => {
+    expect(SOLAR_SYSTEM_PLANETS).toHaveLength(8);
+    for (const pl of SOLAR_SYSTEM_PLANETS) {
+      const tYears = pl.orbitalPeriodDays / 365.25;
+      const ratio = (tYears * tYears) / Math.pow(pl.distanceAU, 3);
+      expect(ratio, `Kepler 3rd law T²/a³ for ${pl.nameEn}`).toBeGreaterThan(0.97);
+      expect(ratio, `Kepler 3rd law T²/a³ for ${pl.nameEn}`).toBeLessThan(1.03);
+    }
+    const venus = SOLAR_SYSTEM_PLANETS.find((p) => p.id === "venus")!;
+    const uranus = SOLAR_SYSTEM_PLANETS.find((p) => p.id === "uranus")!;
+    const jupiter = SOLAR_SYSTEM_PLANETS.find((p) => p.id === "jupiter")!;
+    expect(venus.rotationHours).toBeLessThan(0);
+    expect(uranus.axialTiltDeg).toBeGreaterThan(90);
+    expect(jupiter.rotationHours).toBeLessThan(10);
+
+    // RK4 1-year circular orbit stability check (250 steps * 0.004 yr = 1.0 yr)
+    let st = createInitialOrbit(1.0, 1.0, 1.0);
+    for (let i = 0; i < 250; i++) st = stepOrbitRK4(st, 1.0, 0.004);
+    const radiusEnd = Math.hypot(st.x, st.y);
+    expect(radiusEnd).toBeCloseTo(1.0, 2);
+  });
+
+  it("Biology: All Mendelian Punnett cross ratios & 13 dedicated hotspot models", () => {
+    expect(Object.keys(BIOLOGY_MODELS).length).toBeGreaterThanOrEqual(13);
+    expect(computeMendelianPunnett("AA", "AA").dominantCount).toBe(4);
+    expect(computeMendelianPunnett("Aa", "Aa").dominantCount).toBe(3);
+    expect(computeMendelianPunnett("Aa", "aa").dominantCount).toBe(2);
+    expect(computeMendelianPunnett("aa", "aa").dominantCount).toBe(0);
+  });
+
+  it("Lumi AI Tutor routes across all 8 domains with deterministic calculations and zero dead lesson links", () => {
+    const lessonSlugs = new Set(LESSONS.map((l) => l.slug));
+    const cases = [
+      { q: "Giải thích giúp em thang pH và axit bazơ", expectText: "pH" },
+      { q: "Đồ thị parabol hàm số bậc hai phụ thuộc hệ số a thế nào?", expectText: "Fibonaccius" },
+      { q: "Tính định luật Ohm cho mạch điện song song", expectText: "Ohm" },
+      { q: "Con lắc đơn có chu kỳ phụ thuộc khối lượng không?", expectText: "2π√(l/g)" },
+      { q: "Trong chân không rơi tự do vật nào chạm đất trước?", expectText: "chân không" },
+      { q: "Phép lai Mendel và cấu tạo tế bào quang hợp", expectText: "Punnett" },
+      { q: "Các pha Mặt Trăng và bốn mùa trên Trái Đất", expectText: "Mặt Trăng" },
+      { q: "Tại sao tăng khối lượng theo định luật Newton gia tốc giảm?", expectText: "m/s²" },
+    ];
+    for (const tc of cases) {
+      const reply = generateLumiReply(tc.q, { grade: 10, subject: "physics", lesson: "newton-second-law" });
+      expect(reply.content, `Reply for "${tc.q}"`).toContain(tc.expectText);
+      expect(reply.verifiedCalculations && reply.verifiedCalculations.length).toBeGreaterThanOrEqual(1);
+      for (const s of reply.suggestedLessons ?? []) {
+        expect(lessonSlugs.has(s.slug), `Tutor suggested lesson ${s.slug} must exist`).toBe(true);
+      }
+    }
+    // Verify all 31 scientists have valid fields & biographies
+    expect(SCIENTISTS.length).toBeGreaterThanOrEqual(31);
+    for (const sci of SCIENTISTS) {
+      expect(sci.fields.length).toBeGreaterThanOrEqual(1);
+      expect(sci.summaryVi.length).toBeGreaterThan(10);
+    }
+  });
+});

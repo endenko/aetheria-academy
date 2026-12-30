@@ -63,9 +63,66 @@
 
 .parchment-grid {
   background-image:
-    linear-gradient(to right, rgba(201, 154, 67, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(201, 154, 67, 0.12) 1px, transparent 1px);
+    linear-gradient(to right, rgba(201, 154, 67, 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(201, 154, 67, 0.13) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+/* Classical Academy Paper & Brass Surfaces */
+.academy-folio {
+  background:
+    linear-gradient(180deg, rgba(255, 253, 247, 0.98) 0%, rgba(255, 248, 231, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 28px -12px rgba(36, 52, 71, 0.16),
+    0 2px 6px -1px rgba(116, 81, 60, 0.08);
+}
+
+.brass-frame {
+  position: relative;
+  border: 1.5px solid rgba(201, 154, 67, 0.65);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 248, 231, 0.65),
+    inset 0 0 0 4px rgba(201, 154, 67, 0.22),
+    0 14px 34px -14px rgba(36, 52, 71, 0.2);
+}
+
+.book-spine-card {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.book-spine-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  border-radius: 14px 0 0 14px;
+  background: linear-gradient(90deg, rgba(36, 52, 71, 0.18), rgba(201, 154, 67, 0.32), transparent);
+  pointer-events: none;
+}
+
+.observatory-night {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(201, 182, 228, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 82% 28%, rgba(246, 205, 145, 0.12) 0%, transparent 40%),
+    linear-gradient(145deg, #172333 0%, #243447 55%, #1C2D3D 100%);
+}
+
+.ornamental-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ornamental-divider::before,
+.ornamental-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 154, 67, 0.7), transparent);
 }
 
 @keyframes floatGentle {
