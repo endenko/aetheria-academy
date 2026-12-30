@@ -1,10 +1,4 @@
 {
-  ".github/workflows/ci.yml": {
-    "mtime": 1798604805.8872597,
-    "seen": 1798605770.803961,
-    "ast_hash": "83a5c206aa38662914e1be3578d6445e",
-    "semantic_hash": ""
-  },
   ".serena/project.yml": {
     "mtime": 1798603944.9560332,
     "seen": 1798605770.803968,
@@ -60,9 +54,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/academy/page.tsx": {
-    "mtime": 1798605345.4304416,
-    "seen": 1798605770.8039823,
-    "ast_hash": "b820c6f97dfecaba2f8a0e946b7e9d21",
+    "mtime": 1798617761.6303399,
+    "seen": 1798617989.505089,
+    "ast_hash": "65252d2ec03aedef94b1991c8df25d02",
     "semantic_hash": ""
   },
   "apps/web/src/app/achievements/page.tsx": {
@@ -276,9 +270,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/globals.css": {
-    "mtime": 1798605994.1702197,
-    "seen": 1798606046.4568367,
-    "ast_hash": "629dacfd7e8f460b9cd6d73f3ab40820",
+    "mtime": 1798617761.4824984,
+    "seen": 1798617989.5085368,
+    "ast_hash": "f733bbf15b9ece506afe40ddc503826c",
     "semantic_hash": ""
   },
   "apps/web/src/app/graphing/page.tsx": {
@@ -312,9 +306,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/lessons/[slug]/page.tsx": {
-    "mtime": 1798605389.3097365,
-    "seen": 1798605770.8040347,
-    "ast_hash": "ef2a0af1e129332e45599f7759daca1b",
+    "mtime": 1798617761.6686864,
+    "seen": 1798617989.5089955,
+    "ast_hash": "1c31389991ca308496ebe5d2c94b3690",
     "semantic_hash": ""
   },
   "apps/web/src/app/library/page.tsx": {
@@ -462,9 +456,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/HeroPendulumLab.tsx": {
-    "mtime": 1798605026.8008819,
-    "seen": 1798605770.804065,
-    "ast_hash": "196186f5eb8c8c1b961e06cedf0cdcd3",
+    "mtime": 1798617761.550804,
+    "seen": 1798617989.5111847,
+    "ast_hash": "255a2874ba3eaca3a1d75844c37b5256",
     "semantic_hash": ""
   },
   "apps/web/src/components/InteractiveFormulaPlayground.tsx": {
@@ -480,9 +474,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/ChemistrySimulations.tsx": {
-    "mtime": 1798615210.6216094,
-    "seen": 1798616224.7301385,
-    "ast_hash": "348e531bb97cfd1480e07a68cb903ade",
+    "mtime": 1798617842.9927683,
+    "seen": 1798617989.5113716,
+    "ast_hash": "4ffeb8b5717b371667278f903c39f229",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/MathBioAstroSimulations.tsx": {
@@ -492,9 +486,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/PhysicsSimulations.tsx": {
-    "mtime": 1798616524.4017541,
-    "seen": 1798616631.6578774,
-    "ast_hash": "437db7550a899bec858b333576780a79",
+    "mtime": 1798617974.2554586,
+    "seen": 1798617989.5114763,
+    "ast_hash": "c3b30f9ce28492c47b3f8ed219c12b18",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/UniversalSimulationWorkspace.tsx": {
@@ -516,9 +510,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/db.ts": {
-    "mtime": 1798615729.8988101,
-    "seen": 1798616224.7303278,
-    "ast_hash": "07ffbe99512035718fcf3fe5f9381812",
+    "mtime": 1798617761.7032204,
+    "seen": 1798617989.5117707,
+    "ast_hash": "e0cf78f302d4dcce7d977d6fd5b4d12e",
     "semantic_hash": ""
   },
   "apps/web/src/lib/tutor.ts": {
@@ -1107,6 +1101,18 @@
     "mtime": 1798615939.3207293,
     "seen": 1798616224.7317052,
     "ast_hash": "2d610c256bbc8cbb19b0ed61b6c69c56",
+    "semantic_hash": ""
+  },
+  "apps/web/vercel.json": {
+    "mtime": 1798617761.7412033,
+    "seen": 1798617989.5119557,
+    "ast_hash": "d1982b1d8fa2db64160a43ffdf44a06e",
+    "semantic_hash": ""
+  },
+  "docs/ci/github-actions-ci.yml": {
+    "mtime": 1798604805.8872597,
+    "seen": 1798617989.5119581,
+    "ast_hash": "83a5c206aa38662914e1be3578d6445e",
     "semantic_hash": ""
   }
 }

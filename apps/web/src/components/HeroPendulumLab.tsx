@@ -11,7 +11,9 @@ export function HeroPendulumLab() {
   const [initialAngleDeg, setInitialAngleDeg] = useState(22);
   const [running, setRunning] = useState(true);
   const [angleDeg, setAngleDeg] = useState(22);
+  const [omega, setOmega] = useState(0);
   const [period, setPeriod] = useState(2.007);
+  const [exactPeriod, setExactPeriod] = useState(2.025);
   const [kePct, setKePct] = useState(0);
   const [orbitAngle, setOrbitAngle] = useState(0);
 
@@ -23,7 +25,9 @@ export function HeroPendulumLab() {
     engineRef.current = engine;
     const res = engine.getResults();
     setAngleDeg(res.angleDeg);
+    setOmega(res.angularVelocity);
     setPeriod(res.smallAnglePeriod);
+    setExactPeriod(res.exactLargeAnglePeriod);
     return () => engine.dispose();
   }, [length, gravity, initialAngleDeg]);
 
@@ -37,7 +41,9 @@ export function HeroPendulumLab() {
         runnerRef.current.advance(dt, 1, (stepDt) => engineRef.current?.step(stepDt));
         const res = engineRef.current.getResults();
         setAngleDeg(res.angleDeg);
+        setOmega(res.angularVelocity);
         setPeriod(res.smallAnglePeriod);
+        setExactPeriod(res.exactLargeAnglePeriod);
         const total = Math.max(1e-6, res.totalEnergy);
         setKePct(Math.round((res.kineticEnergy / total) * 100));
         setOrbitAngle((a) => (a + dt * 45) % 360);
@@ -53,8 +59,17 @@ export function HeroPendulumLab() {
   const pivotY = 44;
   const pixelLen = 58 + length * 46;
   const rad = (angleDeg * Math.PI) / 180;
+  const maxRad = (initialAngleDeg * Math.PI) / 180;
   const bobX = pivotX + pixelLen * Math.sin(rad);
   const bobY = pivotY + pixelLen * Math.cos(rad);
+  const arcLeftX = pivotX - pixelLen * Math.sin(maxRad);
+  const arcLeftY = pivotY + pixelLen * Math.cos(maxRad);
+  const arcRightX = pivotX + pixelLen * Math.sin(maxRad);
+  const arcRightY = pivotY + pixelLen * Math.cos(maxRad);
+  // Instantaneous tangential velocity vector on bob
+  const tanScale = Math.max(-34, Math.min(34, omega * length * 11));
+  const vxEnd = bobX + tanScale * Math.cos(rad);
+  const vyEnd = bobY - tanScale * Math.sin(rad);
 
   return (
     <div className="rounded-3xl bg-[#FFFDF7] border-2 border-[#C99A43]/80 shadow-[0_20px_48px_-16px_rgba(36,52,71,0.22)] p-4 sm:p-6">
@@ -91,16 +106,25 @@ export function HeroPendulumLab() {
       </div>
 
       {/* Illustrated Historical Academy Desk SVG */}
-      <div className="relative rounded-2xl overflow-hidden border border-[#C99A43]/50 bg-gradient-to-b from-[#1F3044] via-[#2B4058] to-[#F4E4C1]">
+      <div className="relative rounded-2xl overflow-hidden border border-[#C99A43]/50 bg-gradient-to-b from-[#1A293B] via-[#283E56] to-[#F4E4C1]">
         <svg viewBox="0 0 420 265" className="w-full h-auto block" role="img" aria-label="Bàn thí nghiệm con lắc cổ điển">
-          {/* Observatory starry arched window */}
-          <circle cx="72" cy="40" r="1.8" fill="#FFF8E7" opacity="0.85" />
-          <circle cx="118" cy="24" r="1.4" fill="#F6CD91" opacity="0.9" />
-          <circle cx="332" cy="34" r="2" fill="#FFF8E7" opacity="0.8" />
-          <circle cx="378" cy="64" r="1.4" fill="#C9B6E4" opacity="0.9" />
+          <defs>
+            <marker id="heroVelArrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#A9D9EE" />
+            </marker>
+          </defs>
+
+          {/* Observatory twinkling starry sky & floating equations */}
+          <circle cx="52" cy="36" r="1.8" fill="#FFF8E7" className="animate-twinkle" />
+          <circle cx="118" cy="24" r="1.5" fill="#F6CD91" opacity="0.9" />
+          <circle cx="332" cy="30" r="2" fill="#FFF8E7" className="animate-twinkle" />
+          <circle cx="386" cy="56" r="1.4" fill="#C9B6E4" opacity="0.9" />
+          <circle cx="295" cy="22" r="1.2" fill="#A9D9EE" opacity="0.8" />
+          <text x="18" y="24" fill="#C9B6E4" opacity="0.5" fontSize="10" fontFamily="serif" fontStyle="italic">F = m·a</text>
+          <text x="348" y="130" fill="#A9D9EE" opacity="0.5" fontSize="10" fontFamily="serif" fontStyle="italic">E = ½mv²</text>
 
           {/* Floating miniature solar system orrery (left) */}
-          <g transform="translate(76, 138)">
+          <g transform="translate(72, 138)">
             <ellipse cx="0" cy="0" rx="44" ry="14" fill="none" stroke="#C99A43" strokeOpacity="0.6" strokeDasharray="3 3" />
             <ellipse cx="0" cy="0" rx="26" ry="9" fill="none" stroke="#A9D9EE" strokeOpacity="0.55" />
             <circle cx="0" cy="0" r="10" fill="#F6CD91" stroke="#C99A43" strokeWidth="2" />
@@ -133,26 +157,51 @@ export function HeroPendulumLab() {
           <rect x="0" y="214" width="420" height="51" fill="#74513C" />
           <rect x="0" y="214" width="420" height="7" fill="#9A6E50" />
 
-          {/* Brass pendulum frame */}
+          {/* Brass pendulum frame + engraved brass protractor */}
           <rect x="148" y="34" width="124" height="10" rx="4" fill="#C99A43" stroke="#74513C" strokeWidth="1.5" />
           <line x1="158" y1="44" x2="158" y2="214" stroke="#C99A43" strokeWidth="5" />
           <line x1="262" y1="44" x2="262" y2="214" stroke="#C99A43" strokeWidth="5" />
+          <path d="M 178 44 A 32 32 0 0 0 242 44" fill="#C99A43" fillOpacity="0.14" stroke="#C99A43" strokeWidth="1.2" />
+
+          {/* Pendulum full swing trajectory arc */}
+          <path
+            d={`M ${arcLeftX.toFixed(1)} ${arcLeftY.toFixed(1)} A ${pixelLen} ${pixelLen} 0 0 0 ${arcRightX.toFixed(1)} ${arcRightY.toFixed(1)}`}
+            fill="none"
+            stroke="#F6CD91"
+            strokeOpacity="0.35"
+            strokeWidth="2"
+            strokeDasharray="4 4"
+          />
 
           {/* Equilibrium dashed line */}
           <line x1={pivotX} y1={pivotY} x2={pivotX} y2={pivotY + pixelLen + 14} stroke="#FFF8E7" strokeOpacity="0.35" strokeDasharray="4 4" />
 
-          {/* Pendulum string & brass bob */}
+          {/* Pendulum string, velocity arrow & brass bob */}
           <line x1={pivotX} y1={pivotY} x2={bobX} y2={bobY} stroke="#FFF8E7" strokeWidth="2.4" />
           <circle cx={pivotX} cy={pivotY} r="5" fill="#FFF8E7" stroke="#C99A43" strokeWidth="2" />
+          {Math.abs(tanScale) > 3 && (
+            <line
+              x1={bobX}
+              y1={bobY}
+              x2={vxEnd}
+              y2={vyEnd}
+              stroke="#A9D9EE"
+              strokeWidth="2.5"
+              markerEnd="url(#heroVelArrow)"
+            />
+          )}
           <circle cx={bobX} cy={bobY} r="14" fill="#C99A43" stroke="#FFF8E7" strokeWidth="2.2" />
           <circle cx={bobX - 4} cy={bobY - 4} r="3.5" fill="#FFF8E7" opacity="0.65" />
 
-          {/* Floating formula annotation */}
-          <text x="292" y="72" fill="#FFF8E7" opacity="0.85" fontSize="12" fontFamily="serif" fontStyle="italic">
+          {/* Floating telemetry HUD */}
+          <text x="282" y="64" fill="#FFF8E7" opacity="0.88" fontSize="11.5" fontFamily="serif" fontStyle="italic">
             T = 2π√(l/g)
           </text>
-          <text x="292" y="92" fill="#F6CD91" fontSize="13" fontFamily="monospace" fontWeight="bold">
+          <text x="282" y="83" fill="#F6CD91" fontSize="12.5" fontFamily="monospace" fontWeight="bold">
             T = {period.toFixed(3)} s
+          </text>
+          <text x="282" y="100" fill="#A9D9EE" fontSize="11" fontFamily="monospace">
+            θ = {angleDeg.toFixed(1)}°
           </text>
         </svg>
 
@@ -169,8 +218,11 @@ export function HeroPendulumLab() {
           <MathFormula latex="T = 2\pi\sqrt{\frac{l}{g}}" className="text-sm" />
         </div>
         <div className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40 p-2.5">
-          <div className="text-xs text-[#74513C]">Chu kỳ đo được</div>
+          <div className="text-xs text-[#74513C]">Chu kỳ {initialAngleDeg > 25 ? "(RK4 / Góc nhỏ)" : "đo được"}</div>
           <div className="font-mono text-lg font-bold text-[#243447]">{period.toFixed(3)} s</div>
+          {initialAngleDeg > 25 && (
+            <div className="text-[10px] font-mono text-[#8C3B47]">RK4 thực: {exactPeriod.toFixed(3)} s</div>
+          )}
         </div>
         <div className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40 p-2.5">
           <div className="text-xs text-[#74513C]">Động năng / Thế năng</div>

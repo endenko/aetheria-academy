@@ -169,6 +169,14 @@ export function Newton1Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
       {/* Historical Workshop Track SVG */}
       <div className="rounded-2xl border border-[#C99A43]/60 bg-gradient-to-b from-[#F4E4C1]/60 to-[#FFF8E7] overflow-hidden">
         <svg viewBox="0 0 640 215" className="w-full h-auto block" role="img" aria-label="Mô phỏng Định luật I Newton">
+          <defs>
+            <marker id="n1ArrowGreen" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#426B57" />
+            </marker>
+            <marker id="n1ArrowRed" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#8C3B47" />
+            </marker>
+          </defs>
           <rect x="0" y="162" width="640" height="53" fill={frictionCoeff > 0 ? "#8C674E" : "#B8D8E8"} />
           <line x1="0" y1="162" x2="640" y2="162" stroke="#243447" strokeWidth="2.5" />
           {Array.from({ length: 13 }).map((_, i) => (
@@ -203,6 +211,7 @@ export function Newton1Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
                   y2="32"
                   stroke="#426B57"
                   strokeWidth="4"
+                  markerEnd="url(#n1ArrowGreen)"
                 />
                 <text x="102" y="24" fontSize="11" fill="#426B57" fontWeight="bold">
                   F = {appliedForce} N
@@ -218,6 +227,7 @@ export function Newton1Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
                   y2="56"
                   stroke="#8C3B47"
                   strokeWidth="3.5"
+                  markerEnd="url(#n1ArrowRed)"
                 />
                 <text x="4" y="10" fontSize="11" fill="#8C3B47" fontWeight="bold">
                   F_ms = {st.frictionForce.toFixed(1)} N
@@ -301,6 +311,7 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
   const [speed, setSpeed] = useState(1);
   const [running, setRunning] = useState(false);
   const [tick, setTick] = useState(0);
+  const [trials, setTrials] = useState<Array<{ id: number; mA: number; fA: number; aA: number; mB: number; fB: number; aB: number }>>([]);
 
   const massA = boxesA * 5;
   const massB = boxesB * 5;
@@ -381,6 +392,14 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
 
       <div className="rounded-2xl border border-[#C99A43]/60 bg-[#FFF8E7] overflow-hidden">
         <svg viewBox="0 0 640 245" className="w-full h-auto block" role="img" aria-label="Mô phỏng Định luật II Newton">
+          <defs>
+            <marker id="n2ArrowGreen" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#426B57" />
+            </marker>
+            <marker id="n2ArrowRed" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#8C3B47" />
+            </marker>
+          </defs>
           <rect x="0" y="96" width="640" height="14" fill="#74513C" />
           <text x="14" y="24" fontSize="13" fontWeight="bold" fill="#426B57">
             Xe A: m = {massA} kg · F = {appliedForceA} N ⇒ a = {res.acceleration} m/s²
@@ -393,7 +412,7 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
             <circle cx="20" cy="40" r="7" fill="#243447" />
             <circle cx="70" cy="40" r="7" fill="#243447" />
             {Math.abs(appliedForceA) > 0 && (
-              <line x1="90" y1="26" x2={90 + appliedForceA * 1.4} y2="26" stroke="#426B57" strokeWidth="4" />
+              <line x1={appliedForceA > 0 ? 90 : 0} y1="26" x2={(appliedForceA > 0 ? 90 : 0) + appliedForceA * 1.4} y2="26" stroke="#426B57" strokeWidth="4" markerEnd="url(#n2ArrowGreen)" />
             )}
           </g>
 
@@ -411,7 +430,7 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
                 <circle cx="20" cy="40" r="7" fill="#243447" />
                 <circle cx="70" cy="40" r="7" fill="#243447" />
                 {Math.abs(appliedForceB) > 0 && (
-                  <line x1="90" y1="26" x2={90 + appliedForceB * 1.4} y2="26" stroke="#8C3B47" strokeWidth="4" />
+                  <line x1={appliedForceB > 0 ? 90 : 0} y1="26" x2={(appliedForceB > 0 ? 90 : 0) + appliedForceB * 1.4} y2="26" stroke="#8C3B47" strokeWidth="4" markerEnd="url(#n2ArrowRed)" />
                 )}
               </g>
             </>
@@ -470,6 +489,63 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
             <strong>Giải thích tự động:</strong> Xe A ({massA} kg) đạt gia tốc <strong>{res.acceleration} m/s²</strong>, còn Xe B ({massB} kg) đạt <strong>{res.accelerationB} m/s²</strong>. Với cùng hợp lực, xe nặng hơn có mức quán tính lớn hơn nên tăng tốc chậm hơn.
           </p>
         </div>
+      </div>
+
+      {/* Multi-Trial Comparison Table */}
+      <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/45 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-serif font-bold text-sm text-[#243447]">Bảng Ghi Nhận & So Sánh Các Lần Thí Nghiệm</span>
+          <div className="flex gap-2">
+            <AcademyButton
+              variant="gold"
+              onClick={() =>
+                setTrials((prev) => [
+                  { id: prev.length + 1, mA: massA, fA: appliedForceA, aA: res.acceleration, mB: massB, fB: appliedForceB, aB: res.accelerationB },
+                  ...prev.slice(0, 5),
+                ])
+              }
+            >
+              + Chụp mốc thí nghiệm hiện tại
+            </AcademyButton>
+            {trials.length > 0 && (
+              <AcademyButton variant="ghost" onClick={() => setTrials([])}>Xóa bảng</AcademyButton>
+            )}
+          </div>
+        </div>
+        {trials.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs font-mono text-left">
+              <thead>
+                <tr className="border-b border-[#C99A43]/40 text-[#74513C]">
+                  <th className="py-1.5 pr-3">Lần</th>
+                  <th className="py-1.5 pr-3">m_A (kg)</th>
+                  <th className="py-1.5 pr-3">F_A (N)</th>
+                  <th className="py-1.5 pr-3 text-[#426B57]">a_A (m/s²)</th>
+                  <th className="py-1.5 pr-3">m_B (kg)</th>
+                  <th className="py-1.5 pr-3">F_B (N)</th>
+                  <th className="py-1.5 text-[#8C3B47]">a_B (m/s²)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trials.map((tr) => (
+                  <tr key={tr.id} className="border-b border-[#C99A43]/20">
+                    <td className="py-1.5 pr-3 font-bold">#{tr.id}</td>
+                    <td className="py-1.5 pr-3">{tr.mA}</td>
+                    <td className="py-1.5 pr-3">{tr.fA}</td>
+                    <td className="py-1.5 pr-3 font-bold text-[#426B57]">{tr.aA}</td>
+                    <td className="py-1.5 pr-3">{tr.mB}</td>
+                    <td className="py-1.5 pr-3">{tr.fB}</td>
+                    <td className="py-1.5 font-bold text-[#8C3B47]">{tr.aB}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-xs text-[#5A4636]">
+            Nhấn &ldquo;+ Chụp mốc thí nghiệm hiện tại&rdquo; sau mỗi lần thay đổi lực hoặc thêm hộp gỗ để đối chiếu tỉ lệ giữa F, m và a!
+          </p>
+        )}
       </div>
     </div>
   );

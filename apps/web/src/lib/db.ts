@@ -135,7 +135,9 @@ export function verifyPassword(password: string, hash: string, salt: string): bo
   return crypto.timingSafeEqual(Buffer.from(computed, "hex"), Buffer.from(hash, "hex"));
 }
 
-const DATA_DIR = path.resolve(process.cwd(), ".aetheria-data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join("/tmp", ".aetheria-data")
+  : path.resolve(process.cwd(), ".aetheria-data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 
 function createSeedDatabase(): AetheriaDatabase {

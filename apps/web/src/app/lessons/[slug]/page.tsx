@@ -1,7 +1,7 @@
 "use client";
 import React, { use, useState } from "react";
 import Link from "next/link";
-import { getLessonBySlug } from "@aetheria/educational-content";
+import { getLessonBySlug, LESSONS } from "@aetheria/educational-content";
 import { getSimulationBySlug } from "@aetheria/simulation-core";
 import { getFormulaBySlug } from "@aetheria/formula-engine";
 import {
@@ -14,7 +14,7 @@ import {
   StatusBadge,
 } from "@aetheria/ui";
 import { UniversalSimulationWorkspace } from "@/components/simulations/UniversalSimulationWorkspace";
-import { CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Printer } from "lucide-react";
 
 export default function LessonDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -34,6 +34,10 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
   const sim = getSimulationBySlug(lesson.simulationSlug);
   const section = lesson.sections[activeIdx] ?? lesson.sections[0];
   const formulas = lesson.formulaSlugs.map((s) => getFormulaBySlug(s)).filter((x): x is NonNullable<typeof x> => Boolean(x));
+  const chapterLessons = LESSONS.filter((l) => l.chapterSlug === lesson.chapterSlug);
+  const curLessonIdx = chapterLessons.findIndex((l) => l.slug === lesson.slug);
+  const prevLesson = curLessonIdx > 0 ? chapterLessons[curLessonIdx - 1] : null;
+  const nextLesson = curLessonIdx >= 0 && curLessonIdx < chapterLessons.length - 1 ? chapterLessons[curLessonIdx + 1] : null;
 
   const markComplete = async () => {
     await fetch("/api/profile", {
@@ -55,8 +59,15 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
           <span className="font-mono text-[#74513C]">Lớp {lesson.grade} · {lesson.durationMinutes} phút</span>
           <StatusBadge status={lesson.status} />
         </div>
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#243447]">{lesson.titleVi}</h1>
-        <p className="text-sm text-[#5A4636]">{lesson.curriculumNoteVi}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#243447]">{lesson.titleVi}</h1>
+            <p className="text-sm text-[#5A4636] mt-1">{lesson.curriculumNoteVi}</p>
+          </div>
+          <AcademyButton variant="secondary" onClick={() => window.print()}>
+            <Printer className="w-4 h-4" /> In phiếu học tập
+          </AcademyButton>
+        </div>
       </div>
 
       {/* Learning objectives */}
@@ -148,6 +159,32 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
           <Link href={`/quiz/${lesson.quizId}`}><AcademyButton variant="gold">Làm bài kiểm tra ngay</AcademyButton></Link>
           <Link href="/notebook"><AcademyButton variant="secondary">Ghi vào Sổ tay</AcademyButton></Link>
         </div>
+      </div>
+
+      {/* Continuous Chapter Lesson Navigation */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        {prevLesson ? (
+          <Link href={`/lessons/${prevLesson.slug}`}>
+            <AcademyCard className="p-4 hover:border-[#243447] transition-colors flex items-center gap-3">
+              <ArrowLeft className="w-5 h-5 text-[#426B57] shrink-0" />
+              <div>
+                <div className="text-xs font-mono text-[#74513C]">Bài trước trong chương</div>
+                <div className="font-serif font-bold text-sm text-[#243447]">{prevLesson.titleVi}</div>
+              </div>
+            </AcademyCard>
+          </Link>
+        ) : <div />}
+        {nextLesson && (
+          <Link href={`/lessons/${nextLesson.slug}`}>
+            <AcademyCard className="p-4 hover:border-[#243447] transition-colors flex items-center justify-end gap-3 text-right">
+              <div>
+                <div className="text-xs font-mono text-[#74513C]">Bài tiếp theo trong chương</div>
+                <div className="font-serif font-bold text-sm text-[#243447]">{nextLesson.titleVi}</div>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#426B57] shrink-0" />
+            </AcademyCard>
+          </Link>
+        )}
       </div>
     </div>
   );

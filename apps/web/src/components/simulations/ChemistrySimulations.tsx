@@ -40,9 +40,11 @@ type PeriodicMode = "category" | "atomic-number" | "electronegativity" | "radius
 
 export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
   const [selected, setSelected] = useState<ChemicalElement>(PERIODIC_ELEMENTS[7]);
+  const [compareEl, setCompareEl] = useState<ChemicalElement | null>(PERIODIC_ELEMENTS[0]);
   const [hovered, setHovered] = useState<ChemicalElement | null>(null);
   const [mode, setMode] = useState<PeriodicMode>("category");
   const [query, setQuery] = useState("");
+  const [spinShells, setSpinShells] = useState(true);
 
   const mainGrid = useMemo(
     () => PERIODIC_ELEMENTS.filter((e) => !(e.number >= 57 && e.number <= 71) && !(e.number >= 89 && e.number <= 103)),
@@ -152,7 +154,7 @@ export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
             {active.shells.map((eCount, idx) => {
               const r = 30 + idx * 12;
               return (
-                <g key={idx}>
+                <g key={idx} className={spinShells ? "animate-spin-slow" : ""} style={spinShells ? { animationDuration: `${14 + idx * 6}s` } : undefined}>
                   <circle cx="90" cy="90" r={r} fill="none" stroke="#243447" strokeOpacity="0.35" strokeDasharray="3 2" />
                   {Array.from({ length: Math.min(eCount, 12) }).map((_, ei) => {
                     const ang = (ei / Math.min(eCount, 12)) * Math.PI * 2;
@@ -162,6 +164,22 @@ export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
               );
             })}
           </svg>
+          <div className="flex items-center gap-2 mt-1">
+            <button
+              type="button"
+              onClick={() => setSpinShells((s) => !s)}
+              className="text-[11px] px-2.5 py-1 rounded-lg bg-[#FFF8E7] border border-[#C99A43]/60 text-[#243447] font-semibold cursor-pointer"
+            >
+              {spinShells ? "Dừng quay e⁻" : "Quay lớp vỏ e⁻"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCompareEl(selected)}
+              className="text-[11px] px-2.5 py-1 rounded-lg bg-[#243447] text-[#F6CD91] font-semibold cursor-pointer"
+            >
+              Ghim so sánh ({selected.symbol})
+            </button>
+          </div>
           <p className="text-[11px] text-center text-[#74513C] mt-1">
             * Mô hình lớp vỏ Bohr minh họa trực quan (khác với phân bố đám mây orbital cơ học lượng tử).
           </p>
@@ -185,6 +203,13 @@ export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
           </div>
           <p className="text-sm text-[#4A433B]"><strong>Ứng dụng:</strong> {active.applicationsVi}</p>
           <p className="text-xs text-[#74513C]">{active.isotopesSummaryVi}</p>
+          {compareEl && compareEl.number !== selected.number && (
+            <div className="mt-2 rounded-xl bg-[#243447] text-[#FFF8E7] p-3 text-xs font-mono grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>So sánh: <strong className="text-[#F6CD91]">{selected.symbol} (Z={selected.number})</strong> vs <strong className="text-[#A9D9EE]">{compareEl.symbol} (Z={compareEl.number})</strong></div>
+              <div>Khối lượng: <strong>{selected.atomicMass}u</strong> vs <strong>{compareEl.atomicMass}u</strong></div>
+              <div>Độ âm điện: <strong>{selected.electronegativity ?? "—"}</strong> vs <strong>{compareEl.electronegativity ?? "—"}</strong></div>
+            </div>
+          )}
         </div>
       </AcademyCard>
 
@@ -833,24 +858,42 @@ export function VirtualChemistryLabSim() {
           <div className="text-xs font-mono text-[#74513C]">
             Trong cốc: {beakerContents.length === 0 ? "Trống (Thả hóa chất vào đây)" : [subA?.formula, subB?.formula].filter(Boolean).join(" + ")}
           </div>
-          <svg viewBox="0 0 240 205" className="w-52 h-44 my-2" role="img" aria-label="Cốc thí nghiệm kéo thả">
-            {/* Thermometer */}
-            <rect x="200" y="18" width="12" height="120" rx="6" fill="#EDF2F7" stroke="#243447" strokeWidth="2" />
-            <circle cx="206" cy="144" r="9" fill="#8C3B47" />
+          <svg viewBox="0 0 250 205" className="w-56 h-44 my-2" role="img" aria-label="Cốc thí nghiệm kéo thả cùng nhiệt kế và đầu đo pH">
+            {/* Digital pH Probe dipped on left */}
+            <rect x="8" y="22" width="44" height="28" rx="6" fill="#243447" stroke="#C99A43" strokeWidth="1.8" />
+            <text x="30" y="34" textAnchor="middle" fill="#A9D9EE" fontSize="8" fontFamily="monospace">pH</text>
+            <text x="30" y="45" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace" fontWeight="bold">
+              {outcome && !("unsupported" in outcome)
+                ? outcome.resultingPh
+                : subA?.ph ?? "—"}
+            </text>
+            <path d="M 30 50 L 30 62 L 66 62 L 66 146" fill="none" stroke="#243447" strokeWidth="2.5" />
+            <circle cx="66" cy="148" r="4" fill="#426B57" />
+
+            {/* Thermometer on right */}
+            <rect x="204" y="18" width="12" height="120" rx="6" fill="#EDF2F7" stroke="#243447" strokeWidth="2" />
+            <circle cx="210" cy="144" r="9" fill="#8C3B47" />
             <rect
-              x="203"
+              x="207"
               y={outcome && !("unsupported" in outcome) ? 70 - outcome.tempDeltaC * 5 : 70}
               width="6"
               height={outcome && !("unsupported" in outcome) ? 74 + outcome.tempDeltaC * 5 : 74}
               fill="#8C3B47"
             />
+            <text x="210" y="168" textAnchor="middle" fill="#8C3B47" fontSize="10" fontFamily="monospace" fontWeight="bold">
+              {outcome && !("unsupported" in outcome) ? `${(25 + outcome.tempDeltaC).toFixed(1)}°C` : "25.0°C"}
+            </text>
+
             {/* Beaker */}
-            <path d="M 45 28 L 45 168 Q 45 182 60 182 L 160 182 Q 175 182 175 168 L 175 28" fill="none" stroke="#243447" strokeWidth="4" />
+            <path d="M 55 28 L 55 168 Q 55 182 70 182 L 166 182 Q 181 182 181 168 L 181 28" fill="none" stroke="#243447" strokeWidth="4" />
+            {[60, 95, 130].map((gy, gi) => (
+              <line key={gi} x1="58" y1={gy} x2="68" y2={gy} stroke="#243447" strokeOpacity="0.4" strokeWidth="1.5" />
+            ))}
             {beakerContents.length > 0 && (
               <rect
-                x="50"
+                x="60"
                 y={beakerContents.length === 2 ? 78 : 118}
-                width="120"
+                width="116"
                 height={beakerContents.length === 2 ? 98 : 58}
                 rx="8"
                 fill={outcome && !("unsupported" in outcome) ? outcome.resultColorHex : subA?.colorHex || "#E8F4FA"}
@@ -860,14 +903,19 @@ export function VirtualChemistryLabSim() {
             )}
             {outcome && !("unsupported" in outcome) && outcome.phenomena.includes("bubbles") && (
               <>
-                <circle cx="80" cy="140" r="5" fill="#FFF8E7" opacity="0.9" />
-                <circle cx="110" cy="115" r="7" fill="#FFF8E7" opacity="0.9" />
-                <circle cx="138" cy="95" r="5" fill="#FFF8E7" opacity="0.9" />
-                <circle cx="98" cy="88" r="4" fill="#FFF8E7" opacity="0.9" />
+                <circle cx="88" cy="148" r="5" fill="#FFF8E7" className="animate-bubble-rise" />
+                <circle cx="118" cy="155" r="7" fill="#FFF8E7" className="animate-bubble-rise" style={{ animationDelay: "0.4s" }} />
+                <circle cx="144" cy="145" r="5" fill="#FFF8E7" className="animate-bubble-rise" style={{ animationDelay: "0.8s" }} />
+                <circle cx="104" cy="138" r="4" fill="#FFF8E7" className="animate-bubble-rise" style={{ animationDelay: "1.2s" }} />
               </>
             )}
             {outcome && !("unsupported" in outcome) && outcome.precipitateColorHex && (
-              <ellipse cx="110" cy="166" rx="52" ry="12" fill={outcome.precipitateColorHex} />
+              <g>
+                <ellipse cx="118" cy="167" rx="52" ry="11" fill={outcome.precipitateColorHex} />
+                <circle cx="96" cy="166" r="3" fill="#FFF8E7" opacity="0.5" />
+                <circle cx="122" cy="168" r="3.5" fill="#FFF8E7" opacity="0.5" />
+                <circle cx="142" cy="165" r="2.8" fill="#FFF8E7" opacity="0.5" />
+              </g>
             )}
           </svg>
           <div className="flex gap-2 w-full">
