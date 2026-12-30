@@ -76,7 +76,7 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
           </Link>
           <span className="opacity-50">/</span>
           <span className="font-mono text-[#F4E4C1]">Lớp {lesson.grade} · {lesson.durationMinutes} phút học</span>
-          <StatusBadge status={lesson.status} />
+          <span className="inline-flex rounded-full bg-[#FFF8E7] p-0.5"><StatusBadge status={lesson.status} /></span>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-3xl">
