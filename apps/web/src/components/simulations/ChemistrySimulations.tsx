@@ -54,8 +54,25 @@ export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
   const lanthanides = useMemo(() => PERIODIC_ELEMENTS.filter((e) => e.number >= 57 && e.number <= 71), []);
   const actinides = useMemo(() => PERIODIC_ELEMENTS.filter((e) => e.number >= 89 && e.number <= 103), []);
 
+  const getQuantumBlock = (el: ChemicalElement): "s" | "p" | "d" | "f" => {
+    if ((el.number >= 57 && el.number <= 71) || (el.number >= 89 && el.number <= 103)) return "f";
+    if (el.group <= 2 || el.number === 2) return "s";
+    if (el.group >= 13) return "p";
+    return "d";
+  };
+
   const getCellBg = (el: ChemicalElement) => {
     if (mode === "category") return CATEGORY_COLORS[el.category] || "#F4E4C1";
+    if (mode === "atomic-number") {
+      const frac = el.number / 118;
+      // Smooth vintage parchment -> sky -> gold -> rose progression
+      const hue = Math.round(205 - frac * 165);
+      return `hsl(${hue}, 58%, 84%)`;
+    }
+    if (mode === "config") {
+      const blk = getQuantumBlock(el);
+      return blk === "s" ? "#A9D9EE" : blk === "p" ? "#F6CD91" : blk === "d" ? "#F3B8B8" : "#C9B6E4";
+    }
     if (mode === "state") return el.state === "gas" ? "#A9D9EE" : el.state === "liquid" ? "#F3B8B8" : "#F4E4C1";
     if (mode === "electronegativity") {
       if (el.electronegativity === null) return "#E5E5E5";
@@ -74,6 +91,55 @@ export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
     }
     return "#F4E4C1";
   };
+
+  const modeLegend: Array<{ color: string; label: string }> =
+    mode === "config"
+      ? [
+          { color: "#A9D9EE", label: "Khối s (Nhóm 1–2, He)" },
+          { color: "#F6CD91", label: "Khối p (Nhóm 13–18)" },
+          { color: "#F3B8B8", label: "Khối d (Kim loại chuyển tiếp)" },
+          { color: "#C9B6E4", label: "Khối f (Lantan & Actini)" },
+        ]
+      : mode === "state"
+      ? [
+          { color: "#F4E4C1", label: "Thể Rắn (25°C)" },
+          { color: "#F3B8B8", label: "Thể Lỏng (Hg, Br)" },
+          { color: "#A9D9EE", label: "Thể Khí" },
+        ]
+      : mode === "discovery"
+      ? [
+          { color: "#F6CD91", label: "Cổ đại – Trước 1700" },
+          { color: "#A9D9EE", label: "1700 – 1899 (Kỷ nguyên Hóa học cổ điển)" },
+          { color: "#C9B6E4", label: "Từ 1900 đến nay (Nguyên tố hiện đại)" },
+        ]
+      : mode === "atomic-number"
+      ? [
+          { color: "hsl(204, 58%, 84%)", label: "Nhẹ (Z = 1–30)" },
+          { color: "hsl(120, 58%, 84%)", label: "Trung bình (Z = 31–70)" },
+          { color: "hsl(40, 58%, 84%)", label: "Nặng & Siêu nặng (Z = 71–118)" },
+        ]
+      : mode === "electronegativity"
+      ? [
+          { color: "rgba(140, 59, 71, 0.2)", label: "Độ âm điện thấp (< 1.5)" },
+          { color: "rgba(140, 59, 71, 0.45)", label: "Trung bình (1.5 – 2.8)" },
+          { color: "rgba(140, 59, 71, 0.7)", label: "Rất cao (> 2.8 — F = 3.98)" },
+          { color: "#E5E5E5", label: "Khí hiếm / Chưa xác định" },
+        ]
+      : mode === "radius"
+      ? [
+          { color: "rgba(66, 107, 87, 0.2)", label: "Bán kính nhỏ (< 100 pm)" },
+          { color: "rgba(66, 107, 87, 0.45)", label: "Trung bình (100 – 200 pm)" },
+          { color: "rgba(66, 107, 87, 0.7)", label: "Lớn (> 200 pm — Kim loại kiềm)" },
+        ]
+      : [
+          { color: "#F3B8B8", label: "Kim loại kiềm" },
+          { color: "#F6CD91", label: "Kiềm thổ" },
+          { color: "#F4E4C1", label: "Chuyển tiếp" },
+          { color: "#A9D9EE", label: "Á kim" },
+          { color: "#B8D8B2", label: "Phi kim" },
+          { color: "#E8D39E", label: "Halogen" },
+          { color: "#C9B6E4", label: "Khí hiếm" },
+        ];
 
   const active = hovered ?? selected;
 
@@ -143,6 +209,17 @@ export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
           placeholder="Tìm nguyên tố (vd: O, Fe, 79, Vàng)..."
           className="rounded-xl border border-[#C99A43]/60 bg-[#FFFDF7] px-3 py-2 text-sm w-full sm:w-64"
         />
+      </div>
+
+      {/* Dynamic Color Legend for Active Visualization Mode */}
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/45 px-3.5 py-2 text-xs">
+        <span className="font-mono font-bold text-[#74513C] mr-1">Chú giải màu:</span>
+        {modeLegend.map((item) => (
+          <span key={item.label} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#FFF8E7] border border-[#C99A43]/30 text-[#243447]">
+            <span className="w-3 h-3 rounded-sm border border-[#243447]/30 shrink-0" style={{ backgroundColor: item.color }} />
+            {item.label}
+          </span>
+        ))}
       </div>
 
       <AcademyCard className="p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center bg-gradient-to-r from-[#FFFDF7] to-[#F4E4C1]/40">
@@ -222,23 +299,57 @@ export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
           <div className="space-y-1">
             <div className="text-xs font-semibold text-[#74513C]">Họ Lantan (57–71)</div>
             <div className="grid gap-1" style={{ gridTemplateColumns: "repeat(15, minmax(0, 1fr))" }}>
-              {lanthanides.map((el) => (
-                <button key={el.number} type="button" onClick={() => setSelected(el)} style={{ backgroundColor: getCellBg(el) }} className={`rounded-lg border p-1 text-left cursor-pointer ${selected.number === el.number ? "border-[#243447] ring-2 ring-[#C99A43]" : "border-[#74513C]/35"}`}>
-                  <div className="text-[9px] font-mono">{el.number}</div>
-                  <div className="font-serif font-bold text-sm text-[#243447]">{el.symbol}</div>
-                  <div className="text-[8px] truncate">{el.nameVi}</div>
-                </button>
-              ))}
+              {lanthanides.map((el) => {
+                const match =
+                  !query.trim() ||
+                  el.symbol.toLowerCase().includes(query.toLowerCase()) ||
+                  el.nameVi.toLowerCase().includes(query.toLowerCase()) ||
+                  String(el.number) === query.trim();
+                return (
+                  <button
+                    key={el.number}
+                    type="button"
+                    onMouseEnter={() => setHovered(el)}
+                    onMouseLeave={() => setHovered(null)}
+                    onClick={() => setSelected(el)}
+                    style={{ backgroundColor: getCellBg(el) }}
+                    className={`rounded-lg border p-1 text-left transition-all cursor-pointer ${
+                      selected.number === el.number ? "border-[#243447] ring-2 ring-[#C99A43]" : "border-[#74513C]/35"
+                    } ${match ? "opacity-100" : "opacity-25"}`}
+                  >
+                    <div className="text-[9px] font-mono">{el.number}</div>
+                    <div className="font-serif font-bold text-sm text-[#243447]">{el.symbol}</div>
+                    <div className="text-[8px] truncate">{el.nameVi}</div>
+                  </button>
+                );
+              })}
             </div>
             <div className="text-xs font-semibold text-[#74513C] pt-1">Họ Actini (89–103)</div>
             <div className="grid gap-1" style={{ gridTemplateColumns: "repeat(15, minmax(0, 1fr))" }}>
-              {actinides.map((el) => (
-                <button key={el.number} type="button" onClick={() => setSelected(el)} style={{ backgroundColor: getCellBg(el) }} className={`rounded-lg border p-1 text-left cursor-pointer ${selected.number === el.number ? "border-[#243447] ring-2 ring-[#C99A43]" : "border-[#74513C]/35"}`}>
-                  <div className="text-[9px] font-mono">{el.number}</div>
-                  <div className="font-serif font-bold text-sm text-[#243447]">{el.symbol}</div>
-                  <div className="text-[8px] truncate">{el.nameVi}</div>
-                </button>
-              ))}
+              {actinides.map((el) => {
+                const match =
+                  !query.trim() ||
+                  el.symbol.toLowerCase().includes(query.toLowerCase()) ||
+                  el.nameVi.toLowerCase().includes(query.toLowerCase()) ||
+                  String(el.number) === query.trim();
+                return (
+                  <button
+                    key={el.number}
+                    type="button"
+                    onMouseEnter={() => setHovered(el)}
+                    onMouseLeave={() => setHovered(null)}
+                    onClick={() => setSelected(el)}
+                    style={{ backgroundColor: getCellBg(el) }}
+                    className={`rounded-lg border p-1 text-left transition-all cursor-pointer ${
+                      selected.number === el.number ? "border-[#243447] ring-2 ring-[#C99A43]" : "border-[#74513C]/35"
+                    } ${match ? "opacity-100" : "opacity-25"}`}
+                  >
+                    <div className="text-[9px] font-mono">{el.number}</div>
+                    <div className="font-serif font-bold text-sm text-[#243447]">{el.symbol}</div>
+                    <div className="text-[8px] truncate">{el.nameVi}</div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

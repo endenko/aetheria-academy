@@ -14,13 +14,14 @@ import {
   StatusBadge,
 } from "@aetheria/ui";
 import { UniversalSimulationWorkspace } from "@/components/simulations/UniversalSimulationWorkspace";
-import { ArrowLeft, ArrowRight, CheckCircle2, Printer } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookmarkPlus, CheckCircle2, Printer } from "lucide-react";
 
 export default function LessonDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const lesson = getLessonBySlug(slug);
   const [activeIdx, setActiveIdx] = useState(0);
   const [completed, setCompleted] = useState(false);
+  const [savedStepId, setSavedStepId] = useState<string | null>(null);
 
   if (!lesson) {
     return (
@@ -48,25 +49,52 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
     setCompleted(true);
   };
 
+  const saveStepToNotebook = async () => {
+    const res = await fetch("/api/notebooks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: `${lesson.titleVi} — ${section.titleVi}`,
+        folder: `${lesson.chapterTitleVi} (Lớp ${lesson.grade})`,
+        subject: lesson.subject,
+        content: section.contentVi + (section.calloutVi ? `\n\nGhi nhớ: ${section.calloutVi}` : ""),
+        formulas: section.formulaLatex ? [section.formulaLatex] : [],
+        tags: [lesson.slug, `lop-${lesson.grade}`],
+      }),
+    });
+    if (res.ok) setSavedStepId(section.id);
+  };
+
+  const progressPct = Math.round(((activeIdx + 1) / Math.max(1, lesson.sections.length)) * 100);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <div className="space-y-3">
+      <div className="rounded-3xl observatory-night text-[#FFF8E7] border-2 border-[#C99A43] p-6 sm:p-8 space-y-4 shadow-xl">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <Link href={`/chapters/${lesson.chapterSlug}`} className="font-semibold text-[#426B57] underline">
+          <Link href={`/chapters/${lesson.chapterSlug}`} className="font-semibold text-[#F6CD91] underline">
             {lesson.chapterTitleVi}
           </Link>
-          <span>/</span>
-          <span className="font-mono text-[#74513C]">Lớp {lesson.grade} · {lesson.durationMinutes} phút</span>
+          <span className="opacity-50">/</span>
+          <span className="font-mono text-[#F4E4C1]">Lớp {lesson.grade} · {lesson.durationMinutes} phút học</span>
           <StatusBadge status={lesson.status} />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#243447]">{lesson.titleVi}</h1>
-            <p className="text-sm text-[#5A4636] mt-1">{lesson.curriculumNoteVi}</p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-3xl">
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold">{lesson.titleVi}</h1>
+            <p className="text-sm text-[#F4E4C1]/85 mt-1.5">{lesson.curriculumNoteVi}</p>
           </div>
           <AcademyButton variant="secondary" onClick={() => window.print()}>
             <Printer className="w-4 h-4" /> In phiếu học tập
           </AcademyButton>
+        </div>
+        <div className="space-y-1.5 pt-1">
+          <div className="flex items-center justify-between text-xs font-mono text-[#F6CD91]">
+            <span>Tiến trình chu trình 7 bước: Bước {activeIdx + 1} / {lesson.sections.length}</span>
+            <span>{progressPct}%</span>
+          </div>
+          <div className="h-2.5 rounded-full bg-[#FFF8E7]/15 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-[#C99A43] to-[#B8D8B2] transition-all duration-300" style={{ width: `${progressPct}%` }} />
+          </div>
         </div>
       </div>
 
@@ -99,7 +127,21 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
         />
 
         <AcademyCard className="p-6 space-y-4">
-          <h2 className="font-serif text-2xl font-bold text-[#243447]">{section.titleVi}</h2>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h2 className="font-serif text-2xl font-bold text-[#243447]">{section.titleVi}</h2>
+            <button
+              type="button"
+              onClick={saveStepToNotebook}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
+                savedStepId === section.id
+                  ? "bg-[#426B57] text-[#FFF8E7] border-[#2F4E3E]"
+                  : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/60 hover:bg-[#F4E4C1]"
+              }`}
+            >
+              <BookmarkPlus className="w-3.5 h-3.5" />
+              {savedStepId === section.id ? "✓ Đã lưu vào Sổ tay!" : "Lưu bước này vào Sổ tay"}
+            </button>
+          </div>
           <p className="text-base text-[#282622] leading-relaxed">{section.contentVi}</p>
           {section.formulaLatex && (
             <div className="rounded-2xl bg-[#FFF8E7] border border-[#C99A43]/60 p-4 text-center">

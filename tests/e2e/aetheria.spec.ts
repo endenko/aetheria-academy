@@ -419,4 +419,113 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
 
     expect(errors).toEqual([]);
   });
+
+  test("Periodic Table 7 Color Modes, Dynamic Legend & 118-Element Search (including s/p/d/f quantum blocks)", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/periodic-table");
+    await expect(page.getByText("Kim loại kiềm")).toBeVisible();
+
+    // Switch to Electron Configuration s/p/d/f block mode
+    await page.getByRole("button", { name: /Cấu hình e⁻/i }).click();
+    await expect(page.getByText("Khối s (Nhóm 1–2, He)")).toBeVisible();
+    await expect(page.getByText("Khối f (Lantan & Actini)")).toBeVisible();
+
+    // Switch to Atomic Number Z progression mode
+    await page.getByRole("button", { name: /Số hiệu Z/i }).click();
+    await expect(page.getByText("Nhẹ (Z = 1–30)")).toBeVisible();
+    await expect(page.getByText("Nặng & Siêu nặng (Z = 71–118)")).toBeVisible();
+
+    // Switch to Discovery History mode
+    await page.getByRole("button", { name: /Lịch sử phát hiện/i }).click();
+    await expect(page.getByText("Cổ đại – Trước 1700")).toBeVisible();
+
+    // Search for Gold (Au, Z=79) and open its detail panel
+    await page.getByPlaceholder(/Tìm nguyên tố/i).fill("Vàng");
+    await page.getByRole("button", { name: /79\s*Au/i }).click();
+    await expect(page.getByRole("heading", { name: /Vàng \(Au/i })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Notebook Handwriting Mode, Quick LaTeX Chips, Live KaTeX Preview & Lesson One-Click Save", async ({ page, request }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/notebook");
+    await expect(page.getByRole("heading", { name: /Sổ Tay Khoa Học Cá Nhân/i })).toBeVisible();
+
+    // Click quick-insert Ohm's Law formula chip & verify live KaTeX preview
+    await page.getByRole("button", { name: "+ Định luật Ohm" }).click();
+    await expect(page.getByText("Xem trước KaTeX trực tiếp")).toBeVisible();
+    await expect(page.getByPlaceholder("Mã LaTeX...")).toHaveValue("I = \\frac{U}{R}");
+
+    // Toggle classic handwriting font mode
+    await page.getByRole("button", { name: /Chữ viết tay cổ điển/i }).click();
+    await expect(page.getByRole("button", { name: /Phông tiêu chuẩn/i })).toBeVisible();
+
+    // Create a note and verify it renders, then delete it cleanly
+    const uniqueTitle = `Ghi chú E2E Ohm ${Date.now()}`;
+    await page.getByPlaceholder("Tiêu đề ghi chú...").fill(uniqueTitle);
+    await page.getByPlaceholder(/Ghi lại hiện tượng/i).fill("Cường độ dòng điện tỉ lệ thuận với hiệu điện thế.");
+    await page.getByRole("button", { name: /Lưu vào Sổ tay/i }).click();
+    await expect(page.getByRole("heading", { name: uniqueTitle })).toBeVisible();
+
+    // Clean up test note via API
+    const notesAfterCreate = await (await request.get("/api/notebooks")).json();
+    for (const n of notesAfterCreate.notes ?? []) {
+      if (n.title === uniqueTitle) {
+        await request.delete(`/api/notebooks?id=${encodeURIComponent(n.id)}`);
+      }
+    }
+
+    // Lesson Reader: progress bar + 1-click "Lưu bước này vào Sổ tay"
+    await page.goto("/lessons/dinh-luat-ii-newton");
+    await expect(page.getByText(/Bước 1 \//)).toBeVisible();
+    await page.getByRole("button", { name: /Lưu bước này vào Sổ tay/i }).click();
+    await expect(page.getByRole("button", { name: /✓ Đã lưu vào Sổ tay!/i })).toBeVisible();
+
+    // Clean up lesson-saved note via API
+    const notesAfterLesson = await (await request.get("/api/notebooks")).json();
+    for (const n of notesAfterLesson.notes ?? []) {
+      if (typeof n.title === "string" && n.title.startsWith("Định luật II Newton —")) {
+        await request.delete(`/api/notebooks?id=${encodeURIComponent(n.id)}`);
+      }
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Knowledge Map Exploration Trail, Achievements Filters & Teacher Copy Invite / Quick Poll", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    // Knowledge Map: search & exploration breadcrumb trail
+    await page.goto("/knowledge-map");
+    await expect(page.getByText("Đường khám phá:")).toBeVisible();
+    const firstNeighborBtn = page.locator("button", { hasText: /^→ / }).first();
+    await firstNeighborBtn.click();
+    await expect(page.locator("span", { hasText: /^→$/ }).first()).toBeVisible();
+
+    // Achievements Hall: unlocked/locked filter tabs & live search
+    await page.goto("/achievements");
+    await expect(page.getByRole("heading", { name: /Đại Sảnh Thành Tích & Danh Hiệu/i })).toBeVisible();
+    await page.getByRole("button", { name: /Đã mở khóa/i }).click();
+    await page.getByRole("button", { name: /Chưa mở/i }).click();
+    await page.getByLabel("Tìm huy hiệu thành tích").fill("Newton");
+
+    // Teacher Dashboard: 1-click copy invite code & inline prediction poll launcher
+    await page.goto("/teacher");
+    await expect(page.getByRole("heading", { name: /Bảng Điều Khiển Giáo Viên/i })).toBeVisible();
+    const copyBtn = page.getByRole("button", { name: /Sao chép mã mời/i }).first();
+    await expect(copyBtn).toBeVisible();
+    await copyBtn.click();
+    await expect(page.getByText("Đã chép!")).toBeVisible();
+
+    await page.getByRole("button", { name: /Mở bình chọn trực tiếp/i }).click();
+    await expect(page.getByText(/Đã phát câu hỏi dự đoán tới lớp học/i)).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
 });

@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { evaluateParametricChemistry, PARAMETRIC_CHEMISTRY_MODELS } from "@aetheria/chemistry-engine";
+import { evaluateParametricChemistry, PARAMETRIC_CHEMISTRY_MODELS, PERIODIC_ELEMENTS } from "@aetheria/chemistry-engine";
 import { evaluateParametricPhysics } from "@aetheria/physics-engine";
 import { evaluateFormula, FORMULA_LIBRARY } from "@aetheria/formula-engine";
 import { BIOLOGY_MODELS, computeMendelianPunnett } from "@aetheria/biology-engine";
 import { createInitialOrbit, SOLAR_SYSTEM_PLANETS, stepOrbitRK4 } from "@aetheria/astronomy-engine";
-import { LESSONS, SCIENTISTS } from "@aetheria/educational-content";
+import { ACADEMY_LEVELS, ACHIEVEMENTS, computeLevelFromXp, LESSONS, SCIENTISTS } from "@aetheria/educational-content";
 import { generateLumiReply } from "../../apps/web/src/lib/tutor";
 
 describe("Comprehensive Scientific Invariants — All 5 Subjects, 321 Formulas & Lumi AI", () => {
@@ -175,5 +175,62 @@ describe("Comprehensive Scientific Invariants — All 5 Subjects, 321 Formulas &
       expect(sci.fields.length).toBeGreaterThanOrEqual(1);
       expect(sci.summaryVi.length).toBeGreaterThan(10);
     }
+  });
+
+  it("Periodic Table: All 118 IUPAC elements have sequential Z, valid shells, unique symbols and complete s/p/d/f quantum blocks", () => {
+    expect(PERIODIC_ELEMENTS).toHaveLength(118);
+    const symbols = new Set<string>();
+    const blocks: Record<"s" | "p" | "d" | "f", number> = { s: 0, p: 0, d: 0, f: 0 };
+
+    PERIODIC_ELEMENTS.forEach((el, idx) => {
+      expect(el.number).toBe(idx + 1);
+      expect(symbols.has(el.symbol), `Duplicate symbol ${el.symbol}`).toBe(false);
+      symbols.add(el.symbol);
+      expect(el.period).toBeGreaterThanOrEqual(1);
+      expect(el.period).toBeLessThanOrEqual(7);
+      expect(el.group).toBeGreaterThanOrEqual(1);
+      expect(el.group).toBeLessThanOrEqual(18);
+      expect(Number.isFinite(el.atomicMass) && el.atomicMass > 0).toBe(true);
+      expect(el.nameVi.trim().length).toBeGreaterThan(0);
+      expect(el.electronConfig.trim().length).toBeGreaterThan(0);
+      const totalShellElectrons = el.shells.reduce((a, b) => a + b, 0);
+      expect(totalShellElectrons, `Shell sum for ${el.symbol} (Z=${el.number})`).toBe(el.number);
+
+      if ((el.number >= 57 && el.number <= 71) || (el.number >= 89 && el.number <= 103)) blocks.f++;
+      else if (el.group <= 2 || el.number === 2) blocks.s++;
+      else if (el.group >= 13) blocks.p++;
+      else blocks.d++;
+    });
+
+    expect(blocks).toEqual({ s: 14, p: 36, d: 38, f: 30 });
+  });
+
+  it("Gamification: All 52 Achievements have unique IDs & positive XP bonuses, and 10 Scholar Levels increase strictly", () => {
+    expect(ACHIEVEMENTS.length).toBeGreaterThanOrEqual(52);
+    const ids = new Set<string>();
+    for (const ach of ACHIEVEMENTS) {
+      expect(ids.has(ach.id), `Duplicate achievement ID ${ach.id}`).toBe(false);
+      ids.add(ach.id);
+      expect(ach.titleVi.trim().length).toBeGreaterThan(0);
+      expect(ach.descriptionVi.trim().length).toBeGreaterThan(5);
+      expect(ach.xpBonus).toBeGreaterThan(0);
+    }
+
+    expect(ACADEMY_LEVELS).toHaveLength(10);
+    for (let i = 0; i < ACADEMY_LEVELS.length; i++) {
+      expect(ACADEMY_LEVELS[i].level).toBe(i + 1);
+      if (i > 0) {
+        expect(ACADEMY_LEVELS[i].minXp).toBeGreaterThan(ACADEMY_LEVELS[i - 1].minXp);
+      }
+    }
+
+    const lv0 = computeLevelFromXp(0);
+    const lvMid = computeLevelFromXp(285);
+    const lvMax = computeLevelFromXp(999999);
+    expect(lv0.current.level).toBe(1);
+    expect(lvMid.progressPct).toBeGreaterThanOrEqual(0);
+    expect(lvMid.progressPct).toBeLessThanOrEqual(100);
+    expect(lvMax.current.level).toBe(10);
+    expect(lvMax.next).toBeUndefined();
   });
 });
