@@ -1998,22 +1998,22 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
               {/* Tilted planet group */}
               <g transform={`translate(180, 115) rotate(${selectedPlanet.axialTiltDeg})`}>
                 {/* Spin axis */}
-                <line x1="0" y1="-84" x2="0" y2="84" stroke="#F3B8B8" strokeWidth="2.5" />
-                <text x="8" y="-74" fill="#F3B8B8" fontSize="10" fontFamily="monospace" fontWeight="bold">Cực Bắc</text>
+                <line x1="0" y1="-82" x2="0" y2="82" stroke="#F3B8B8" strokeWidth="2.5" />
+                <text x="10" y="-84" fill="#F3B8B8" fontSize="10" fontFamily="monospace" fontWeight="bold">Cực Bắc</text>
                 {/* Rings if Saturn / Uranus */}
                 {selectedPlanet.hasRings && (
                   <ellipse cx="0" cy="0" rx="88" ry="20" fill="none" stroke="#F6CD91" strokeWidth="6" strokeOpacity="0.55" />
                 )}
                 {/* Planet globe */}
-                <circle cx="0" cy="0" r="54" fill={selectedPlanet.colorHex} stroke="#FFF8E7" strokeWidth="2" />
+                <circle cx="0" cy="0" r="52" fill={selectedPlanet.colorHex} stroke="#FFF8E7" strokeWidth="2" />
                 {/* Equator band */}
-                <ellipse cx="0" cy="0" rx="54" ry="12" fill="none" stroke="#FFF8E7" strokeOpacity="0.55" strokeWidth="1.5" />
+                <ellipse cx="0" cy="0" rx="52" ry="11" fill="none" stroke="#FFF8E7" strokeOpacity="0.55" strokeWidth="1.5" />
                 {/* Animated spinning meridian & reference marker */}
-                <ellipse cx="0" cy="0" rx={meridianRx} ry="54" fill="none" stroke="#243447" strokeOpacity="0.55" strokeWidth="2" />
-                <circle cx={dirSign * Math.sin(phase) * 44} cy="0" r="6" fill="#FFF8E7" stroke="#243447" strokeWidth="1.8" />
+                <ellipse cx="0" cy="0" rx={meridianRx} ry="52" fill="none" stroke="#243447" strokeOpacity="0.55" strokeWidth="2" />
+                <circle cx={dirSign * Math.sin(phase) * 42} cy="0" r="6" fill="#FFF8E7" stroke="#243447" strokeWidth="1.8" />
                 {/* Spin direction arc arrow */}
                 <path
-                  d={isRetro ? "M 28 -68 A 28 10 0 1 0 -28 -68" : "M -28 -68 A 28 10 0 1 1 28 -68"}
+                  d={isRetro ? "M 26 -64 A 26 9 0 1 0 -26 -64" : "M -26 -64 A 26 9 0 1 1 26 -64"}
                   fill="none"
                   stroke="#F6CD91"
                   strokeWidth="2.5"
@@ -2065,8 +2065,8 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
     const keplerA = (tYearA * tYearA) / Math.pow(pA.distanceAU, 3);
     const keplerB = (tYearB * tYearB) / Math.pow(pB.distanceAU, 3);
     const maxAU = Math.max(pA.distanceAU, pB.distanceAU, 1.5);
-    const rA = 32 + Math.sqrt(pA.distanceAU / maxAU) * 68;
-    const rB = 32 + Math.sqrt(pB.distanceAU / maxAU) * 68;
+    const rA = 26 + Math.sqrt(pA.distanceAU / maxAU) * 58;
+    const rB = 26 + Math.sqrt(pB.distanceAU / maxAU) * 58;
     const angA = (simDays / pA.orbitalPeriodDays) * Math.PI * 2;
     const angB = (simDays / pB.orbitalPeriodDays) * Math.PI * 2;
 
@@ -2075,11 +2075,11 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
           <div className="lg:col-span-6 rounded-2xl bg-[#162231] border border-[#C99A43] p-4">
             <svg viewBox="0 0 360 230" className="w-full h-auto block" role="img" aria-label="So sánh chuyển động công chuyển và Định luật III Kepler">
-              <circle cx="180" cy="112" r="14" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
-              <circle cx="180" cy="112" r={rA} fill="none" stroke={pA.colorHex} strokeWidth="2" strokeDasharray="5 4" strokeOpacity="0.8" />
-              <circle cx="180" cy="112" r={rB} fill="none" stroke={pB.colorHex} strokeWidth="2" strokeDasharray="5 4" strokeOpacity="0.8" />
-              <circle cx={180 + rA * Math.cos(angA)} cy={112 + rA * Math.sin(angA)} r="8.5" fill={pA.colorHex} stroke="#FFF8E7" strokeWidth="2" />
-              <circle cx={180 + rB * Math.cos(angB)} cy={112 + rB * Math.sin(angB)} r="8.5" fill={pB.colorHex} stroke="#FFF8E7" strokeWidth="2" />
+              <circle cx="180" cy="102" r="14" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
+              <circle cx="180" cy="102" r={rA} fill="none" stroke={pA.colorHex} strokeWidth="2" strokeDasharray="5 4" strokeOpacity="0.8" />
+              <circle cx="180" cy="102" r={rB} fill="none" stroke={pB.colorHex} strokeWidth="2" strokeDasharray="5 4" strokeOpacity="0.8" />
+              <circle cx={180 + rA * Math.cos(angA)} cy={102 + rA * Math.sin(angA)} r="8.5" fill={pA.colorHex} stroke="#FFF8E7" strokeWidth="2" />
+              <circle cx={180 + rB * Math.cos(angB)} cy={102 + rB * Math.sin(angB)} r="8.5" fill={pB.colorHex} stroke="#FFF8E7" strokeWidth="2" />
               <text x="180" y="218" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace">
                 Định luật III Kepler: T² / a³ ≈ 1.00 (năm² / AU³)
               </text>
