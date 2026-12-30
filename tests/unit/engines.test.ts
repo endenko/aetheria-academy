@@ -3,6 +3,7 @@ import { getCatalogStats, getMvpSimulations, SIMULATION_CATALOG } from "@aetheri
 import { evaluateFormula, FORMULA_LIBRARY, getFormulaBySlug, parseFormulaToWorld } from "@aetheria/formula-engine";
 import { BIOLOGY_MODELS, getBiologyModel } from "@aetheria/biology-engine";
 import { evaluateParametricChemistry, PARAMETRIC_CHEMISTRY_MODELS } from "@aetheria/chemistry-engine";
+import { PARAMETRIC_PHYSICS_MODELS } from "@aetheria/physics-engine";
 import {
   filterPracticeQuestions,
   gradeQuestion,
@@ -136,10 +137,30 @@ describe("Aetheria Platform Catalog, Formula Engine, Curriculum & Assessment Eng
       expect(m.hotspots.length).toBeGreaterThanOrEqual(3);
     }
 
+    expect(Object.keys(PARAMETRIC_CHEMISTRY_MODELS).length).toBeGreaterThanOrEqual(15);
     for (const slug of Object.keys(PARAMETRIC_CHEMISTRY_MODELS)) {
       const res = evaluateParametricChemistry(slug);
       expect(Number.isFinite(res.output.primaryValue)).toBe(true);
       expect(res.output.metrics.length).toBeGreaterThanOrEqual(2);
+    }
+
+    // Ensure every parametric chemistry catalog slug resolves to an accurate domain model
+    const cheSlugs = SIMULATION_CATALOG.filter((s) => s.subject === "chemistry").map((s) => s.slug);
+    for (const slug of cheSlugs) {
+      const res = evaluateParametricChemistry(slug);
+      expect(Number.isFinite(res.output.primaryValue)).toBe(true);
+    }
+
+    // Zero Vietnamese diacritics inside KaTeX formula strings (prevents KaTeX font metric warnings)
+    const vnDiacritics = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/;
+    for (const spec of Object.values(PARAMETRIC_CHEMISTRY_MODELS)) {
+      expect(vnDiacritics.test(spec.formulaLatex), `Chemistry formula ${spec.slug} must be KaTeX-safe`).toBe(false);
+    }
+    for (const spec of Object.values(PARAMETRIC_PHYSICS_MODELS)) {
+      expect(vnDiacritics.test(spec.formulaLatex), `Physics formula ${spec.slug} must be KaTeX-safe`).toBe(false);
+    }
+    for (const f of FORMULA_LIBRARY) {
+      expect(vnDiacritics.test(f.latex), `Formula ${f.slug} latex must be KaTeX-safe`).toBe(false);
     }
   });
 

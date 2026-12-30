@@ -14,6 +14,7 @@ import {
   simulateLabMix,
   VIRTUAL_LAB_SUBSTANCES,
   type ChemicalElement,
+  type ChemistryVisualKind,
   type IndicatorId,
 } from "@aetheria/chemistry-engine";
 import { AcademyButton, AcademyCard, MathFormula, ParameterSlider } from "@aetheria/ui";
@@ -968,17 +969,315 @@ export function VirtualChemistryLabSim() {
 }
 
 /* ============================================================================
- * Parametric Chemistry Simulation (Dedicated SVG Visuals for all 6 visualKinds)
+ * Parametric Chemistry Simulation (Dedicated SVG Visuals for all 13 visualKinds)
  * ==========================================================================*/
 function ParametricChemistryDiagram({
+  slug,
   visualKind,
   params,
   primaryValue,
 }: {
-  visualKind: "atom" | "particles" | "solution" | "galvanic" | "enthalpy" | "equilibrium";
+  slug: string;
+  visualKind: ChemistryVisualKind;
   params: Record<string, number>;
   primaryValue: number;
 }) {
+  if (visualKind === "ionic-bond") {
+    const f = Math.max(0, Math.min(1, (params.transfer ?? 100) / 100));
+    const isMgO = Math.round(params.pairType ?? 1) === 2;
+    const metal = isMgO ? "Mg" : "Na";
+    const nonMetal = isMgO ? "O" : "Cl";
+    const mCharge = f >= 0.8 ? (isMgO ? "²⁺" : "⁺") : "";
+    const nmCharge = f >= 0.8 ? (isMgO ? "²⁻" : "⁻") : "";
+    const eX = 128 + f * 84;
+    const eY = 74 - Math.sin(f * Math.PI) * 30;
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Sơ đồ hình thành liên kết ion">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {/* Metal atom / cation */}
+        <circle cx={96 + f * 16} cy="95" r={38 - f * 8} fill="none" stroke="#F6CD91" strokeWidth="2" strokeDasharray="4 3" />
+        <circle cx={96 + f * 16} cy="95" r="22" fill="#C99A43" stroke="#FFF8E7" strokeWidth="2" />
+        <text x={96 + f * 16} y="100" textAnchor="middle" fill="#243447" fontSize="13" fontWeight="bold">
+          {metal}{mCharge}
+        </text>
+        {/* Nonmetal atom / anion */}
+        <circle cx={244 - f * 16} cy="95" r={34 + f * 7} fill="none" stroke="#B8D8B2" strokeWidth="2" strokeDasharray="4 3" />
+        <circle cx={244 - f * 16} cy="95" r="22" fill="#426B57" stroke="#FFF8E7" strokeWidth="2" />
+        <text x={244 - f * 16} y="100" textAnchor="middle" fill="#FFF8E7" fontSize="13" fontWeight="bold">
+          {nonMetal}{nmCharge}
+        </text>
+        {/* Electron transfer arc */}
+        <path d="M 128 74 Q 170 36 212 74" fill="none" stroke="#A9D9EE" strokeWidth="2" strokeDasharray="4 3" />
+        <circle cx={eX} cy={eY} r="6.5" fill="#A9D9EE" stroke="#FFF8E7" strokeWidth="1.5" />
+        <text x={eX} y={eY + 3} textAnchor="middle" fill="#243447" fontSize="8" fontWeight="bold">e⁻</text>
+        {isMgO && (
+          <circle cx={eX} cy={eY + 18} r="5.5" fill="#A9D9EE" stroke="#FFF8E7" strokeWidth="1.5" />
+        )}
+        <text x="170" y="168" textAnchor="middle" fill="#F4E4C1" fontSize="10.5" fontFamily="monospace">
+          {f >= 0.8 ? `Lực hút tĩnh điện tạo tinh thể ${metal}${nonMetal}!` : `Đang nhường ${isMgO ? "2" : "1"} electron lớp ngoài cùng (${Math.round(f * 100)}%)`}
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "covalent-bond") {
+    const order = Math.max(1, Math.min(3, Math.round(params.bondOrder ?? 2)));
+    const sym = order === 1 ? "H" : order === 2 ? "O" : "N";
+    const dyList = order === 1 ? [0] : order === 2 ? [-12, 12] : [-18, 0, 18];
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Sơ đồ liên kết cộng hóa trị dùng chung cặp electron">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {/* Overlapping electron clouds */}
+        <circle cx="132" cy="92" r="54" fill="#A9D9EE" fillOpacity="0.16" stroke="#A9D9EE" strokeWidth="2" />
+        <circle cx="208" cy="92" r="54" fill="#F6CD91" fillOpacity="0.16" stroke="#F6CD91" strokeWidth="2" />
+        {/* Nuclei */}
+        <circle cx="112" cy="92" r="19" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
+        <text x="112" y="97" textAnchor="middle" fill="#FFF8E7" fontSize="14" fontWeight="bold">{sym}</text>
+        <circle cx="228" cy="92" r="19" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
+        <text x="228" y="97" textAnchor="middle" fill="#FFF8E7" fontSize="14" fontWeight="bold">{sym}</text>
+        {/* Shared electron pairs in overlap region */}
+        {dyList.map((dy, idx) => (
+          <g key={idx}>
+            <circle cx="163" cy={92 + dy} r="4.5" fill="#A9D9EE" stroke="#FFF8E7" strokeWidth="1" />
+            <circle cx="177" cy={92 + dy} r="4.5" fill="#F6CD91" stroke="#FFF8E7" strokeWidth="1" />
+          </g>
+        ))}
+        <text x="170" y="172" textAnchor="middle" fill="#F6CD91" fontSize="11" fontFamily="monospace" fontWeight="bold">
+          {sym}{order === 1 ? " — " : order === 2 ? " = " : " ≡ "}{sym} ({order} cặp electron dùng chung)
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "spectra") {
+    const n2 = Math.max(2, Math.round(params.nHigh ?? 3));
+    const n1 = Math.round(params.nLow ?? 2);
+    const col = n1 === 1 ? "#C9B6E4" : n2 === 3 ? "#FF4E4E" : n2 === 4 ? "#38BDF8" : n2 === 5 ? "#6366F1" : "#A855F7";
+    const rMap = (n: number) => 16 + n * 10;
+    const balmerLines = [
+      { n: 3, nm: 656, x: 292, c: "#FF4E4E" },
+      { n: 4, nm: 486, x: 242, c: "#38BDF8" },
+      { n: 5, nm: 434, x: 214, c: "#6366F1" },
+      { n: 6, nm: 410, x: 196, c: "#A855F7" },
+    ];
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Phổ vạch phát xạ nguyên tử Hydro Bohr">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#141E2B" />
+        {/* Bohr energy levels */}
+        {[1, 2, 3, 4, 5, 6].map((lv) => (
+          <circle
+            key={lv}
+            cx="94"
+            cy="95"
+            r={rMap(lv)}
+            fill="none"
+            stroke={lv === n1 || lv === n2 ? col : "#FFF8E7"}
+            strokeOpacity={lv === n1 || lv === n2 ? 0.9 : 0.2}
+            strokeWidth={lv === n1 || lv === n2 ? 2 : 1}
+          />
+        ))}
+        <circle cx="94" cy="95" r="7" fill="#8C3B47" />
+        {/* Electron jump arrow */}
+        <line x1={94 + rMap(n2)} y1="95" x2={94 + rMap(n1) + 4} y2="95" stroke={col} strokeWidth="3.5" />
+        <circle cx={94 + rMap(n2)} cy="95" r="4.5" fill="#F6CD91" />
+        {/* Emitted photon wave */}
+        <path d={`M ${94 + rMap(n1) + 12} 76 Q ${116 + rMap(n1)} 64 ${132 + rMap(n1)} 76 T ${164 + rMap(n1)} 76`} fill="none" stroke={col} strokeWidth="2.5" />
+        <text x="252" y="42" textAnchor="middle" fill="#F4E4C1" fontSize="10" fontFamily="monospace">Quang phổ vạch Hydro</text>
+        {/* Dark emission spectrum bar */}
+        <rect x="182" y="54" width="140" height="54" rx="6" fill="#090D14" stroke="#C99A43" strokeWidth="1.5" />
+        {balmerLines.map((ln) => (
+          <g key={ln.n}>
+            <line
+              x1={ln.x}
+              y1="56"
+              x2={ln.x}
+              y2="106"
+              stroke={ln.c}
+              strokeWidth={n1 === 2 && n2 === ln.n ? 4.5 : 1.5}
+              strokeOpacity={n1 === 2 && n2 === ln.n ? 1 : 0.35}
+            />
+            <text x={ln.x} y="122" textAnchor="middle" fill={ln.c} fontSize="8.5" fontFamily="monospace">{ln.nm}</text>
+          </g>
+        ))}
+        <text x="252" y="148" textAnchor="middle" fill={col} fontSize="11" fontFamily="monospace" fontWeight="bold">
+          λ = {primaryValue} nm (n={n2}→{n1})
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "solubility") {
+    const temp = params.tempC ?? 40;
+    const solG = params.soluteG ?? 80;
+    const toX = (t: number) => 46 + (t / 95) * 268;
+    const toY = (g: number) => 160 - (Math.min(180, g) / 180) * 130;
+    const curvePts = Array.from({ length: 19 })
+      .map((_, i) => {
+        const ti = i * 5;
+        const si = 13.3 * Math.exp(0.0325 * ti);
+        return `${toX(ti).toFixed(1)},${toY(si).toFixed(1)}`;
+      })
+      .join(" ");
+    const maxAtT = 13.3 * Math.exp(0.0325 * temp);
+    const over = solG > maxAtT + 0.5;
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Đường cong độ tan KNO3 theo nhiệt độ">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        <line x1="46" y1="22" x2="46" y2="160" stroke="#FFF8E7" strokeOpacity="0.6" strokeWidth="2" />
+        <line x1="46" y1="160" x2="320" y2="160" stroke="#FFF8E7" strokeOpacity="0.6" strokeWidth="2" />
+        <polyline points={curvePts} fill="none" stroke="#A9D9EE" strokeWidth="3.2" />
+        <line x1={toX(temp)} y1="160" x2={toX(temp)} y2={toY(solG)} stroke="#F6CD91" strokeDasharray="3 3" strokeWidth="1.5" />
+        <circle cx={toX(temp)} cy={toY(solG)} r="6.5" fill={over ? "#F3B8B8" : "#B8D8B2"} stroke="#FFF8E7" strokeWidth="2" />
+        <text x="120" y="42" fill="#F3B8B8" fontSize="9.5" fontFamily="monospace">Vùng Quá bão hòa (Kết tinh)</text>
+        <text x="200" y="148" fill="#B8D8B2" fontSize="9.5" fontFamily="monospace">Chưa bão hòa</text>
+        <text x="180" y="178" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace">
+          t = {temp}°C · Cho vào: {solG}g · Tối đa S = {maxAtT.toFixed(1)}g/100g H₂O
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "indicators") {
+    const ph = params.ph ?? 7;
+    const tubes = [
+      { name: "Quỳ tím", col: ph < 5.5 ? "#E05263" : ph > 8 ? "#3B82F6" : "#8B5CF6" },
+      { name: "Phenolpht.", col: ph < 8.2 ? "#E8F4FA" : ph < 10 ? "#F9A8D4" : "#EC4899" },
+      { name: "Metyl cam", col: ph < 3.1 ? "#EF4444" : ph < 4.4 ? "#F97316" : "#FACC15" },
+      { name: "Bắp cải tím", col: ph < 3 ? "#DC2626" : ph < 6 ? "#9333EA" : ph < 8.5 ? "#3B82F6" : ph < 11 ? "#10B981" : "#EAB308" },
+    ];
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="4 ống nghiệm so sánh chất chỉ thị màu ở cùng pH">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {tubes.map((tb, idx) => {
+          const x = 44 + idx * 74;
+          return (
+            <g key={tb.name}>
+              <rect x={x} y="34" width="34" height="110" rx="17" fill="#FFF8E7" fillOpacity="0.1" stroke="#FFF8E7" strokeWidth="2.2" />
+              <rect x={x + 3} y="74" width="28" height="67" rx="13" fill={tb.col} className="transition-colors duration-300" />
+              <text x={x + 17} y="166" textAnchor="middle" fill="#F4E4C1" fontSize="9.5" fontWeight="bold">{tb.name}</text>
+            </g>
+          );
+        })}
+        <text x="170" y="22" textAnchor="middle" fill="#F6CD91" fontSize="11" fontFamily="monospace" fontWeight="bold">
+          Cùng dung dịch pH = {ph} → 4 sắc màu chỉ thị khác nhau
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "equilibrium") {
+    const yieldPct = primaryValue;
+    const fwdLen = 35 + (yieldPct / 100) * 65;
+    const revLen = 35 + ((100 - yieldPct) / 100) * 65;
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Cân bằng hóa học thuận nghịch Le Chatelier">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        <rect x="20" y="34" width="102" height="60" rx="10" fill="#2B3E54" stroke="#A9D9EE" strokeWidth="2" />
+        <text x="71" y="60" textAnchor="middle" fill="#A9D9EE" fontSize="12" fontWeight="bold">N₂ + 3H₂</text>
+        <text x="71" y="78" textAnchor="middle" fill="#F4E4C1" fontSize="10" fontFamily="monospace">Còn {100 - yieldPct}%</text>
+
+        {/* Forward & Reverse arrows scaled by shift */}
+        <line x1={170 - fwdLen / 2} y1="54" x2={170 + fwdLen / 2} y2="54" stroke="#B8D8B2" strokeWidth="4" />
+        <polygon points={`${170 + fwdLen / 2 + 8},54 ${170 + fwdLen / 2 - 2},48 ${170 + fwdLen / 2 - 2},60`} fill="#B8D8B2" />
+        <line x1={170 + revLen / 2} y1="74" x2={170 - revLen / 2} y2="74" stroke="#F3B8B8" strokeWidth="4" />
+        <polygon points={`${170 - revLen / 2 - 8},74 ${170 - revLen / 2 + 2},68 ${170 - revLen / 2 + 2},80`} fill="#F3B8B8" />
+
+        <rect x="218" y="34" width="102" height="60" rx="10" fill="#2B3E54" stroke="#B8D8B2" strokeWidth="2" />
+        <text x="269" y="60" textAnchor="middle" fill="#B8D8B2" fontSize="12" fontWeight="bold">2NH₃</text>
+        <text x="269" y="78" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace">Tạo {yieldPct}%</text>
+
+        {/* Yield Progress Bar */}
+        <rect x="30" y="124" width="280" height="22" rx="11" fill="#A9D9EE" fillOpacity="0.35" />
+        <rect x="30" y="124" width={Math.max(14, (280 * yieldPct) / 100)} height="22" rx="11" fill="#426B57" />
+        <text x="170" y="168" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace">
+          T = {params.tempC ?? 400}°C · P = {params.pressureAtm ?? 150} atm ⇒ Hiệu suất NH₃: {yieldPct}%
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "organic") {
+    const n = Math.max(2, Math.min(6, Math.round(params.carbons ?? 4)));
+    const isBranched = Math.round(params.branched ?? 0) === 1 && n >= 4;
+    const isPolymer = slug === "polymer-chains";
+    const mainLen = isBranched ? n - 1 : n;
+    const stepX = Math.min(54, 240 / Math.max(2, mainLen));
+    const startX = 170 - ((mainLen - 1) * stepX) / 2;
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Cấu tạo mạch Cacbon hữu cơ và đồng phân">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {isPolymer && (
+          <>
+            <path d="M 38 56 L 26 56 L 26 130 L 38 130" fill="none" stroke="#F6CD91" strokeWidth="3" />
+            <path d="M 302 56 L 314 56 L 314 130 L 302 130" fill="none" stroke="#F6CD91" strokeWidth="3" />
+            <text x="322" y="138" fill="#F6CD91" fontSize="14" fontWeight="bold" fontFamily="monospace">n</text>
+          </>
+        )}
+        {Array.from({ length: mainLen }).map((_, i) => {
+          const cx = startX + i * stepX;
+          const cy = i % 2 === 0 ? 86 : 104;
+          const nx = startX + (i + 1) * stepX;
+          const ny = (i + 1) % 2 === 0 ? 86 : 104;
+          return (
+            <g key={i}>
+              {i < mainLen - 1 && <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#F4E4C1" strokeWidth="4" />}
+              <circle cx={cx} cy={cy} r="14" fill="#3A3F47" stroke="#C99A43" strokeWidth="2.2" />
+              <text x={cx} y={cy + 4} textAnchor="middle" fill="#FFF8E7" fontSize="11" fontWeight="bold">C</text>
+            </g>
+          );
+        })}
+        {isBranched && (
+          <g>
+            <line x1={startX + stepX} y1="104" x2={startX + stepX} y2="146" stroke="#F4E4C1" strokeWidth="4" />
+            <circle cx={startX + stepX} cy="146" r="14" fill="#8C3B47" stroke="#F6CD91" strokeWidth="2.2" />
+            <text x={startX + stepX} y="150" textAnchor="middle" fill="#FFF8E7" fontSize="11" fontWeight="bold">CH₃</text>
+          </g>
+        )}
+        <text x="170" y="176" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace">
+          {isPolymer ? `Chuỗi Polymer trùng hợp n = ${n} mắt xích` : isBranched ? `Đồng phân mạch nhánh (${n} Cacbon)` : `Khung mạch Cacbon thẳng (${n} Cacbon)`}
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "vsepr") {
+    const t = Math.round(params.shapeType ?? 2);
+    const configs: Record<number, { center: string; ligands: Array<{ x: number; y: number; sym: string }>; polarDir: boolean }> = {
+      1: { center: "C", ligands: [{ x: 96, y: 95, sym: "O" }, { x: 244, y: 95, sym: "O" }], polarDir: false },
+      2: { center: "O", ligands: [{ x: 112, y: 138, sym: "H" }, { x: 228, y: 138, sym: "H" }], polarDir: true },
+      3: { center: "B", ligands: [{ x: 170, y: 34, sym: "F" }, { x: 110, y: 136, sym: "F" }, { x: 230, y: 136, sym: "F" }], polarDir: false },
+      4: { center: "N", ligands: [{ x: 108, y: 136, sym: "H" }, { x: 170, y: 150, sym: "H" }, { x: 232, y: 136, sym: "H" }], polarDir: true },
+      5: { center: "C", ligands: [{ x: 170, y: 32, sym: "H" }, { x: 106, y: 132, sym: "H" }, { x: 170, y: 146, sym: "H" }, { x: 234, y: 132, sym: "H" }], polarDir: false },
+    };
+    const cfg = configs[t] ?? configs[2];
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Hình học phân tử VSEPR và vector lưỡng cực">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {cfg.ligands.map((l, idx) => (
+          <g key={idx}>
+            <line x1="170" y1="95" x2={l.x} y2={l.y} stroke="#F4E4C1" strokeWidth="5" />
+            <circle cx={l.x} cy={l.y} r="15" fill={l.sym === "H" ? "#F5F7FA" : l.sym === "O" ? "#D64545" : "#426B57"} stroke="#243447" strokeWidth="2" />
+            <text x={l.x} y={l.y + 4} textAnchor="middle" fill={l.sym === "H" ? "#243447" : "#FFF8E7"} fontSize="11" fontWeight="bold">{l.sym}</text>
+          </g>
+        ))}
+        <circle cx="170" cy="95" r="20" fill="#3B74B8" stroke="#FFF8E7" strokeWidth="2.2" />
+        <text x="170" y="100" textAnchor="middle" fill="#FFF8E7" fontSize="13" fontWeight="bold">{cfg.center}</text>
+        {/* Net dipole arrow when polar */}
+        {cfg.polarDir ? (
+          <g>
+            <line x1="286" y1="125" x2="286" y2="55" stroke="#F6CD91" strokeWidth="3.5" />
+            <polygon points="286,45 280,58 292,58" fill="#F6CD91" />
+            <text x="286" y="144" textAnchor="middle" fill="#F6CD91" fontSize="9.5" fontFamily="monospace">μ ≠ 0 (Có cực)</text>
+          </g>
+        ) : (
+          <text x="284" y="100" textAnchor="middle" fill="#B8D8B2" fontSize="9.5" fontFamily="monospace">μ = 0 (Đối xứng)</text>
+        )}
+        <text x="170" y="178" textAnchor="middle" fill="#F4E4C1" fontSize="10.5" fontFamily="monospace">
+          Góc liên kết VSEPR: {primaryValue}°
+        </text>
+      </svg>
+    );
+  }
   if (visualKind === "atom") {
     const p = Math.max(1, Math.min(18, Math.round(params.p ?? 6)));
     const n = Math.max(0, Math.min(22, Math.round(params.n ?? 6)));
@@ -1164,6 +1463,7 @@ export function ParametricChemistrySim({ slug }: { slug: string }) {
           <MathFormula latex={spec.formulaLatex} displayMode />
         </div>
         <ParametricChemistryDiagram
+          slug={slug}
           visualKind={spec.visualKind}
           params={params}
           primaryValue={output.primaryValue}

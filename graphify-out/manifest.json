@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/ChemistrySimulations.tsx": {
-    "mtime": 1798618887.2891617,
-    "seen": 1798619139.892842,
-    "ast_hash": "7e24f6a64b77d8c92262d8de334b7ef2",
+    "mtime": 1798649570.661139,
+    "seen": 1798650109.956744,
+    "ast_hash": "ec35282da8fb0f473f87f3f63db5f3c1",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/MathBioAstroSimulations.tsx": {
-    "mtime": 1798626265.3351169,
-    "seen": 1798626464.2291307,
-    "ast_hash": "a48673d32ee4f5c8964c686deeee795a",
+    "mtime": 1798649949.816303,
+    "seen": 1798650109.9567466,
+    "ast_hash": "0988344805d69cf9a7255f63e9ad9479",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/PhysicsSimulations.tsx": {
-    "mtime": 1798626349.2009087,
-    "seen": 1798626464.2291327,
-    "ast_hash": "c8014b7f23073be5f29df0b85c05dd9f",
+    "mtime": 1798649911.7894824,
+    "seen": 1798650109.9567482,
+    "ast_hash": "7527da2cc4ef1e4bf3ccb7bbe6329087",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/UniversalSimulationWorkspace.tsx": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "packages/chemistry-engine/src/index.ts": {
-    "mtime": 1798615125.3180983,
-    "seen": 1798616224.7314358,
-    "ast_hash": "c030451045b11d3a19ad683e1a956ac6",
+    "mtime": 1798650008.2083185,
+    "seen": 1798650109.9585946,
+    "ast_hash": "7a81478afca28622fabfe0e8368f3b5c",
     "semantic_hash": ""
   },
   "packages/design-system/package.json": {
@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   "tests/unit/engines.test.ts": {
-    "mtime": 1798626360.9065602,
-    "seen": 1798626464.2328606,
-    "ast_hash": "3c668b90270942d1507e5dde40e703d2",
+    "mtime": 1798649971.9250145,
+    "seen": 1798650109.9611404,
+    "ast_hash": "52cb9c5c65a1b736a1a0b3b2ab45a4b5",
     "semantic_hash": ""
   },
   "tsconfig.base.json": {
@@ -1092,9 +1092,9 @@
     "semantic_hash": ""
   },
   "packages/chemistry-engine/src/parametric.ts": {
-    "mtime": 1798626216.3452046,
-    "seen": 1798626464.2308042,
-    "ast_hash": "4b95d4550fdecd292a7b38dfdef32861",
+    "mtime": 1798649570.6301372,
+    "seen": 1798650109.958597,
+    "ast_hash": "bcd2535ef445f2090d140095580e8239",
     "semantic_hash": ""
   },
   "packages/educational-content/src/curriculum-lessons.ts": {

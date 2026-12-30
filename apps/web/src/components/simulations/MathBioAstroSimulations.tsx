@@ -844,34 +844,63 @@ export function Geometry3DSim() {
 }
 
 /* ============================================================================
- * Parametric Math Simulations (Tailored Engines for MAT01–MAT35)
+ * Parametric Math Simulations (Dedicated Visual Engines for ALL MAT01–MAT35)
  * ==========================================================================*/
 export function ParametricMathSim({ slug, onTelemetry }: SimCallbacks & { slug: string }) {
-  // 1. Unit Circle & Trig
+  // 1. Unit Circle & Trig (sin, cos, tan)
   const [angleDeg, setAngleDeg] = useState(45);
   // 2. Vectors 2D
   const [ux, setUx] = useState(3);
   const [uy, setUy] = useState(2);
   const [vx, setVx] = useState(1);
   const [vy, setVy] = useState(4);
-  // 3. Probability Monte Carlo (6-sided die)
+  // 3. Probability Monte Carlo (6-sided die) & Gaussian Bell Curve
   const [counts, setCounts] = useState<number[]>([0, 0, 0, 0, 0, 0]);
-  // 4. Visual Fractions
+  const [mu, setMu] = useState(0);
+  const [sigma, setSigma] = useState(1.2);
+  // 4. Visual Fractions & Number Line
   const [num, setNum] = useState(3);
   const [den, setDen] = useState(8);
+  const [nlStart, setNlStart] = useState(-3);
+  const [nlDelta, setNlDelta] = useState(7);
   // 5. Sequences
   const [u1, setU1] = useState(2);
   const [stepVal, setStepVal] = useState(2);
   const [termsN, setTermsN] = useState(6);
+  // 6. Geometry (Thales/Similar, Inscribed Angle, Transformations, 3D Oxyz)
+  const [ratioK, setRatioK] = useState(0.6);
+  const [centralDeg, setCentralDeg] = useState(100);
+  const [pointMAngle, setPointMAngle] = useState(210);
+  const [transMode, setTransMode] = useState<"translate" | "rotate" | "reflect" | "homothety">("rotate");
+  const [transParam, setTransParam] = useState(45);
+  const [p3x, setP3x] = useState(3);
+  const [p3y, setP3y] = useState(4);
+  const [p3z, setP3z] = useState(3);
+  // 7. Calculus (Riemann Integral, Derivative Tangent) & Linear System
+  const [riemannN, setRiemannN] = useState(8);
+  const [derivX0, setDerivX0] = useState(1.5);
+  const [m1, setM1] = useState(1.5);
+  const [b1, setB1] = useState(-1);
+  const [m2, setM2] = useState(-0.5);
+  const [b2, setB2] = useState(3);
 
   const telemetryRef = useRef(onTelemetry);
   telemetryRef.current = onTelemetry;
 
   const isTrig = ["unit-circle", "sine-function", "cosine-function", "tangent-function"].includes(slug);
   const isVector = ["vectors-2d", "dot-product"].includes(slug);
-  const isProb = ["probability-lab", "statistics-explorer", "data-distribution"].includes(slug);
-  const isFraction = ["visual-fractions", "number-line", "negative-numbers", "ratios-proportions", "percentages"].includes(slug);
+  const isGauss = slug === "data-distribution";
+  const isProb = ["probability-lab", "statistics-explorer"].includes(slug);
+  const isNumberLine = ["number-line", "negative-numbers"].includes(slug);
+  const isFraction = ["visual-fractions", "ratios-proportions", "percentages"].includes(slug);
   const isSeq = ["arithmetic-sequence", "geometric-sequence"].includes(slug);
+  const isThales = ["thales-theorem", "similar-triangles"].includes(slug);
+  const isCircleAngle = ["circle-geometry", "inscribed-angle"].includes(slug);
+  const isTransform = slug === "geometric-transformations";
+  const isOxyz = slug === "coordinates-3d";
+  const isIntegral = ["integral-riemann", "area-under-curve"].includes(slug);
+  const isDerivative = ["derivative-explorer", "tangent-line"].includes(slug);
+  const isSystem = slug === "system-of-equations";
 
   useEffect(() => {
     if (isTrig) {
@@ -879,8 +908,466 @@ export function ParametricMathSim({ slug, onTelemetry }: SimCallbacks & { slug: 
       telemetryRef.current?.({ angleDeg }, { sin: Number(Math.sin(r).toFixed(3)), cos: Number(Math.cos(r).toFixed(3)) });
     } else if (isVector) {
       telemetryRef.current?.({ ux, uy, vx, vy }, { dotProduct: ux * vx + uy * vy });
+    } else if (isOxyz) {
+      telemetryRef.current?.({ x: p3x, y: p3y, z: p3z }, { distanceOM: Number(Math.hypot(p3x, p3y, p3z).toFixed(3)) });
     }
-  }, [isTrig, isVector, angleDeg, ux, uy, vx, vy]);
+  }, [isTrig, isVector, isOxyz, angleDeg, ux, uy, vx, vy, p3x, p3y, p3z]);
+
+  if (isNumberLine) {
+    const end = nlStart + nlDelta;
+    const toX = (v: number) => 220 + v * 17;
+    return (
+      <div className="space-y-4">
+        <div className="rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-4">
+          <svg viewBox="0 0 440 155" className="w-full h-auto block" role="img" aria-label="Trục số thực và phép cộng số nguyên âm">
+            <defs>
+              <marker id="nlArrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+                <polygon points="0 0, 10 4, 0 8" fill="#8C3B47" />
+              </marker>
+            </defs>
+            <line x1="20" y1="98" x2="420" y2="98" stroke="#243447" strokeWidth="3" />
+            {Array.from({ length: 21 }).map((_, i) => {
+              const v = i - 10;
+              return (
+                <g key={v} transform={`translate(${toX(v)}, 98)`}>
+                  <line x1="0" y1={v === 0 ? -10 : -6} x2="0" y2={v === 0 ? 10 : 6} stroke={v === 0 ? "#8C3B47" : "#243447"} strokeWidth={v === 0 ? 3 : 1.5} />
+                  {v % 2 === 0 && (
+                    <text x="0" y="26" textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight={v === 0 ? "bold" : "normal"} fill="#243447">
+                      {v}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            {/* Jump arc from start to end */}
+            <path
+              d={`M ${toX(nlStart)} 86 Q ${(toX(nlStart) + toX(Math.max(-10, Math.min(10, end)))) / 2} 28 ${toX(Math.max(-10, Math.min(10, end)))} 86`}
+              fill="none"
+              stroke="#8C3B47"
+              strokeWidth="3"
+              markerEnd="url(#nlArrow)"
+            />
+            <circle cx={toX(nlStart)} cy="98" r="7" fill="#243447" stroke="#C99A43" strokeWidth="2" />
+            <circle cx={toX(Math.max(-10, Math.min(10, end)))} cy="98" r="7.5" fill="#426B57" stroke="#FFF8E7" strokeWidth="2" />
+            <text x="220" y="22" textAnchor="middle" fontSize="13" fontFamily="monospace" fontWeight="bold" fill="#243447">
+              ({nlStart}) {nlDelta >= 0 ? `+ ${nlDelta}` : `− ${Math.abs(nlDelta)}`} = {end} · Khoảng cách |Δ| = {Math.abs(nlDelta)}
+            </text>
+          </svg>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <ParameterSlider label="Điểm bắt đầu A" symbol="a" value={nlStart} min={-8} max={8} step={1} onChange={setNlStart} />
+          <ParameterSlider label="Bước dịch chuyển (+ sang phải, − sang trái)" symbol="b" value={nlDelta} min={-8} max={8} step={1} onChange={setNlDelta} />
+        </div>
+      </div>
+    );
+  }
+
+  if (isThales) {
+    const k = Math.max(0.25, Math.min(0.95, ratioK));
+    const ax = 210, ay = 26, bx = 65, by = 220, cx = 355, cy = 220;
+    const mx = ax + (bx - ax) * k;
+    const my = ay + (by - ay) * k;
+    const nx = ax + (cx - ax) * k;
+    const ny = ay + (cy - ay) * k;
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+          <svg viewBox="0 0 420 250" className="w-full h-auto block" role="img" aria-label="Định lý Thales và Tam giác đồng dạng">
+            <polygon points={`${ax},${ay} ${bx},${by} ${cx},${cy}`} fill="#A9D9EE" fillOpacity="0.28" stroke="#243447" strokeWidth="3" />
+            <polygon points={`${ax},${ay} ${mx},${my} ${nx},${ny}`} fill="#F6CD91" fillOpacity="0.65" stroke="#8C3B47" strokeWidth="3" />
+            <line x1={mx - 22} y1={my} x2={nx + 22} y2={ny} stroke="#426B57" strokeWidth="3" strokeDasharray="6 3" />
+            <text x={ax} y={ay - 8} textAnchor="middle" fontWeight="bold" fontSize="13" fill="#243447">A</text>
+            <text x={bx - 12} y={by + 14} fontWeight="bold" fontSize="13" fill="#243447">B</text>
+            <text x={cx + 8} y={cy + 14} fontWeight="bold" fontSize="13" fill="#243447">C</text>
+            <text x={mx - 18} y={my + 4} fontWeight="bold" fontSize="13" fill="#8C3B47">M</text>
+            <text x={nx + 8} y={ny + 4} fontWeight="bold" fontSize="13" fill="#8C3B47">N</text>
+            <text x="210" y="242" textAnchor="middle" fontSize="11.5" fontFamily="monospace" fontWeight="bold" fill="#426B57">
+              MN // BC ⇒ ΔAMN ∽ ΔABC với tỉ số đồng dạng k = {k.toFixed(2)}
+            </text>
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-3">
+          <ParameterSlider label="Tỉ số chia cạnh k = AM / AB" symbol="k" value={k} min={0.25} max={0.95} step={0.05} onChange={setRatioK} />
+          <AcademyCard className="p-4 space-y-2 font-mono text-sm">
+            <MathFormula latex="\frac{AM}{AB} = \frac{AN}{AC} = \frac{MN}{BC} = k, \quad \frac{S_{\triangle AMN}}{S_{\triangle ABC}} = k^2" displayMode />
+            <div>Tỉ số chu vi & cạnh: <strong>k = {k.toFixed(2)}</strong></div>
+            <div>Tỉ số diện tích: <strong>k² = {(k * k).toFixed(3)} ({Math.round(k * k * 100)}%)</strong></div>
+            <p className="text-xs font-sans text-[#4A433B]">
+              Khi trượt đường thẳng MN song song cạnh đáy BC, các góc tương ứng luôn bằng nhau và 3 tỉ số cạnh luôn bảo toàn đúng bằng k!
+            </p>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isCircleAngle) {
+    const cx = 190, cy = 128, R = 92;
+    const half = (centralDeg * Math.PI) / 360;
+    const aRad = Math.PI / 2 - half;
+    const bRad = Math.PI / 2 + half;
+    const mRad = (pointMAngle * Math.PI) / 180;
+    const ax = cx + R * Math.cos(aRad), ay = cy + R * Math.sin(aRad);
+    const bx = cx + R * Math.cos(bRad), by = cy + R * Math.sin(bRad);
+    const mx = cx + R * Math.cos(mRad), my = cy + R * Math.sin(mRad);
+    const inscribedDeg = centralDeg / 2;
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+          <svg viewBox="0 0 380 255" className="w-full h-auto block" role="img" aria-label="Góc nội tiếp bằng nửa góc ở tâm cùng chắn một cung">
+            <circle cx={cx} cy={cy} r={R} fill="#FFF8E7" stroke="#243447" strokeWidth="3" />
+            {/* Central angle AOB */}
+            <polygon points={`${cx},${cy} ${ax},${ay} ${bx},${by}`} fill="#F6CD91" fillOpacity="0.45" stroke="#C99A43" strokeWidth="2.5" />
+            {/* Inscribed angle AMB */}
+            <polyline points={`${ax},${ay} ${mx},${my} ${bx},${by}`} fill="none" stroke="#426B57" strokeWidth="3.2" />
+            <line x1={ax} y1={ay} x2={bx} y2={by} stroke="#8C3B47" strokeWidth="2.5" strokeDasharray="4 3" />
+            <circle cx={cx} cy={cy} r="5" fill="#243447" />
+            <circle cx={ax} cy={ay} r="6" fill="#8C3B47" />
+            <circle cx={bx} cy={by} r="6" fill="#8C3B47" />
+            <circle cx={mx} cy={my} r="7" fill="#426B57" stroke="#FFF8E7" strokeWidth="2" />
+            <text x={cx + 8} y={cy - 4} fontWeight="bold" fontSize="12" fill="#243447">O ({centralDeg}°)</text>
+            <text x={mx + 10} y={my - 6} fontWeight="bold" fontSize="12" fill="#426B57">M ({inscribedDeg}°)</text>
+            <text x={ax + 8} y={ay + 14} fontWeight="bold" fontSize="12" fill="#8C3B47">A</text>
+            <text x={bx - 16} y={by + 14} fontWeight="bold" fontSize="12" fill="#8C3B47">B</text>
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-3">
+          <ParameterSlider label="Góc ở tâm ∠AOB" symbol="2α" value={centralDeg} min={40} max={180} step={4} unit="°" onChange={setCentralDeg} />
+          <ParameterSlider label="Trượt điểm M dọc cung lớn AB" symbol="M" value={pointMAngle} min={195} max={345} step={5} unit="°" onChange={setPointMAngle} />
+          <AcademyCard className="p-4 space-y-2 font-mono text-sm">
+            <MathFormula latex="\widehat{AMB} = \frac{1}{2}\widehat{AOB}" displayMode />
+            <div>Góc ở tâm ∠AOB = <strong>{centralDeg}°</strong></div>
+            <div className="text-[#426B57]">Góc nội tiếp ∠AMB = <strong>{inscribedDeg}°</strong> (không đổi khi kéo M!)</div>
+            {centralDeg === 180 && (
+              <div className="text-xs font-sans font-bold text-[#8C3B47]">
+                ✦ Trường hợp đặc biệt: AB là đường kính ⇒ góc nội tiếp chắn nửa đường tròn luôn bằng 90°!
+              </div>
+            )}
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isTransform) {
+    const basePts = [
+      { x: 1.5, y: 1 },
+      { x: 4, y: 1 },
+      { x: 2.2, y: 3.2 },
+    ];
+    const transformPt = (pt: { x: number; y: number }) => {
+      if (transMode === "translate") return { x: pt.x + (transParam - 45) / 15, y: pt.y + 1.5 };
+      if (transMode === "reflect") return { x: -pt.x, y: pt.y };
+      if (transMode === "homothety") {
+        const k = Math.max(0.4, transParam / 45);
+        return { x: pt.x * k, y: pt.y * k };
+      }
+      const rad = (transParam * Math.PI) / 180;
+      return { x: pt.x * Math.cos(rad) - pt.y * Math.sin(rad), y: pt.x * Math.sin(rad) + pt.y * Math.cos(rad) };
+    };
+    const imgPts = basePts.map(transformPt);
+    const toSx = (x: number) => 200 + x * 24;
+    const toSy = (y: number) => 135 - y * 24;
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {([
+            ["rotate", "Phép Quay tâm O"],
+            ["translate", "Phép Tịnh tiến"],
+            ["reflect", "Đối xứng trục Oy"],
+            ["homothety", "Phép Vị tự tâm O"],
+          ] as const).map(([id, lbl]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTransMode(id)}
+              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer ${
+                transMode === id ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+            <svg viewBox="0 0 400 265" className="w-full h-auto block" role="img" aria-label="Phép biến hình trên mặt phẳng Oxy">
+              <line x1="20" y1="135" x2="380" y2="135" stroke="#243447" strokeOpacity="0.4" />
+              <line x1="200" y1="15" x2="200" y2="250" stroke="#243447" strokeOpacity="0.4" />
+              <polygon
+                points={basePts.map((p) => `${toSx(p.x)},${toSy(p.y)}`).join(" ")}
+                fill="#243447"
+                fillOpacity="0.3"
+                stroke="#243447"
+                strokeWidth="3"
+              />
+              <polygon
+                points={imgPts.map((p) => `${toSx(p.x)},${toSy(p.y)}`).join(" ")}
+                fill="#C99A43"
+                fillOpacity="0.45"
+                stroke="#8C3B47"
+                strokeWidth="3"
+              />
+              <circle cx="200" cy="135" r="4.5" fill="#8C3B47" />
+              <text x="16" y="24" fontSize="11" fontWeight="bold" fill="#243447">■ Hình gốc F</text>
+              <text x="115" y="24" fontSize="11" fontWeight="bold" fill="#8C3B47">■ Ảnh F&apos; qua phép biến hình</text>
+            </svg>
+          </div>
+          <div className="lg:col-span-5 space-y-3">
+            {transMode !== "reflect" && (
+              <ParameterSlider
+                label={transMode === "rotate" ? "Góc quay φ" : transMode === "homothety" ? "Tham số tỉ số vị tự k" : "Độ dịch chuyển"}
+                value={transParam}
+                min={transMode === "homothety" ? 20 : -180}
+                max={transMode === "homothety" ? 90 : 180}
+                step={5}
+                unit={transMode === "rotate" ? "°" : ""}
+                onChange={setTransParam}
+              />
+            )}
+            <AcademyCard className="p-4 text-sm space-y-1.5">
+              <div className="font-serif font-bold text-[#243447]">Tính chất bảo toàn</div>
+              <p className="text-[#4A433B]">
+                {transMode === "homothety"
+                  ? `Phép vị tự tỉ số k = ${(transParam / 45).toFixed(2)} biến tam giác thành tam giác đồng dạng có cạnh nhân k và diện tích nhân k².`
+                  : "Phép dời hình (Tịnh tiến, Quay, Đối xứng) luôn bảo toàn khoảng cách giữa hai điểm bất kỳ, độ dài cạnh, góc và diện tích!"}
+              </p>
+            </AcademyCard>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isOxyz) {
+    // Oblique isometric 3D projection for Oxyz
+    const ox = 165, oy = 158;
+    const proj = (x: number, y: number, z: number) => ({
+      sx: ox + y * 24 - x * 14,
+      sy: oy + x * 11 - z * 24,
+    });
+    const ptM = proj(p3x, p3y, p3z);
+    const ptXY = proj(p3x, p3y, 0);
+    const ptX = proj(p3x, 0, 0);
+    const ptY = proj(0, p3y, 0);
+    const ptZ = proj(0, 0, p3z);
+    const dist = Math.hypot(p3x, p3y, p3z);
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#1B2838] p-4">
+          <svg viewBox="0 0 380 250" className="w-full h-auto block" role="img" aria-label="Hệ trục tọa độ không gian Oxyz">
+            {/* Axes Ox, Oy, Oz */}
+            <line x1={ox} y1={oy} x2={proj(6, 0, 0).sx} y2={proj(6, 0, 0).sy} stroke="#F3B8B8" strokeWidth="2.5" />
+            <line x1={ox} y1={oy} x2={proj(0, 6.5, 0).sx} y2={proj(0, 6.5, 0).sy} stroke="#B8D8B2" strokeWidth="2.5" />
+            <line x1={ox} y1={oy} x2={proj(0, 0, 5.5).sx} y2={proj(0, 0, 5.5).sy} stroke="#A9D9EE" strokeWidth="2.5" />
+            <text x={proj(6.3, 0, 0).sx} y={proj(6.3, 0, 0).sy + 4} fill="#F3B8B8" fontSize="12" fontWeight="bold">x</text>
+            <text x={proj(0, 6.8, 0).sx} y={proj(0, 6.8, 0).sy + 4} fill="#B8D8B2" fontSize="12" fontWeight="bold">y</text>
+            <text x={proj(0, 0, 5.8).sx} y={proj(0, 0, 5.8).sy} fill="#A9D9EE" fontSize="12" fontWeight="bold">z</text>
+            {/* Projection box dashed lines */}
+            <line x1={ptX.sx} y1={ptX.sy} x2={ptXY.sx} y2={ptXY.sy} stroke="#FFF8E7" strokeOpacity="0.45" strokeDasharray="4 3" />
+            <line x1={ptY.sx} y1={ptY.sy} x2={ptXY.sx} y2={ptXY.sy} stroke="#FFF8E7" strokeOpacity="0.45" strokeDasharray="4 3" />
+            <line x1={ptXY.sx} y1={ptXY.sy} x2={ptM.sx} y2={ptM.sy} stroke="#F6CD91" strokeWidth="2" strokeDasharray="4 3" />
+            <line x1={ptZ.sx} y1={ptZ.sy} x2={ptM.sx} y2={ptM.sy} stroke="#FFF8E7" strokeOpacity="0.45" strokeDasharray="4 3" />
+            {/* Position vector OM */}
+            <line x1={ox} y1={oy} x2={ptM.sx} y2={ptM.sy} stroke="#F6CD91" strokeWidth="3.5" />
+            <circle cx={ptM.sx} cy={ptM.sy} r="6.5" fill="#C99A43" stroke="#FFF8E7" strokeWidth="2" />
+            <text x={ptM.sx + 10} y={ptM.sy - 6} fill="#F6CD91" fontSize="12" fontFamily="monospace" fontWeight="bold">
+              M({p3x}, {p3y}, {p3z})
+            </text>
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-2.5">
+          <ParameterSlider label="Hoành độ x" symbol="x" value={p3x} min={0} max={5} step={0.5} onChange={setP3x} />
+          <ParameterSlider label="Tung độ y" symbol="y" value={p3y} min={0} max={5} step={0.5} onChange={setP3y} />
+          <ParameterSlider label="Cao độ z" symbol="z" value={p3z} min={0} max={5} step={0.5} onChange={setP3z} />
+          <AcademyCard className="p-4 font-mono text-sm space-y-1.5">
+            <MathFormula latex="OM = \sqrt{x^2 + y^2 + z^2}" displayMode />
+            <div>Tọa độ vector OM: <strong>({p3x}; {p3y}; {p3z})</strong></div>
+            <div>Khoảng cách tới gốc O: <strong className="text-[#426B57]">{dist.toFixed(3)} đơn vị</strong></div>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isIntegral) {
+    // Function f(x) = 0.25*x^2 + 1 on [0, 4], exact integral = [x^3/12 + x]_0^4 = 64/12 + 4 = 9.3333
+    const f = (x: number) => 0.25 * x * x + 1;
+    const exact = 64 / 12 + 4;
+    const dx = 4 / riemannN;
+    let riemannSum = 0;
+    const rects = Array.from({ length: riemannN }).map((_, i) => {
+      const xm = (i + 0.5) * dx;
+      const ym = f(xm);
+      riemannSum += ym * dx;
+      return { x0: i * dx, w: dx, h: ym };
+    });
+    const toX = (x: number) => 55 + x * 82;
+    const toY = (y: number) => 220 - y * 34;
+    const curvePts = Array.from({ length: 41 }).map((_, i) => `${toX(i * 0.1).toFixed(1)},${toY(f(i * 0.1)).toFixed(1)}`).join(" ");
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+          <svg viewBox="0 0 420 250" className="w-full h-auto block" role="img" aria-label="Tổng Riemann xấp xỉ diện tích dưới đường cong">
+            <line x1="40" y1="220" x2="395" y2="220" stroke="#243447" strokeWidth="2.5" />
+            <line x1="55" y1="20" x2="55" y2="230" stroke="#243447" strokeWidth="2.5" />
+            {rects.map((r, i) => (
+              <rect
+                key={i}
+                x={toX(r.x0)}
+                y={toY(r.h)}
+                width={r.w * 82}
+                height={r.h * 34}
+                fill="#426B57"
+                fillOpacity="0.32"
+                stroke="#426B57"
+                strokeWidth="1.2"
+              />
+            ))}
+            <polyline points={curvePts} fill="none" stroke="#8C3B47" strokeWidth="3.2" />
+            <text x="68" y="34" fontSize="12" fontWeight="bold" fill="#8C3B47">f(x) = 0.25x² + 1 trên [0, 4]</text>
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-3">
+          <ParameterSlider label="Số hình chữ nhật chia nhỏ n" symbol="n" value={riemannN} min={2} max={40} step={2} onChange={setRiemannN} />
+          <AcademyCard className="p-4 space-y-2 font-mono text-sm">
+            <MathFormula latex="\int_0^4 (0.25x^2 + 1)\,dx \approx \sum_{i=1}^n f(x_i^*)\Delta x" displayMode />
+            <div>Tổng Riemann ({riemannN} hình): <strong className="text-[#426B57]">{riemannSum.toFixed(4)}</strong></div>
+            <div>Tích phân chính xác: <strong className="text-[#8C3B47]">{exact.toFixed(4)}</strong></div>
+            <div>Sai số |S_n − I|: <strong>{Math.abs(riemannSum - exact).toFixed(4)}</strong></div>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isDerivative) {
+    // f(x) = 0.2*x^3 - 1.5*x, f'(x) = 0.6*x^2 - 1.5
+    const f = (x: number) => 0.2 * x * x * x - 1.5 * x;
+    const df = (x: number) => 0.6 * x * x - 1.5;
+    const y0 = f(derivX0);
+    const slopeVal = df(derivX0);
+    const toX = (x: number) => 210 + x * 42;
+    const toY = (y: number) => 130 - y * 24;
+    const curvePts = Array.from({ length: 81 })
+      .map((_, i) => {
+        const x = -4 + i * 0.1;
+        return `${toX(x).toFixed(1)},${toY(f(x)).toFixed(1)}`;
+      })
+      .join(" ");
+    const tx1 = derivX0 - 1.6, ty1 = y0 + slopeVal * -1.6;
+    const tx2 = derivX0 + 1.6, ty2 = y0 + slopeVal * 1.6;
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+          <svg viewBox="0 0 420 260" className="w-full h-auto block" role="img" aria-label="Đạo hàm và đường tiếp tuyến tại điểm x0">
+            <line x1="20" y1="130" x2="400" y2="130" stroke="#243447" strokeOpacity="0.4" strokeWidth="2" />
+            <line x1="210" y1="15" x2="210" y2="245" stroke="#243447" strokeOpacity="0.4" strokeWidth="2" />
+            <polyline points={curvePts} fill="none" stroke="#243447" strokeWidth="3" />
+            {/* Exact tangent line */}
+            <line x1={toX(tx1)} y1={toY(ty1)} x2={toX(tx2)} y2={toY(ty2)} stroke="#8C3B47" strokeWidth="3.2" />
+            <circle cx={toX(derivX0)} cy={toY(y0)} r="6.5" fill="#C99A43" stroke="#243447" strokeWidth="2" />
+            <text x="16" y="24" fontSize="11.5" fontWeight="bold" fill="#243447">f(x) = 0.2x³ − 1.5x · Tiếp tuyến màu đỏ</text>
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-3">
+          <ParameterSlider label="Hoành độ tiếp điểm x₀" symbol="x₀" value={derivX0} min={-3} max={3} step={0.1} onChange={setDerivX0} />
+          <AcademyCard className="p-4 space-y-2 font-mono text-sm">
+            <MathFormula latex="y - f(x_0) = f'(x_0)(x - x_0)" displayMode />
+            <div>Tiếp điểm M: <strong>({derivX0.toFixed(1)}, {y0.toFixed(2)})</strong></div>
+            <div className="text-[#8C3B47]">Hệ số góc f&apos;(x₀) = <strong>{slopeVal.toFixed(2)}</strong></div>
+            <div className="text-xs font-sans text-[#426B57]">
+              {Math.abs(slopeVal) < 0.08 ? "✦ Đạt cực trị địa phương (tiếp tuyến nằm ngang f'(x₀) = 0)!" : slopeVal > 0 ? "Hàm số đang đồng biến (tiếp tuyến dốc lên)." : "Hàm số đang nghịch biến (tiếp tuyến dốc xuống)."}
+            </div>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isSystem) {
+    const det = m1 - m2;
+    const hasUnique = Math.abs(det) > 1e-4;
+    const ix = hasUnique ? (b2 - b1) / det : null;
+    const iy = hasUnique && ix !== null ? m1 * ix + b1 : null;
+    const toX = (x: number) => 200 + x * 28;
+    const toY = (y: number) => 130 - y * 22;
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+          <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label="Giao điểm hai đường thẳng giải hệ phương trình">
+            <line x1="16" y1="130" x2="384" y2="130" stroke="#243447" strokeOpacity="0.4" strokeWidth="2" />
+            <line x1="200" y1="15" x2="200" y2="245" stroke="#243447" strokeOpacity="0.4" strokeWidth="2" />
+            <line x1={toX(-6)} y1={toY(m1 * -6 + b1)} x2={toX(6)} y2={toY(m1 * 6 + b1)} stroke="#426B57" strokeWidth="3.2" />
+            <line x1={toX(-6)} y1={toY(m2 * -6 + b2)} x2={toX(6)} y2={toY(m2 * 6 + b2)} stroke="#8C3B47" strokeWidth="3.2" />
+            {ix !== null && iy !== null && Math.abs(ix) <= 6.5 && Math.abs(iy) <= 6 && (
+              <g>
+                <circle cx={toX(ix)} cy={toY(iy)} r="7" fill="#C99A43" stroke="#243447" strokeWidth="2.5" />
+                <text x={toX(ix) + 10} y={toY(iy) - 8} fontSize="12" fontWeight="bold" fill="#243447">
+                  ({ix.toFixed(2)}, {iy.toFixed(2)})
+                </text>
+              </g>
+            )}
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-2.5">
+          <ParameterSlider label="Hệ số góc d₁ (a₁)" value={m1} min={-3} max={3} step={0.5} onChange={setM1} />
+          <ParameterSlider label="Tung độ gốc d₁ (b₁)" value={b1} min={-5} max={5} step={0.5} onChange={setB1} />
+          <ParameterSlider label="Hệ số góc d₂ (a₂)" value={m2} min={-3} max={3} step={0.5} onChange={setM2} />
+          <ParameterSlider label="Tung độ gốc d₂ (b₂)" value={b2} min={-5} max={5} step={0.5} onChange={setB2} />
+          <AcademyCard className="p-3.5 font-mono text-sm">
+            {hasUnique && ix !== null && iy !== null ? (
+              <div className="text-[#426B57]">Nghiệm duy nhất: <strong>(x, y) = ({ix.toFixed(2)}, {iy.toFixed(2)})</strong></div>
+            ) : Math.abs(b1 - b2) < 1e-4 ? (
+              <div className="text-[#C99A43]">Hai đường thẳng TRÙNG NHAU → Vô số nghiệm!</div>
+            ) : (
+              <div className="text-[#8C3B47]">Hai đường thẳng SONG SONG (a₁ = a₂) → Vô nghiệm!</div>
+            )}
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isGauss) {
+    const pdf = (x: number) => (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mu) / sigma, 2));
+    const toX = (x: number) => 210 + x * 32;
+    const toY = (y: number) => 215 - y * 290;
+    const pts = Array.from({ length: 121 }).map((_, i) => {
+      const x = -6 + i * 0.1;
+      return `${toX(x).toFixed(1)},${toY(pdf(x)).toFixed(1)}`;
+    });
+    const band1 = Array.from({ length: 41 }).map((_, i) => {
+      const x = mu - sigma + (i / 40) * (2 * sigma);
+      return `${toX(x).toFixed(1)},${toY(pdf(x)).toFixed(1)}`;
+    });
+    const polyBand1 = `${toX(mu - sigma).toFixed(1)},215 ${band1.join(" ")} ${toX(mu + sigma).toFixed(1)},215`;
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+          <svg viewBox="0 0 420 250" className="w-full h-auto block" role="img" aria-label="Đường cong phân phối chuẩn Gauss">
+            <line x1="20" y1="215" x2="400" y2="215" stroke="#243447" strokeWidth="2.5" />
+            <polygon points={polyBand1} fill="#426B57" fillOpacity="0.28" />
+            <polyline points={pts.join(" ")} fill="none" stroke="#8C3B47" strokeWidth="3.2" />
+            <line x1={toX(mu)} y1="30" x2={toX(mu)} y2="215" stroke="#C99A43" strokeWidth="2" strokeDasharray="4 4" />
+            <text x={toX(mu)} y="234" textAnchor="middle" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#243447">μ={mu}</text>
+            <text x="210" y="24" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#426B57">
+              Vùng tô xanh [μ − σ, μ + σ] chứa ~68.3% dữ liệu chuẩn!
+            </text>
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-3">
+          <ParameterSlider label="Giá trị trung bình (Tâm chuông μ)" symbol="μ" value={mu} min={-3} max={3} step={0.25} onChange={setMu} />
+          <ParameterSlider label="Độ lệch chuẩn (Độ phân tán σ)" symbol="σ" value={sigma} min={0.5} max={2.5} step={0.1} onChange={setSigma} />
+          <AcademyCard className="p-4 space-y-1.5 font-mono text-xs sm:text-sm">
+            <MathFormula latex="f(x) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(x-\mu)^2}{2\sigma^2}}" displayMode />
+            <div>Khoảng 68.3% (μ ± σ): <strong>[{(mu - sigma).toFixed(2)}, {(mu + sigma).toFixed(2)}]</strong></div>
+            <div>Khoảng 95.4% (μ ± 2σ): <strong>[{(mu - 2 * sigma).toFixed(2)}, {(mu + 2 * sigma).toFixed(2)}]</strong></div>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
 
   if (isTrig) {
     const rad = (angleDeg * Math.PI) / 180;
@@ -892,9 +1379,18 @@ export function ParametricMathSim({ slug, onTelemetry }: SimCallbacks & { slug: 
     const R = 85;
     const px = cx + c * R;
     const py = cy - s * R;
-    const wavePts = Array.from({ length: 65 })
-      .map((_, i) => `${(260 + i * 3.1).toFixed(1)},${(125 - Math.sin((i / 64) * Math.PI * 2) * 75).toFixed(1)}`)
-      .join(" ");
+    const isCos = slug === "cosine-function";
+    const isTan = slug === "tangent-function";
+    const wavePts = isTan
+      ? ""
+      : Array.from({ length: 65 })
+          .map((_, i) => {
+            const aRad = (i / 64) * Math.PI * 2;
+            const yVal = isCos ? Math.cos(aRad) : Math.sin(aRad);
+            return `${(260 + i * 3.1).toFixed(1)},${(125 - yVal * 75).toFixed(1)}`;
+          })
+          .join(" ");
+    const curValPlot = isCos ? c : s;
 
     return (
       <div className="space-y-4">
@@ -908,12 +1404,35 @@ export function ParametricMathSim({ slug, onTelemetry }: SimCallbacks & { slug: 
               <line x1={px} y1={cy} x2={px} y2={py} stroke="#8C3B47" strokeWidth="4" />
               <line x1={cx} y1={cy} x2={px} y2={py} stroke="#C99A43" strokeWidth="2.5" />
               <circle cx={px} cy={py} r="6.5" fill="#426B57" stroke="#FFF8E7" strokeWidth="2" />
-              {/* Synchronized Sine Wave */}
+              {/* Synchronized Trig Graph */}
               <line x1="260" y1={cy} x2="462" y2={cy} stroke="#243447" strokeOpacity="0.35" />
-              <polyline points={wavePts} fill="none" stroke="#8C3B47" strokeWidth="2.8" />
-              <line x1={px} y1={py} x2={260 + (angleDeg / 360) * 198} y2={py} stroke="#C99A43" strokeDasharray="4 4" strokeWidth="1.5" />
-              <circle cx={260 + (angleDeg / 360) * 198} cy={py} r="5.5" fill="#8C3B47" />
-              <text x="268" y="34" fontSize="11.5" fontWeight="bold" fill="#8C3B47">Đồ thị y = sin(α)</text>
+              {isTan ? (
+                <>
+                  {/* Vertical asymptotes at 90° and 270° */}
+                  <line x1={260 + 0.25 * 198} y1="24" x2={260 + 0.25 * 198} y2="226" stroke="#C99A43" strokeDasharray="4 4" strokeWidth="1.5" />
+                  <line x1={260 + 0.75 * 198} y1="24" x2={260 + 0.75 * 198} y2="226" stroke="#C99A43" strokeDasharray="4 4" strokeWidth="1.5" />
+                  {[[0, 82], [98, 262], [278, 360]].map(([lo, hi], bi) => {
+                    const seg = Array.from({ length: 24 })
+                      .map((_, k) => {
+                        const deg = lo + (k / 23) * (hi - lo);
+                        const tv = Math.tan((deg * Math.PI) / 180);
+                        const cyPt = Math.max(24, Math.min(226, 125 - tv * 28));
+                        return `${(260 + (deg / 360) * 198).toFixed(1)},${cyPt.toFixed(1)}`;
+                      })
+                      .join(" ");
+                    return <polyline key={bi} points={seg} fill="none" stroke="#426B57" strokeWidth="2.8" />;
+                  })}
+                  <text x="268" y="34" fontSize="11.5" fontWeight="bold" fill="#426B57">y = tan(α) (Tiệm cận 90°, 270°)</text>
+                </>
+              ) : (
+                <>
+                  <polyline points={wavePts} fill="none" stroke={isCos ? "#243447" : "#8C3B47"} strokeWidth="2.8" />
+                  <circle cx={260 + (angleDeg / 360) * 198} cy={125 - curValPlot * 75} r="5.5" fill={isCos ? "#243447" : "#8C3B47"} />
+                  <text x="268" y="34" fontSize="11.5" fontWeight="bold" fill={isCos ? "#243447" : "#8C3B47"}>
+                    {isCos ? "Đồ thị y = cos(α)" : "Đồ thị y = sin(α)"}
+                  </text>
+                </>
+              )}
             </svg>
           </div>
           <div className="lg:col-span-5 space-y-3">
@@ -952,18 +1471,30 @@ export function ParametricMathSim({ slug, onTelemetry }: SimCallbacks & { slug: 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
         <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
           <svg viewBox="0 0 360 270" className="w-full h-auto block" role="img" aria-label="Vector 2D và tích vô hướng">
+            <defs>
+              <marker id="vecU" markerWidth="11" markerHeight="9" refX="9" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+                <polygon points="0 0, 11 4.5, 0 9" fill="#426B57" />
+              </marker>
+              <marker id="vecV" markerWidth="11" markerHeight="9" refX="9" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+                <polygon points="0 0, 11 4.5, 0 9" fill="#8C3B47" />
+              </marker>
+              <marker id="vecSum" markerWidth="11" markerHeight="9" refX="9" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+                <polygon points="0 0, 11 4.5, 0 9" fill="#C99A43" />
+              </marker>
+            </defs>
             <line x1="20" y1={oy} x2="340" y2={oy} stroke="#243447" strokeOpacity="0.35" />
             <line x1={ox} y1="15" x2={ox} y2="255" stroke="#243447" strokeOpacity="0.35" />
+            {/* Parallelogram dashed guides */}
+            <line x1={ox + ux * sc} y1={oy - uy * sc} x2={ox + (ux + vx) * sc} y2={oy - (uy + vy) * sc} stroke="#C99A43" strokeOpacity="0.5" strokeDasharray="3 3" />
+            <line x1={ox + vx * sc} y1={oy - vy * sc} x2={ox + (ux + vx) * sc} y2={oy - (uy + vy) * sc} stroke="#C99A43" strokeOpacity="0.5" strokeDasharray="3 3" />
             {/* Vector u + v */}
-            <line x1={ox} y1={oy} x2={ox + (ux + vx) * sc} y2={oy - (uy + vy) * sc} stroke="#C99A43" strokeWidth="3" strokeDasharray="5 3" />
+            <line x1={ox} y1={oy} x2={ox + (ux + vx) * sc} y2={oy - (uy + vy) * sc} stroke="#C99A43" strokeWidth="3" strokeDasharray="5 3" markerEnd="url(#vecSum)" />
             {/* Vector u */}
-            <line x1={ox} y1={oy} x2={ox + ux * sc} y2={oy - uy * sc} stroke="#426B57" strokeWidth="4" />
-            <circle cx={ox + ux * sc} cy={oy - uy * sc} r="5" fill="#426B57" />
-            <text x={ox + ux * sc + 6} y={oy - uy * sc} fontSize="12" fontWeight="bold" fill="#426B57">u({ux},{uy})</text>
+            <line x1={ox} y1={oy} x2={ox + ux * sc} y2={oy - uy * sc} stroke="#426B57" strokeWidth="3.5" markerEnd="url(#vecU)" />
+            <text x={ox + ux * sc + 8} y={oy - uy * sc} fontSize="12" fontWeight="bold" fill="#426B57">u({ux},{uy})</text>
             {/* Vector v */}
-            <line x1={ox} y1={oy} x2={ox + vx * sc} y2={oy - vy * sc} stroke="#8C3B47" strokeWidth="4" />
-            <circle cx={ox + vx * sc} cy={oy - vy * sc} r="5" fill="#8C3B47" />
-            <text x={ox + vx * sc + 6} y={oy - vy * sc} fontSize="12" fontWeight="bold" fill="#8C3B47">v({vx},{vy})</text>
+            <line x1={ox} y1={oy} x2={ox + vx * sc} y2={oy - vy * sc} stroke="#8C3B47" strokeWidth="3.5" markerEnd="url(#vecV)" />
+            <text x={ox + vx * sc + 8} y={oy - vy * sc} fontSize="12" fontWeight="bold" fill="#8C3B47">v({vx},{vy})</text>
           </svg>
         </div>
         <div className="lg:col-span-5 space-y-2.5">
@@ -1206,7 +1737,110 @@ export function BiologyModelSim({ slug }: { slug: string }) {
         </svg>
       );
     }
-    if (slug === "food-chains" || slug === "ecosystems-balance") {
+    if (slug === "human-digestive") {
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          {/* Mouth & Esophagus */}
+          <ellipse cx="200" cy="40" rx="28" ry="12" fill="#F3B8B8" stroke="#8C3B47" strokeWidth="2.5" />
+          <line x1="200" y1="52" x2="200" y2="96" stroke="#C97A7A" strokeWidth="10" strokeLinecap="round" />
+          {/* J-shaped Stomach */}
+          <path d="M 196 92 C 155 92, 148 136, 184 142 C 216 146, 224 126, 212 108" fill="#E07A7A" stroke="#8C3B47" strokeWidth="3" />
+          {/* Large Intestine frame */}
+          <path d="M 122 222 L 122 152 Q 122 140 138 140 L 266 140 Q 282 140 282 152 L 282 216 Q 282 226 266 226 L 238 226" fill="none" stroke="#8D6E63" strokeWidth="14" strokeLinecap="round" strokeOpacity="0.65" />
+          {/* Coiled Small Intestine */}
+          <path d="M 188 146 C 148 156, 252 162, 152 178 C 254 188, 150 202, 246 212" fill="none" stroke="#426B57" strokeWidth="8" strokeLinecap="round" />
+        </svg>
+      );
+    }
+    if (slug === "human-respiratory") {
+      const expand = Math.max(0, Math.min(1, (controlVal - 10) / 30)) * 7;
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          {/* Trachea with cartilage rings */}
+          <rect x="191" y="24" width="18" height="66" rx="6" fill="#A9D9EE" stroke="#243447" strokeWidth="2.5" />
+          {[36, 48, 60, 72].map((y) => (
+            <line key={y} x1="191" y1={y} x2="209" y2={y} stroke="#243447" strokeWidth="2" />
+          ))}
+          {/* Bronchi */}
+          <line x1="200" y1="88" x2="152" y2="122" stroke="#3B74B8" strokeWidth="7" strokeLinecap="round" />
+          <line x1="200" y1="88" x2="248" y2="122" stroke="#3B74B8" strokeWidth="7" strokeLinecap="round" />
+          {/* Left & Right Lungs expanding with breathing rate */}
+          <path d={`M 184 94 C ${118 - expand} 94, ${96 - expand} 186, 156 190 L 184 180 Z`} fill="#F3B8B8" fillOpacity="0.72" stroke="#8C3B47" strokeWidth="3" />
+          <path d={`M 216 94 C ${282 + expand} 94, ${304 + expand} 186, 244 190 L 216 180 Z`} fill="#F3B8B8" fillOpacity="0.72" stroke="#8C3B47" strokeWidth="3" />
+          {/* Alveoli cluster dots */}
+          {[132, 144, 156, 244, 256, 268].map((ax, i) => (
+            <circle key={ax} cx={ax} cy={142 + (i % 2) * 16} r="7" fill="#FFF8E7" stroke="#D96B43" strokeWidth="2" />
+          ))}
+          {/* Diaphragm dome */}
+          <path d={`M 106 212 Q 200 ${186 + expand * 1.4} 294 212`} fill="none" stroke="#8C3B47" strokeWidth="7" strokeLinecap="round" />
+        </svg>
+      );
+    }
+    if (slug === "nervous-system") {
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          {/* Brain / CNS */}
+          <ellipse cx="200" cy="68" rx="54" ry="34" fill="#C9B6E4" stroke="#6D5694" strokeWidth="3.5" />
+          <path d="M 168 62 Q 186 48 200 66 Q 214 48 232 62" fill="none" stroke="#6D5694" strokeWidth="2.5" />
+          {/* Reflex arc paths */}
+          <path d="M 76 164 Q 88 76 146 68" fill="none" stroke="#C99A43" strokeWidth="4.5" strokeDasharray="7 4" />
+          <path d="M 254 68 Q 312 76 324 168" fill="none" stroke="#426B57" strokeWidth="4.5" />
+          {/* Receptor & Effector */}
+          <circle cx="76" cy="172" r="24" fill="#F6CD91" stroke="#74513C" strokeWidth="2.5" />
+          <rect x="298" y="156" width="56" height="34" rx="10" fill="#B8D8B2" stroke="#426B57" strokeWidth="2.5" />
+          {/* Synapse gap zoom box */}
+          <circle cx="268" cy="136" r="14" fill="#A9D9EE" stroke="#3B74B8" strokeWidth="2.5" />
+        </svg>
+      );
+    }
+    if (slug === "cellular-respiration") {
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          {/* Outer Mitochondrion membrane */}
+          <rect x="92" y="54" width="268" height="148" rx="68" fill="#F6CD91" fillOpacity="0.45" stroke="#8C3B47" strokeWidth="4.5" />
+          {/* Inner folded cristae */}
+          <path d="M 122 128 Q 138 78 164 114 Q 186 150 206 94 Q 228 158 254 96 Q 278 158 304 102 Q 324 146 336 128" fill="none" stroke="#D96B43" strokeWidth="5" strokeLinecap="round" />
+          {/* Glycolysis outside -> Krebs -> ETC */}
+          <circle cx="56" cy="130" r="26" fill="#C99A43" fillOpacity="0.45" stroke="#74513C" strokeWidth="2.5" />
+          <line x1="84" y1="130" x2="122" y2="130" stroke="#243447" strokeWidth="3" strokeDasharray="4 3" />
+        </svg>
+      );
+    }
+    if (slug === "cell-organelles") {
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          <rect x="26" y="34" width="166" height="100" rx="18" fill="#C9B6E4" fillOpacity="0.4" stroke="#6D5694" strokeWidth="3" />
+          <rect x="208" y="34" width="166" height="100" rx="18" fill="#A9D9EE" fillOpacity="0.45" stroke="#3B74B8" strokeWidth="3" />
+          <rect x="94" y="148" width="212" height="82" rx="18" fill="#F6CD91" fillOpacity="0.45" stroke="#C99A43" strokeWidth="3" />
+          <circle cx="72" cy="84" r="18" fill="#7E57C2" fillOpacity="0.55" stroke="#243447" strokeWidth="2" />
+          <ellipse cx="136" cy="84" rx="22" ry="11" fill="#D96B43" stroke="#8C3B47" strokeWidth="2" />
+          <path d="M 244 74 Q 290 58 336 74 M 244 96 Q 290 80 336 96" fill="none" stroke="#3B74B8" strokeWidth="4" />
+          {[140, 170, 200, 230, 260].map((rx) => (
+            <circle key={rx} cx={rx} cy="196" r="5" fill="#74513C" />
+          ))}
+        </svg>
+      );
+    }
+    if (slug === "ecosystems-balance") {
+      const cover = Math.max(0.15, controlVal / 100);
+      const preyPts = Array.from({ length: 48 })
+        .map((_, i) => `${(34 + i * 7.2).toFixed(1)},${(196 - (58 + Math.sin(i * 0.32) * 44) * cover).toFixed(1)}`)
+        .join(" ");
+      const predPts = Array.from({ length: 48 })
+        .map((_, i) => `${(34 + i * 7.2).toFixed(1)},${(196 - (42 + Math.sin(i * 0.32 - 1.1) * 32) * cover).toFixed(1)}`)
+        .join(" ");
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          <rect x="26" y="28" width="348" height="202" rx="16" fill="#FFFDF7" stroke="#426B57" strokeWidth="2.5" />
+          <line x1="34" y1="208" x2="364" y2="208" stroke="#243447" strokeWidth="2" />
+          <polyline points={preyPts} fill="none" stroke="#426B57" strokeWidth="3.5" />
+          <polyline points={predPts} fill="none" stroke="#8C3B47" strokeWidth="3.5" strokeDasharray="6 3" />
+          <text x="44" y="48" fontSize="11" fontWeight="bold" fill="#426B57">● Quần thể Con mồi (Thỏ)</text>
+          <text x="210" y="48" fontSize="11" fontWeight="bold" fill="#8C3B47">--- Vật săn mồi (Cáo)</text>
+        </svg>
+      );
+    }
+    if (slug === "food-chains") {
       return (
         <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
           <polygon points="200,26 55,228 345,228" fill="#B8D8B2" fillOpacity="0.4" stroke="#426B57" strokeWidth="3" />
@@ -1283,6 +1917,7 @@ export function BiologyModelSim({ slug }: { slug: string }) {
  * ==========================================================================*/
 export function AstronomyObservatorySim({ slug }: { slug: string }) {
   const [selectedPlanet, setSelectedPlanet] = useState(SOLAR_SYSTEM_PLANETS[2]);
+  const [comparePlanetB, setComparePlanetB] = useState(SOLAR_SYSTEM_PLANETS[3]);
   const [scaleMode, setScaleMode] = useState<"educational" | "realistic">("educational");
   const [moonDay, setMoonDay] = useState(() =>
     slug === "solar-eclipse" ? 0 : slug === "lunar-eclipse" ? 14.75 : 14.7
@@ -1292,6 +1927,7 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
   const [personMass, setPersonMass] = useState(50);
   const [starMass, setStarMass] = useState(1.0);
   const [speedFactor, setSpeedFactor] = useState(1.0);
+  const [spinSpeed, setSpinSpeed] = useState(1.5);
   const [orbit, setOrbit] = useState(() => createInitialOrbit(1.0, 1.0, 1.0));
   const [simDays, setSimDays] = useState(0);
 
@@ -1299,6 +1935,8 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
   const isMoon = slug === "moon-phases" || slug === "solar-eclipse" || slug === "lunar-eclipse";
   const isSeasons = slug === "earth-seasons" || slug === "day-and-night";
   const isGravity = slug === "planetary-gravity";
+  const isRotation = slug === "planet-rotation";
+  const isRevolution = slug === "planet-revolution";
 
   useEffect(() => {
     setOrbit(createInitialOrbit(1.0, speedFactor, starMass));
@@ -1308,7 +1946,7 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
     let raf = 0;
     const loop = () => {
       if (!document.hidden) {
-        setSimDays((d) => d + 1.2);
+        setSimDays((d) => d + 1.2 * (isRotation || isRevolution ? spinSpeed : 1));
         if (isOrbital) {
           setOrbit((prev) => stepOrbitRK4(prev, starMass, 0.005));
         }
@@ -1317,7 +1955,198 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [isOrbital, starMass]);
+  }, [isOrbital, isRotation, isRevolution, starMass, spinSpeed]);
+
+  if (isRotation) {
+    const absHours = Math.abs(selectedPlanet.rotationHours);
+    const isRetro = selectedPlanet.rotationHours < 0;
+    const spinRate = Math.min(4.5, Math.max(0.08, 24 / absHours));
+    const phase = ((simDays * 0.06 * spinRate * (isRetro ? -1 : 1)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    const meridianRx = Math.max(2, Math.abs(Math.cos(phase)) * 52);
+    const dirSign = Math.sin(phase) >= 0 ? 1 : -1;
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: "earth", label: "Trái Đất (23.9h · 23.4°)" },
+            { id: "jupiter", label: "Sao Mộc nhanh nhất (9.9h)" },
+            { id: "venus", label: "Sao Kim quay ngược (177.4°)" },
+            { id: "uranus", label: "Sao Thiên Vương lăn ngang (97.8°)" },
+          ].map((preset) => {
+            const target = SOLAR_SYSTEM_PLANETS.find((p) => p.id === preset.id) ?? SOLAR_SYSTEM_PLANETS[2];
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setSelectedPlanet(target)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  selectedPlanet.id === preset.id ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-6 rounded-2xl bg-[#162231] border border-[#C99A43] p-4">
+            <svg viewBox="0 0 360 230" className="w-full h-auto block" role="img" aria-label={`Sự tự quay quanh trục của ${selectedPlanet.nameVi}`}>
+              {/* Reference vertical perpendicular to orbit */}
+              <line x1="180" y1="20" x2="180" y2="206" stroke="#FFF8E7" strokeOpacity="0.24" strokeDasharray="4 4" />
+              <line x1="60" y1="115" x2="300" y2="115" stroke="#FFF8E7" strokeOpacity="0.18" strokeDasharray="4 4" />
+              {/* Tilted planet group */}
+              <g transform={`translate(180, 115) rotate(${selectedPlanet.axialTiltDeg})`}>
+                {/* Spin axis */}
+                <line x1="0" y1="-84" x2="0" y2="84" stroke="#F3B8B8" strokeWidth="2.5" />
+                <text x="8" y="-74" fill="#F3B8B8" fontSize="10" fontFamily="monospace" fontWeight="bold">Cực Bắc</text>
+                {/* Rings if Saturn / Uranus */}
+                {selectedPlanet.hasRings && (
+                  <ellipse cx="0" cy="0" rx="88" ry="20" fill="none" stroke="#F6CD91" strokeWidth="6" strokeOpacity="0.55" />
+                )}
+                {/* Planet globe */}
+                <circle cx="0" cy="0" r="54" fill={selectedPlanet.colorHex} stroke="#FFF8E7" strokeWidth="2" />
+                {/* Equator band */}
+                <ellipse cx="0" cy="0" rx="54" ry="12" fill="none" stroke="#FFF8E7" strokeOpacity="0.55" strokeWidth="1.5" />
+                {/* Animated spinning meridian & reference marker */}
+                <ellipse cx="0" cy="0" rx={meridianRx} ry="54" fill="none" stroke="#243447" strokeOpacity="0.55" strokeWidth="2" />
+                <circle cx={dirSign * Math.sin(phase) * 44} cy="0" r="6" fill="#FFF8E7" stroke="#243447" strokeWidth="1.8" />
+                {/* Spin direction arc arrow */}
+                <path
+                  d={isRetro ? "M 28 -68 A 28 10 0 1 0 -28 -68" : "M -28 -68 A 28 10 0 1 1 28 -68"}
+                  fill="none"
+                  stroke="#F6CD91"
+                  strokeWidth="2.5"
+                />
+              </g>
+              <text x="180" y="218" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace">
+                {selectedPlanet.nameVi}: Độ nghiêng {selectedPlanet.axialTiltDeg}° · 1 ngày = {absHours.toFixed(1)} giờ ({isRetro ? "Quay NGƯỢC chiều" : "Tây → Đông"})
+              </text>
+            </svg>
+          </div>
+
+          <div className="lg:col-span-6 space-y-3">
+            <ParameterSlider label="Tốc độ mô phỏng quay" value={spinSpeed} min={0.5} max={4} step={0.5} unit="x" onChange={setSpinSpeed} />
+            <div className="grid grid-cols-4 gap-1.5">
+              {SOLAR_SYSTEM_PLANETS.map((pl) => (
+                <button
+                  key={pl.id}
+                  type="button"
+                  onClick={() => setSelectedPlanet(pl)}
+                  className={`px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                    selectedPlanet.id === pl.id ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/40"
+                  }`}
+                >
+                  {pl.nameVi}
+                </button>
+              ))}
+            </div>
+            <AcademyCard className="p-4 space-y-2">
+              <div className="font-serif text-lg font-bold text-[#243447]">{selectedPlanet.nameVi} ({selectedPlanet.nameEn})</div>
+              <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+                <div className="rounded-lg bg-[#FFF8E7] p-2">Chu kỳ tự quay: <strong>{absHours} giờ</strong></div>
+                <div className="rounded-lg bg-[#FFF8E7] p-2">So với ngày Trái Đất: <strong>{(absHours / 23.93).toFixed(2)} ngày</strong></div>
+                <div className="rounded-lg bg-[#FFF8E7] p-2">Độ nghiêng trục: <strong>{selectedPlanet.axialTiltDeg}°</strong></div>
+                <div className="rounded-lg bg-[#FFF8E7] p-2">Chiều quay: <strong>{isRetro ? "Ngược (Đông→Tây)" : "Thuận (Tây→Đông)"}</strong></div>
+              </div>
+              <p className="text-xs text-[#4A433B] leading-relaxed">{selectedPlanet.factVi}</p>
+            </AcademyCard>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isRevolution) {
+    const pA = selectedPlanet;
+    const pB = comparePlanetB;
+    const tYearA = pA.orbitalPeriodDays / 365.25;
+    const tYearB = pB.orbitalPeriodDays / 365.25;
+    const keplerA = (tYearA * tYearA) / Math.pow(pA.distanceAU, 3);
+    const keplerB = (tYearB * tYearB) / Math.pow(pB.distanceAU, 3);
+    const maxAU = Math.max(pA.distanceAU, pB.distanceAU, 1.5);
+    const rA = 32 + Math.sqrt(pA.distanceAU / maxAU) * 68;
+    const rB = 32 + Math.sqrt(pB.distanceAU / maxAU) * 68;
+    const angA = (simDays / pA.orbitalPeriodDays) * Math.PI * 2;
+    const angB = (simDays / pB.orbitalPeriodDays) * Math.PI * 2;
+
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-6 rounded-2xl bg-[#162231] border border-[#C99A43] p-4">
+            <svg viewBox="0 0 360 230" className="w-full h-auto block" role="img" aria-label="So sánh chuyển động công chuyển và Định luật III Kepler">
+              <circle cx="180" cy="112" r="14" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
+              <circle cx="180" cy="112" r={rA} fill="none" stroke={pA.colorHex} strokeWidth="2" strokeDasharray="5 4" strokeOpacity="0.8" />
+              <circle cx="180" cy="112" r={rB} fill="none" stroke={pB.colorHex} strokeWidth="2" strokeDasharray="5 4" strokeOpacity="0.8" />
+              <circle cx={180 + rA * Math.cos(angA)} cy={112 + rA * Math.sin(angA)} r="8.5" fill={pA.colorHex} stroke="#FFF8E7" strokeWidth="2" />
+              <circle cx={180 + rB * Math.cos(angB)} cy={112 + rB * Math.sin(angB)} r="8.5" fill={pB.colorHex} stroke="#FFF8E7" strokeWidth="2" />
+              <text x="180" y="218" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace">
+                Định luật III Kepler: T² / a³ ≈ 1.00 (năm² / AU³)
+              </text>
+            </svg>
+          </div>
+
+          <div className="lg:col-span-6 space-y-3">
+            <ParameterSlider label="Tốc độ trôi thời gian" value={spinSpeed} min={0.5} max={5} step={0.5} unit="x" onChange={setSpinSpeed} />
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-xs font-semibold text-[#243447] space-y-1">
+                <span>Hành tinh A</span>
+                <select
+                  value={pA.id}
+                  onChange={(e) => setSelectedPlanet(SOLAR_SYSTEM_PLANETS.find((p) => p.id === e.target.value) ?? SOLAR_SYSTEM_PLANETS[2])}
+                  className="w-full rounded-xl border border-[#C99A43]/60 bg-[#FFF8E7] px-2.5 py-2 text-sm text-[#243447]"
+                >
+                  {SOLAR_SYSTEM_PLANETS.map((p) => <option key={p.id} value={p.id}>{p.nameVi}</option>)}
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-[#243447] space-y-1">
+                <span>Hành tinh B</span>
+                <select
+                  value={pB.id}
+                  onChange={(e) => setComparePlanetB(SOLAR_SYSTEM_PLANETS.find((p) => p.id === e.target.value) ?? SOLAR_SYSTEM_PLANETS[3])}
+                  className="w-full rounded-xl border border-[#C99A43]/60 bg-[#FFF8E7] px-2.5 py-2 text-sm text-[#243447]"
+                >
+                  {SOLAR_SYSTEM_PLANETS.map((p) => <option key={p.id} value={p.id}>{p.nameVi}</option>)}
+                </select>
+              </label>
+            </div>
+            <AcademyCard className="p-4">
+              <table className="w-full text-xs font-mono">
+                <thead>
+                  <tr className="text-left text-[#74513C] border-b border-[#C99A43]/40">
+                    <th className="py-1.5">Hành tinh</th>
+                    <th className="py-1.5">a (AU)</th>
+                    <th className="py-1.5">T (năm)</th>
+                    <th className="py-1.5">a³</th>
+                    <th className="py-1.5">T²</th>
+                    <th className="py-1.5">T²/a³</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-[#C99A43]/25">
+                    <td className="py-1.5 font-bold" style={{ color: pA.colorHex }}>{pA.nameVi}</td>
+                    <td>{pA.distanceAU}</td>
+                    <td>{tYearA.toFixed(2)}</td>
+                    <td>{Math.pow(pA.distanceAU, 3).toFixed(2)}</td>
+                    <td>{(tYearA * tYearA).toFixed(2)}</td>
+                    <td className="font-bold text-[#426B57]">{keplerA.toFixed(3)}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1.5 font-bold" style={{ color: pB.colorHex }}>{pB.nameVi}</td>
+                    <td>{pB.distanceAU}</td>
+                    <td>{tYearB.toFixed(2)}</td>
+                    <td>{Math.pow(pB.distanceAU, 3).toFixed(2)}</td>
+                    <td>{(tYearB * tYearB).toFixed(2)}</td>
+                    <td className="font-bold text-[#426B57]">{keplerB.toFixed(3)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </AcademyCard>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isSeasons) {
     // Solar declination formula δ ≈ tilt * sin(2π * (day - 80) / 365)

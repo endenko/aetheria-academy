@@ -1,7 +1,7 @@
 export { PERIODIC_ELEMENTS, getElementBySymbol, getElementByNumber } from "./elements";
 export type { ChemicalElement, ElementCategory, MatterState } from "./elements";
 export { PARAMETRIC_CHEMISTRY_MODELS, evaluateParametricChemistry } from "./parametric";
-export type { ParametricChemistrySpec } from "./parametric";
+export type { ParametricChemistrySpec, ChemistryVisualKind } from "./parametric";
 
 /* ============================================================================
  * Molar Mass Calculator (strictly verified IUPAC atomic weights / textbook integer mode)
