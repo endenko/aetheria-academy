@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { getCatalogStats, getMvpSimulations, SIMULATION_CATALOG } from "@aetheria/simulation-core";
 import { evaluateFormula, FORMULA_LIBRARY, getFormulaBySlug, parseFormulaToWorld } from "@aetheria/formula-engine";
+import { BIOLOGY_MODELS, getBiologyModel } from "@aetheria/biology-engine";
+import { evaluateParametricChemistry, PARAMETRIC_CHEMISTRY_MODELS } from "@aetheria/chemistry-engine";
 import {
   filterPracticeQuestions,
   gradeQuestion,
@@ -121,5 +123,23 @@ describe("Aetheria Platform Catalog, Formula Engine, Curriculum & Assessment Eng
     expect(report.correctCount).toBe(7);
     expect(report.totalQuestions).toBe(8);
     expect(report.detectedMisconceptions).toContain("action-reaction-cancel");
+  });
+
+  it("Biology models & Parametric chemistry cover all catalog entries without generic fallback", () => {
+    const bioEntries = SIMULATION_CATALOG.filter(
+      (s) => s.subject === "biology" && s.slug !== "mendelian-inheritance" && s.slug !== "basic-genetics"
+    );
+    for (const bio of bioEntries) {
+      expect(BIOLOGY_MODELS[bio.slug], `Biology model ${bio.slug} must have dedicated spec`).toBeDefined();
+      const m = getBiologyModel(bio.slug);
+      expect(m.titleVi).not.toBe("Mô hình Sinh học Trực quan");
+      expect(m.hotspots.length).toBeGreaterThanOrEqual(3);
+    }
+
+    for (const slug of Object.keys(PARAMETRIC_CHEMISTRY_MODELS)) {
+      const res = evaluateParametricChemistry(slug);
+      expect(Number.isFinite(res.output.primaryValue)).toBe(true);
+      expect(res.output.metrics.length).toBeGreaterThanOrEqual(2);
+    }
   });
 });

@@ -968,8 +968,189 @@ export function VirtualChemistryLabSim() {
 }
 
 /* ============================================================================
- * Parametric Chemistry Simulation (Dedicated Topic Visuals for CHE01–CHE30)
+ * Parametric Chemistry Simulation (Dedicated SVG Visuals for all 6 visualKinds)
  * ==========================================================================*/
+function ParametricChemistryDiagram({
+  visualKind,
+  params,
+  primaryValue,
+}: {
+  visualKind: "atom" | "particles" | "solution" | "galvanic" | "enthalpy" | "equilibrium";
+  params: Record<string, number>;
+  primaryValue: number;
+}) {
+  if (visualKind === "atom") {
+    const p = Math.max(1, Math.min(18, Math.round(params.p ?? 6)));
+    const n = Math.max(0, Math.min(22, Math.round(params.n ?? 6)));
+    const e = Math.max(0, Math.min(18, Math.round(params.e ?? 6)));
+    const shells = e <= 2 ? [e] : e <= 10 ? [2, e - 2] : [2, 8, e - 10];
+    const charge = p - e;
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Mô hình nguyên tử Proton, Neutron, Electron">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {/* Bohr shells */}
+        {shells.map((count, si) => {
+          const r = 34 + si * 22;
+          return (
+            <g key={si} className="animate-spin-slow" style={{ animationDuration: `${12 + si * 6}s` }}>
+              <circle cx="150" cy="95" r={r} fill="none" stroke="#F4E4C1" strokeOpacity="0.32" strokeDasharray="4 3" />
+              {Array.from({ length: count }).map((_, ei) => {
+                const ang = (ei / Math.max(1, count)) * Math.PI * 2;
+                return <circle key={ei} cx={150 + r * Math.cos(ang)} cy={95 + r * Math.sin(ang)} r="4" fill="#A9D9EE" stroke="#FFF8E7" strokeWidth="1" />;
+              })}
+            </g>
+          );
+        })}
+        {/* Nucleus */}
+        <circle cx="150" cy="95" r="20" fill="#8C3B47" stroke="#C99A43" strokeWidth="2.5" />
+        <text x="150" y="93" textAnchor="middle" fill="#FFF8E7" fontSize="9.5" fontFamily="monospace" fontWeight="bold">
+          {p}p⁺
+        </text>
+        <text x="150" y="105" textAnchor="middle" fill="#F4E4C1" fontSize="9" fontFamily="monospace">
+          {n}n⁰
+        </text>
+        {/* Legend */}
+        <g transform="translate(242, 42)" fontSize="10.5" fontFamily="monospace">
+          <circle cx="0" cy="0" r="5" fill="#8C3B47" /><text x="10" y="4" fill="#FFF8E7">p⁺ = {p}</text>
+          <circle cx="0" cy="24" r="5" fill="#9BA5B4" /><text x="10" y="28" fill="#FFF8E7">n⁰ = {n}</text>
+          <circle cx="0" cy="48" r="5" fill="#A9D9EE" /><text x="10" y="52" fill="#FFF8E7">e⁻ = {e}</text>
+          <text x="-4" y="84" fill="#F6CD91" fontWeight="bold">
+            q = {charge === 0 ? "0" : charge > 0 ? `+${charge}` : charge}
+          </text>
+        </g>
+      </svg>
+    );
+  }
+
+  if (visualKind === "galvanic") {
+    const emf = primaryValue;
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Sơ đồ pin điện hóa Galvani">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {/* Left Beaker Anode (-) */}
+        <rect x="34" y="76" width="96" height="92" rx="8" fill="#A9D9EE" fillOpacity="0.22" stroke="#FFF8E7" strokeWidth="2.5" />
+        <rect x="38" y="104" width="88" height="60" rx="4" fill="#A9D9EE" fillOpacity="0.45" />
+        <rect x="60" y="58" width="16" height="86" rx="3" fill="#B8C4CC" stroke="#FFF8E7" strokeWidth="1.5" />
+        <text x="82" y="180" textAnchor="middle" fill="#F3B8B8" fontSize="10" fontFamily="monospace" fontWeight="bold">Anode (−)</text>
+        {/* Right Beaker Cathode (+) */}
+        <rect x="210" y="76" width="96" height="92" rx="8" fill="#5CA4C9" fillOpacity="0.25" stroke="#FFF8E7" strokeWidth="2.5" />
+        <rect x="214" y="104" width="88" height="60" rx="4" fill="#3B74B8" fillOpacity="0.55" />
+        <rect x="264" y="58" width="16" height="86" rx="3" fill="#C97A43" stroke="#FFF8E7" strokeWidth="1.5" />
+        <text x="258" y="180" textAnchor="middle" fill="#B8D8B2" fontSize="10" fontFamily="monospace" fontWeight="bold">Cathode (+)</text>
+        {/* Salt Bridge */}
+        <path d="M 104 128 L 104 72 Q 104 58 118 58 L 222 58 Q 236 58 236 72 L 236 128" fill="none" stroke="#F4E4C1" strokeWidth="10" strokeLinecap="round" strokeOpacity="0.7" />
+        <text x="170" y="76" textAnchor="middle" fill="#F4E4C1" fontSize="9.5" fontFamily="monospace">Cầu muối</text>
+        {/* External Wire & Voltmeter */}
+        <path d="M 68 58 L 68 26 L 272 26 L 272 58" fill="none" stroke="#C99A43" strokeWidth="3" />
+        <circle cx="170" cy="26" r="18" fill="#FFF8E7" stroke="#C99A43" strokeWidth="2.5" />
+        <text x="170" y="30" textAnchor="middle" fill="#243447" fontSize="10" fontFamily="monospace" fontWeight="bold">
+          {emf.toFixed(2)}V
+        </text>
+        <text x="112" y="20" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace">e⁻ →</text>
+        <text x="210" y="20" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace">e⁻ →</text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "enthalpy") {
+    const hR = params.hReact ?? 300;
+    const hP = params.hProd ?? 180;
+    const yR = 165 - ((hR - 50) / 450) * 115;
+    const yP = 165 - ((hP - 50) / 450) * 115;
+    const peakY = Math.max(22, Math.min(yR, yP) - 34);
+    const isExo = hP < hR;
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Biểu đồ năng lượng phản ứng Enthalpy">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        <line x1="36" y1="20" x2="36" y2="170" stroke="#FFF8E7" strokeOpacity="0.5" strokeWidth="2" />
+        <line x1="36" y1="170" x2="320" y2="170" stroke="#FFF8E7" strokeOpacity="0.5" strokeWidth="2" />
+        {/* Energy curve */}
+        <path
+          d={`M 48 ${yR} L 112 ${yR} C 145 ${yR}, 150 ${peakY}, 178 ${peakY} C 206 ${peakY}, 212 ${yP}, 244 ${yP} L 308 ${yP}`}
+          fill="none"
+          stroke="#F6CD91"
+          strokeWidth="3.5"
+        />
+        {/* Delta H arrow */}
+        <line x1="256" y1={yR} x2="256" y2={yP} stroke={isExo ? "#F3B8B8" : "#A9D9EE"} strokeWidth="3" strokeDasharray="4 2" />
+        <line x1="112" y1={yR} x2="262" y2={yR} stroke="#FFF8E7" strokeOpacity="0.25" strokeDasharray="3 3" />
+        <text x="52" y={yR - 8} fill="#FFF8E7" fontSize="10" fontFamily="monospace">Tham gia ({hR} kJ)</text>
+        <text x="220" y={yP - 8} fill="#B8D8B2" fontSize="10" fontFamily="monospace">Sản phẩm ({hP} kJ)</text>
+        <text x="178" y={peakY - 6} textAnchor="middle" fill="#C9B6E4" fontSize="9.5" fontFamily="monospace">E_a</text>
+        <text x="264" y={(yR + yP) / 2 + 4} fill={isExo ? "#F3B8B8" : "#A9D9EE"} fontSize="11" fontFamily="monospace" fontWeight="bold">
+          ΔH={hP - hR}
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "solution") {
+    const v = params.V ?? 1;
+    const n = params.n ?? (params.m ? params.m / Math.max(1, params.M ?? 18) : 1);
+    const cm = n / Math.max(0.1, v);
+    const fillH = Math.min(110, Math.max(30, (v / 5) * 110));
+    const opacity = Math.min(0.92, Math.max(0.2, cm * 0.28));
+    const dots = Math.min(28, Math.max(4, Math.round(n * 6)));
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Bình dung dịch theo số mol và thể tích">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        <path d="M 105 26 L 105 162 Q 105 174 118 174 L 222 174 Q 235 174 235 162 L 235 26" fill="none" stroke="#FFF8E7" strokeWidth="3.5" />
+        <rect x="109" y={170 - fillH} width="122" height={fillH} rx="6" fill="#4B9CD3" fillOpacity={opacity} />
+        {Array.from({ length: dots }).map((_, i) => (
+          <circle
+            key={i}
+            cx={120 + ((i * 23) % 100)}
+            cy={164 - ((i * 19) % Math.max(20, Math.round(fillH - 12)))}
+            r="3.2"
+            fill="#F6CD91"
+          />
+        ))}
+        <text x="170" y="20" textAnchor="middle" fill="#F6CD91" fontSize="11" fontFamily="monospace">
+          {dots} cụm hạt biểu trưng · Độ đậm màu tỉ lệ với nồng độ
+        </text>
+      </svg>
+    );
+  }
+
+  // particles / equilibrium
+  const temp = params.tempC ?? 25;
+  const isSolid = temp < 0;
+  const isGas = temp >= 100;
+  const particleCount = Math.min(24, Math.max(8, Math.round((params.conc ?? 1.2) * 10)));
+  return (
+    <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Mô hình chuyển động và va chạm hạt vi mô">
+      <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+      <rect x="44" y="26" width="252" height="138" rx="12" fill="#14202C" stroke="#C99A43" strokeWidth="2.5" />
+      {Array.from({ length: particleCount }).map((_, i) => {
+        const cx = isSolid
+          ? 110 + (i % 5) * 26
+          : isGas
+          ? 64 + ((i * 47) % 210)
+          : 64 + ((i * 31) % 210);
+        const cy = isSolid
+          ? 100 + Math.floor(i / 5) * 22
+          : isGas
+          ? 42 + ((i * 37) % 108)
+          : 98 + ((i * 23) % 52);
+        return (
+          <circle
+            key={i}
+            cx={cx}
+            cy={cy}
+            r="6"
+            fill={i % 2 === 0 ? "#A9D9EE" : "#F6CD91"}
+            stroke="#FFF8E7"
+            strokeWidth="1.2"
+          />
+        );
+      })}
+      <text x="170" y="181" textAnchor="middle" fill="#F4E4C1" fontSize="10.5" fontFamily="monospace">
+        {isSolid ? "Mạng tinh thể trật tự (Thể Rắn)" : isGas ? "Hạt chuyển động tự do khắp bình (Thể Khí)" : "Hạt trượt linh hoạt & va chạm hiệu quả (Thể Lỏng/Dung dịch)"}
+      </text>
+    </svg>
+  );
+}
+
 export function ParametricChemistrySim({ slug }: { slug: string }) {
   const initial = evaluateParametricChemistry(slug);
   const [params, setParams] = useState<Record<string, number>>(initial.params);
@@ -982,9 +1163,14 @@ export function ParametricChemistrySim({ slug }: { slug: string }) {
         <div className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40 p-3 text-center">
           <MathFormula latex={spec.formulaLatex} displayMode />
         </div>
-        <div className="rounded-2xl bg-[#243447] text-[#FFF8E7] p-5 text-center space-y-1">
-          <div className="text-xs text-[#F4E4C1]/80">{output.primaryLabelVi}</div>
-          <div className="font-mono text-3xl font-bold text-[#F6CD91]">
+        <ParametricChemistryDiagram
+          visualKind={spec.visualKind}
+          params={params}
+          primaryValue={output.primaryValue}
+        />
+        <div className="rounded-2xl bg-[#243447] text-[#FFF8E7] p-4 flex items-center justify-between gap-2">
+          <div className="text-xs text-[#F4E4C1]/85">{output.primaryLabelVi}</div>
+          <div className="font-mono text-2xl font-bold text-[#F6CD91]">
             {output.primaryValue} {output.primaryUnit}
           </div>
         </div>

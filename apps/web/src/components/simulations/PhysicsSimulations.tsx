@@ -646,23 +646,76 @@ export function Newton3Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
       />
 
       <div className="rounded-2xl border border-[#C99A43]/60 bg-[#FFF8E7] overflow-hidden">
-        <svg viewBox="0 0 640 200" className="w-full h-auto block" role="img" aria-label="Mô phỏng Định luật III Newton">
-          <rect x="0" y="154" width="640" height="46" fill={scene === "boat-step" ? "#A9D9EE" : "#D6C4A3"} />
+        <svg viewBox="0 0 640 205" className="w-full h-auto block" role="img" aria-label="Mô phỏng Định luật III Newton">
+          <defs>
+            <marker id="n3ArrowRed" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#8C3B47" />
+            </marker>
+          </defs>
+          <rect x="0" y="154" width="640" height="51" fill={scene === "boat-step" ? "#A9D9EE" : scene === "rocket" ? "#1E2D3D" : "#D6C4A3"} />
+          {scene === "boat-step" && (
+            <path d="M 0 164 Q 40 156 80 164 T 160 164 T 240 164 T 320 164 T 400 164 T 480 164 T 560 164 T 640 164" fill="none" stroke="#FFF8E7" strokeWidth="2" opacity="0.6" />
+          )}
+          {scene === "spring-carts" && st.time < 0.7 && (
+            <path
+              d={`M ${posAX + 64} 122 L ${posAX + 74} 112 L ${posAX + 84} 132 L ${(posAX + 64 + posBX) / 2} 112 L ${posBX - 10} 132 L ${posBX} 122`}
+              fill="none"
+              stroke="#C99A43"
+              strokeWidth="3"
+            />
+          )}
           <g transform={`translate(${posAX}, 90)`}>
-            <rect x="0" y="10" width="64" height="44" rx="10" fill="#426B57" stroke="#243447" strokeWidth="2" />
-            <text x="10" y="34" fontSize="11" fill="#FFF8E7" fontWeight="bold">{sceneLabels[scene][1]}</text>
-            <text x="14" y="48" fontSize="10" fill="#F4E4C1" fontFamily="monospace">{massA}kg</text>
-            <line x1="0" y1="30" x2={-Math.min(70, pushForce * 0.6)} y2="30" stroke="#8C3B47" strokeWidth="4" />
-            <text x="-54" y="18" fontSize="11" fill="#8C3B47" fontWeight="bold">F_BA = −{pushForce}N</text>
+            {scene === "balloon" ? (
+              <ellipse cx="32" cy="30" rx="34" ry="22" fill="#426B57" stroke="#243447" strokeWidth="2" />
+            ) : scene === "boat-step" ? (
+              <path d="M -4 38 L 68 38 L 56 58 L 8 58 Z" fill="#74513C" stroke="#243447" strokeWidth="2" />
+            ) : scene === "rocket" ? (
+              <path d="M 0 32 L 22 10 L 64 16 L 64 48 L 22 54 Z" fill="#426B57" stroke="#C99A43" strokeWidth="2" />
+            ) : (
+              <rect x="0" y="10" width="64" height="44" rx="10" fill="#426B57" stroke="#243447" strokeWidth="2" />
+            )}
+            {(scene === "skaters" || scene === "spring-carts") && (
+              <>
+                <circle cx="16" cy="58" r="6" fill="#243447" />
+                <circle cx="48" cy="58" r="6" fill="#243447" />
+              </>
+            )}
+            <text x="32" y="34" textAnchor="middle" fontSize="10.5" fill="#FFF8E7" fontWeight="bold">{sceneLabels[scene][1]}</text>
+            <text x="32" y="48" textAnchor="middle" fontSize="9.5" fill="#F4E4C1" fontFamily="monospace">{massA}kg</text>
+            {(Math.abs(st.forceOnA) > 0.1 || st.time === 0) && (
+              <>
+                <line x1="0" y1="30" x2={-Math.min(72, pushForce * 0.55)} y2="30" stroke="#8C3B47" strokeWidth="4" markerEnd="url(#n3ArrowRed)" />
+                <text x="-68" y="18" fontSize="10.5" fill="#8C3B47" fontWeight="bold">F_BA = −{pushForce}N</text>
+              </>
+            )}
           </g>
 
           <g transform={`translate(${posBX}, 90)`}>
-            <rect x="0" y="10" width="64" height="44" rx="10" fill="#243447" stroke="#C99A43" strokeWidth="2" />
-            <text x="10" y="34" fontSize="11" fill="#FFF8E7" fontWeight="bold">{sceneLabels[scene][2]}</text>
-            <text x="14" y="48" fontSize="10" fill="#F6CD91" fontFamily="monospace">{massB}kg</text>
-            <line x1="64" y1="30" x2={64 + Math.min(70, pushForce * 0.6)} y2="30" stroke="#8C3B47" strokeWidth="4" />
-            <text x="66" y="18" fontSize="11" fill="#8C3B47" fontWeight="bold">F_AB = +{pushForce}N</text>
+            {scene === "rocket" || scene === "balloon" ? (
+              <ellipse cx="32" cy="32" rx="28" ry="18" fill="#F6CD91" fillOpacity="0.8" stroke="#8C3B47" strokeWidth="2" strokeDasharray="4 2" />
+            ) : (
+              <rect x="0" y="10" width="64" height="44" rx="10" fill="#243447" stroke="#C99A43" strokeWidth="2" />
+            )}
+            {(scene === "skaters" || scene === "spring-carts") && (
+              <>
+                <circle cx="16" cy="58" r="6" fill="#243447" />
+                <circle cx="48" cy="58" r="6" fill="#243447" />
+              </>
+            )}
+            <text x="32" y="34" textAnchor="middle" fontSize="10.5" fill={scene === "rocket" || scene === "balloon" ? "#243447" : "#FFF8E7"} fontWeight="bold">{sceneLabels[scene][2]}</text>
+            <text x="32" y="48" textAnchor="middle" fontSize="9.5" fill={scene === "rocket" || scene === "balloon" ? "#74513C" : "#F6CD91"} fontFamily="monospace">{massB}kg</text>
+            {(Math.abs(st.forceOnB) > 0.1 || st.time === 0) && (
+              <>
+                <line x1="64" y1="30" x2={64 + Math.min(72, pushForce * 0.55)} y2="30" stroke="#8C3B47" strokeWidth="4" markerEnd="url(#n3ArrowRed)" />
+                <text x="66" y="18" fontSize="10.5" fill="#8C3B47" fontWeight="bold">F_AB = +{pushForce}N</text>
+              </>
+            )}
           </g>
+          <text x="320" y="186" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill={scene === "rocket" ? "#F6CD91" : "#243447"}>
+            {st.time > 0 && Math.abs(st.forceOnA) < 0.1
+              ? "Đã kết thúc thời gian tương tác (F = 0): hai vật chuyển động đều ngược chiều, bảo toàn động lượng Σp = 0!"
+              : "Cặp lực F_AB và F_BA luôn cùng độ lớn, ngược chiều và đặt vào HAI vật khác nhau!"}
+          </text>
         </svg>
       </div>
 
@@ -1126,38 +1179,111 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#243447] p-4">
-          <svg viewBox="0 0 460 220" className="w-full h-auto block" role="img" aria-label="Sơ đồ mạch điện định luật Ohm">
-            <rect x="65" y="42" width="330" height="136" rx="18" fill="none" stroke="#C99A43" strokeWidth="5" />
+          <svg viewBox="0 0 460 230" className="w-full h-auto block" role="img" aria-label="Sơ đồ mạch điện định luật Ohm">
+            {/* Main loop */}
+            <rect x="65" y="38" width="330" height={circuitMode === "parallel" ? 156 : 138} rx="18" fill="none" stroke="#C99A43" strokeWidth="5" />
+            {circuitMode === "parallel" && (
+              <line x1="135" y1="142" x2="325" y2="142" stroke="#C99A43" strokeWidth="4" />
+            )}
+            {circuitMode === "parallel" && (
+              <>
+                <line x1="135" y1="142" x2="135" y2="194" stroke="#C99A43" strokeWidth="4" />
+                <line x1="325" y1="142" x2="325" y2="194" stroke="#C99A43" strokeWidth="4" />
+              </>
+            )}
+
+            {/* Animated charge flow along top wire */}
             {Array.from({ length: 8 }).map((_, idx) => {
               const frac = ((idx / 8) + st.electronPhase) % 1;
               const cx = 80 + frac * 300;
-              return <circle key={idx} cx={cx} cy={42} r="4.5" fill="#A9D9EE" />;
+              return <circle key={idx} cx={cx} cy="38" r="4.5" fill="#A9D9EE" />;
             })}
-            <g transform="translate(34, 86)">
+            {/* Parallel branch animated electrons */}
+            {circuitMode === "parallel" &&
+              Array.from({ length: 4 }).map((_, idx) => {
+                const frac = ((idx / 4) + st.electronPhase) % 1;
+                return (
+                  <g key={`p-${idx}`}>
+                    <circle cx={315 - frac * 170} cy="142" r="3.5" fill="#B8D8B2" />
+                    <circle cx={315 - frac * 170} cy="194" r="3.5" fill="#F3B8B8" />
+                  </g>
+                );
+              })}
+
+            {/* Voltage source */}
+            <g transform="translate(34, 82)">
               <rect x="0" y="0" width="62" height="48" rx="8" fill="#74513C" stroke="#FFF8E7" strokeWidth="2" />
-              <text x="12" y="29" fill="#F6CD91" fontSize="14" fontFamily="monospace" fontWeight="bold">
+              <text x="31" y="29" textAnchor="middle" fill="#F6CD91" fontSize="14" fontFamily="monospace" fontWeight="bold">
                 {voltage}V
               </text>
             </g>
-            <g transform="translate(230, 42)">
+
+            {/* Light bulb */}
+            <g transform="translate(230, 38)">
               <circle cx="0" cy="0" r={22 + glow * 16} fill="#F6CD91" opacity={0.18 + glow * 0.5} />
               <circle cx="0" cy="0" r="18" fill={glow > 0.05 ? "#FFE599" : "#3A4B5C"} stroke="#FFF8E7" strokeWidth="2" />
-              <text x="-18" y="34" fill="#FFF8E7" fontSize="11" fontFamily="monospace">
+              <text x="0" y="34" textAnchor="middle" fill="#FFF8E7" fontSize="11" fontFamily="monospace">
                 {res.power} W
               </text>
             </g>
-            <g transform="translate(362, 86)">
+
+            {/* Ammeter */}
+            <g transform="translate(362, 82)">
               <circle cx="33" cy="24" r="24" fill="#FFF8E7" stroke="#C99A43" strokeWidth="3" />
-              <text x="16" y="29" fill="#243447" fontSize="12" fontFamily="monospace" fontWeight="bold">
+              <text x="33" y="29" textAnchor="middle" fill="#243447" fontSize="12" fontFamily="monospace" fontWeight="bold">
                 {res.current}A
               </text>
             </g>
-            <g transform="translate(175, 160)">
-              <rect x="0" y="0" width="110" height="34" rx="8" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
-              <text x="14" y="22" fill="#FFF8E7" fontSize="12" fontFamily="monospace" fontWeight="bold">
-                R_tđ = {res.equivalentResistance} Ω
-              </text>
-            </g>
+
+            {/* Resistor topology matching Single / Series / Parallel */}
+            {circuitMode === "single" && (
+              <g transform="translate(172, 158)">
+                <rect x="0" y="0" width="116" height="34" rx="8" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
+                <text x="58" y="22" textAnchor="middle" fill="#FFF8E7" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                  R₁ = {resistance} Ω
+                </text>
+              </g>
+            )}
+
+            {circuitMode === "series" && (
+              <>
+                <g transform="translate(112, 158)">
+                  <rect x="0" y="0" width="102" height="34" rx="8" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
+                  <text x="51" y="15" textAnchor="middle" fill="#FFF8E7" fontSize="11" fontFamily="monospace" fontWeight="bold">
+                    R₁ = {resistance}Ω
+                  </text>
+                  <text x="51" y="28" textAnchor="middle" fill="#F6CD91" fontSize="9.5" fontFamily="monospace">
+                    U₁ = {(res.current * resistance).toFixed(1)}V
+                  </text>
+                </g>
+                <g transform="translate(246, 158)">
+                  <rect x="0" y="0" width="102" height="34" rx="8" fill="#426B57" stroke="#FFF8E7" strokeWidth="2" />
+                  <text x="51" y="15" textAnchor="middle" fill="#FFF8E7" fontSize="11" fontFamily="monospace" fontWeight="bold">
+                    R₂ = {resistance2}Ω
+                  </text>
+                  <text x="51" y="28" textAnchor="middle" fill="#F6CD91" fontSize="9.5" fontFamily="monospace">
+                    U₂ = {(res.current * resistance2).toFixed(1)}V
+                  </text>
+                </g>
+              </>
+            )}
+
+            {circuitMode === "parallel" && (
+              <>
+                <g transform="translate(172, 125)">
+                  <rect x="0" y="0" width="116" height="30" rx="7" fill="#426B57" stroke="#FFF8E7" strokeWidth="2" />
+                  <text x="58" y="19" textAnchor="middle" fill="#FFF8E7" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+                    R₁={resistance}Ω · I₁={(voltage / resistance).toFixed(2)}A
+                  </text>
+                </g>
+                <g transform="translate(172, 178)">
+                  <rect x="0" y="0" width="116" height="30" rx="7" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
+                  <text x="58" y="19" textAnchor="middle" fill="#FFF8E7" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+                    R₂={resistance2}Ω · I₂={(voltage / resistance2).toFixed(2)}A
+                  </text>
+                </g>
+              </>
+            )}
           </svg>
         </div>
 
@@ -1168,12 +1294,35 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
             <ParameterSlider label="Điện trở R₂" symbol="R₂" value={resistance2} min={1} max={50} step={0.5} unit="Ω" onChange={setResistance2} />
           )}
           <div className="rounded-xl bg-[#FFFDF7] border border-[#C99A43]/45 p-4 space-y-2">
-            <MathFormula latex="I = \frac{U}{R_{\text{tđ}}}, \quad P = U \cdot I" displayMode />
+            <MathFormula
+              latex={
+                circuitMode === "series"
+                  ? "R_{\\text{tđ}} = R_1 + R_2, \\quad U = U_1 + U_2"
+                  : circuitMode === "parallel"
+                  ? "\\frac{1}{R_{\\text{tđ}}} = \\frac{1}{R_1} + \\frac{1}{R_2}, \\quad I = I_1 + I_2"
+                  : "I = \\frac{U}{R}, \\quad P = U \\cdot I"
+              }
+              displayMode
+            />
             <div className="grid grid-cols-2 gap-2 font-mono text-sm">
-              <div>Dòng điện I: <strong className="text-[#426B57]">{res.current} A</strong></div>
-              <div>Công suất P: <strong className="text-[#8C3B47]">{res.power} W</strong></div>
-              <div>Độ sáng đèn: <strong>{res.bulbBrightnessPct}%</strong></div>
-              <div>Điện năng: <strong>{res.energyDissipated} J</strong></div>
+              <div>R tương đương: <strong>{res.equivalentResistance} Ω</strong></div>
+              <div>Dòng mạch chính I: <strong className="text-[#426B57]">{res.current} A</strong></div>
+              {circuitMode === "series" ? (
+                <>
+                  <div>Áp U₁: <strong>{(res.current * resistance).toFixed(2)} V</strong></div>
+                  <div>Áp U₂: <strong>{(res.current * resistance2).toFixed(2)} V</strong></div>
+                </>
+              ) : circuitMode === "parallel" ? (
+                <>
+                  <div>Nhánh I₁: <strong>{(voltage / resistance).toFixed(2)} A</strong></div>
+                  <div>Nhánh I₂: <strong>{(voltage / resistance2).toFixed(2)} A</strong></div>
+                </>
+              ) : (
+                <>
+                  <div>Công suất P: <strong className="text-[#8C3B47]">{res.power} W</strong></div>
+                  <div>Độ sáng đèn: <strong>{res.bulbBrightnessPct}%</strong></div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -1186,6 +1335,7 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
  * Domain-Specific Animated SVG Diagrams for All 17 Visual Archetypes (PHY07-PHY45)
  * ==========================================================================*/
 function ParametricPhysicsDiagram({
+  slug,
   visualKind,
   progress,
   params,
@@ -1194,6 +1344,7 @@ function ParametricPhysicsDiagram({
   primaryValue,
   primaryUnit,
 }: {
+  slug: string;
   visualKind: ParametricPhysicsSpec["visualKind"];
   progress: number;
   params: Record<string, number>;
@@ -1315,9 +1466,72 @@ function ParametricPhysicsDiagram({
   }
 
   if (visualKind === "optics") {
+    if (slug === "light-reflection") {
+      const iDeg = params.iDeg ?? params.theta ?? 35;
+      const rad = (iDeg * Math.PI) / 180;
+      const dx = Math.sin(rad) * 110;
+      const dy = Math.cos(rad) * 110;
+      return (
+        <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Phản xạ ánh sáng trên gương phẳng">
+          <rect x="40" y="148" width="280" height="12" fill="#A9D9EE" stroke="#FFF8E7" strokeWidth="2" />
+          <line x1="180" y1="24" x2="180" y2="148" stroke="#FFF8E7" strokeOpacity="0.45" strokeDasharray="4 4" />
+          <line x1={180 - dx} y1={148 - dy} x2="180" y2="148" stroke="#F6CD91" strokeWidth="3.5" />
+          <line x1="180" y1="148" x2={180 + dx} y2={148 - dy} stroke="#F3B8B8" strokeWidth="3.5" />
+          <text x="122" y="34" fill="#F6CD91" fontSize="11" fontFamily="monospace">i = {iDeg}°</text>
+          <text x="192" y="34" fill="#F3B8B8" fontSize="11" fontFamily="monospace">i&apos; = {iDeg}°</text>
+        </svg>
+      );
+    }
+    if (slug === "light-refraction") {
+      const iDeg = params.iDeg ?? 40;
+      const iRad = (iDeg * Math.PI) / 180;
+      const sinR = Math.min(0.99, ((params.n1 ?? 1) * Math.sin(iRad)) / Math.max(0.5, params.n2 ?? 1.5));
+      const rRad = Math.asin(sinR);
+      return (
+        <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Khúc xạ ánh sáng theo định luật Snell">
+          <rect x="20" y="95" width="320" height="82" fill="#5CA4C9" fillOpacity="0.35" />
+          <line x1="20" y1="95" x2="340" y2="95" stroke="#A9D9EE" strokeWidth="2" />
+          <line x1="180" y1="16" x2="180" y2="176" stroke="#FFF8E7" strokeOpacity="0.4" strokeDasharray="4 4" />
+          <line x1={180 - Math.sin(iRad) * 80} y1={95 - Math.cos(iRad) * 80} x2="180" y2="95" stroke="#F6CD91" strokeWidth="3.2" />
+          <line x1="180" y1="95" x2={180 + Math.sin(rRad) * 80} y2={95 + Math.cos(rRad) * 80} stroke="#F3B8B8" strokeWidth="3.2" />
+          <text x="30" y="32" fill="#F4E4C1" fontSize="10.5" fontFamily="monospace">Môi trường 1 (n₁={params.n1 ?? 1})</text>
+          <text x="30" y="168" fill="#A9D9EE" fontSize="10.5" fontFamily="monospace">Môi trường 2 (n₂={params.n2 ?? 1.5})</text>
+        </svg>
+      );
+    }
+    if (slug === "prism-dispersion") {
+      const spectrum = ["#FF5E5E", "#FFA447", "#F6E05E", "#68D391", "#63B3ED", "#7F9CF5", "#B794F4"];
+      return (
+        <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Tán sắc ánh sáng qua lăng kính">
+          <polygon points="180,26 115,156 245,156" fill="#A9D9EE" fillOpacity="0.28" stroke="#A9D9EE" strokeWidth="2.5" />
+          <line x1="24" y1="110" x2="146" y2="92" stroke="#FFF8E7" strokeWidth="4.5" />
+          {spectrum.map((col, idx) => (
+            <g key={col}>
+              <line x1="146" y1="92" x2={208 + idx * 1.4} y2={84 + idx * 4} stroke={col} strokeWidth="2" />
+              <line x1={208 + idx * 1.4} y1={84 + idx * 4} x2="340" y2={76 + idx * 13} stroke={col} strokeWidth="2.8" />
+            </g>
+          ))}
+        </svg>
+      );
+    }
+    if (slug === "diverging-lens") {
+      return (
+        <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Thấu kính phân kỳ">
+          <line x1="20" y1="95" x2="340" y2="95" stroke="#FFF8E7" strokeOpacity="0.3" strokeDasharray="5 4" />
+          <path d="M 166 25 Q 182 95 166 165 L 194 165 Q 178 95 194 25 Z" fill="#A9D9EE" fillOpacity="0.35" stroke="#A9D9EE" strokeWidth="2.5" />
+          <line x1="30" y1="54" x2="180" y2="54" stroke="#F6CD91" strokeWidth="3" />
+          <line x1="180" y1="54" x2="330" y2={24 - p * 12} stroke="#F3B8B8" strokeWidth="3" />
+          <line x1="110" y1="95" x2="180" y2="54" stroke="#F3B8B8" strokeWidth="1.5" strokeDasharray="3 3" />
+          <line x1="30" y1="136" x2="180" y2="136" stroke="#F6CD91" strokeWidth="3" />
+          <line x1="180" y1="136" x2="330" y2={166 + p * 12} stroke="#F3B8B8" strokeWidth="3" />
+          <circle cx="110" cy="95" r="4.5" fill="#C99A43" />
+          <text x="102" y="114" fill="#F6CD91" fontSize="11" fontFamily="monospace">F&apos;</text>
+        </svg>
+      );
+    }
     const bendY = 55 + p * 85;
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Quang học hình học">
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Thấu kính hội tụ">
         <line x1="20" y1="95" x2="340" y2="95" stroke="#FFF8E7" strokeOpacity="0.3" strokeDasharray="5 4" />
         <ellipse cx="180" cy="95" rx="14" ry="72" fill="#A9D9EE" fillOpacity="0.35" stroke="#A9D9EE" strokeWidth="2.5" />
         <line x1="30" y1="52" x2="180" y2="52" stroke="#F6CD91" strokeWidth="3.2" />
@@ -1417,34 +1631,94 @@ function ParametricPhysicsDiagram({
     );
   }
 
-  if (visualKind === "circuit" || visualKind === "field") {
+  if (visualKind === "field") {
+    if (slug === "magnetic-field" || slug === "electromagnetic-induction") {
+      const magShift = slug === "electromagnetic-induction" ? Math.sin(t * 2.5) * 40 : 0;
+      return (
+        <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Từ trường và cảm ứng điện từ">
+          <g transform={`translate(${magShift}, 0)`}>
+            <rect x="84" y="75" width="76" height="40" rx="4" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
+            <text x="122" y="100" textAnchor="middle" fill="#FFF8E7" fontSize="14" fontWeight="bold">N</text>
+            <rect x="160" y="75" width="76" height="40" rx="4" fill="#3B74B8" stroke="#FFF8E7" strokeWidth="2" />
+            <text x="198" y="100" textAnchor="middle" fill="#FFF8E7" fontSize="14" fontWeight="bold">S</text>
+          </g>
+          {slug === "electromagnetic-induction" ? (
+            <g>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <ellipse key={i} cx={245 + i * 14} cy="95" rx="8" ry="44" fill="none" stroke="#C99A43" strokeWidth="3.5" />
+              ))}
+              <text x="275" y="162" textAnchor="middle" fill="#F6CD91" fontSize="11" fontFamily="monospace">
+                e_c = −N·ΔΦ/Δt
+              </text>
+            </g>
+          ) : (
+            [-54, -30, 30, 54].map((dy) => (
+              <path key={dy} d={`M 105 95 C 90 ${95 + dy * 1.9}, 230 ${95 + dy * 1.9}, 215 95`} fill="none" stroke="#F6CD91" strokeWidth="2" strokeOpacity={0.35 + p * 0.6} />
+            ))
+          )}
+        </svg>
+      );
+    }
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Mạch điện và trường điện từ">
-        {visualKind === "circuit" ? (
-          <>
-            <rect x="64" y="34" width="232" height="122" rx="16" fill="none" stroke="#C99A43" strokeWidth="4.5" />
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <circle key={i} cx={78 + (((i / 6 + t * (0.2 + p * 0.6)) % 1) * 204)} cy="34" r="4.5" fill="#A9D9EE" />
-            ))}
-            <circle cx="180" cy="34" r={16 + p * 10} fill="#F6CD91" opacity={0.25 + p * 0.55} />
-            <circle cx="180" cy="34" r="14" fill="#FFE599" stroke="#FFF8E7" strokeWidth="2" />
-          </>
-        ) : (
-          <>
-            <circle cx="115" cy="95" r="18" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
-            <text x="115" y="100" textAnchor="middle" fill="#FFF8E7" fontSize="14" fontWeight="bold">+</text>
-            <circle cx="245" cy="95" r="18" fill="#5CA4C9" stroke="#FFF8E7" strokeWidth="2" />
-            <text x="245" y="100" textAnchor="middle" fill="#FFF8E7" fontSize="16" fontWeight="bold">−</text>
-            {[-40, -18, 0, 18, 40].map((dy) => (
-              <path key={dy} d={`M 133 95 Q 180 ${95 + dy * 1.4} 227 95`} fill="none" stroke="#F6CD91" strokeWidth="2" strokeOpacity={0.35 + p * 0.6} />
-            ))}
-          </>
-        )}
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Điện trường tĩnh">
+        <circle cx="115" cy="95" r="18" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
+        <text x="115" y="100" textAnchor="middle" fill="#FFF8E7" fontSize="14" fontWeight="bold">+</text>
+        <circle cx="245" cy="95" r="18" fill="#5CA4C9" stroke="#FFF8E7" strokeWidth="2" />
+        <text x="245" y="100" textAnchor="middle" fill="#FFF8E7" fontSize="16" fontWeight="bold">−</text>
+        {[-40, -18, 0, 18, 40].map((dy) => (
+          <path key={dy} d={`M 133 95 Q 180 ${95 + dy * 1.4} 227 95`} fill="none" stroke="#F6CD91" strokeWidth="2" strokeOpacity={0.35 + p * 0.6} />
+        ))}
       </svg>
     );
   }
 
-  if (visualKind === "energy-bar" || visualKind === "pressure") {
+  if (visualKind === "circuit") {
+    return (
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Mạch điện">
+        <rect x="64" y="34" width="232" height="122" rx="16" fill="none" stroke="#C99A43" strokeWidth="4.5" />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <circle key={i} cx={78 + (((i / 6 + t * (0.2 + p * 0.6)) % 1) * 204)} cy="34" r="4.5" fill="#A9D9EE" />
+        ))}
+        <circle cx="180" cy="34" r={16 + p * 10} fill="#F6CD91" opacity={0.25 + p * 0.55} />
+        <circle cx="180" cy="34" r="14" fill="#FFE599" stroke="#FFF8E7" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (visualKind === "pressure") {
+    if (slug === "communicating-vessels") {
+      const levelY = 148 - p * 82;
+      return (
+        <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Bình thông nhau cân bằng mực chất lỏng">
+          <path d="M 85 32 L 85 156 Q 85 166 95 166 L 265 166 Q 275 166 275 156 L 275 32" fill="none" stroke="#FFF8E7" strokeWidth="4" />
+          <path d="M 125 32 L 125 138 L 220 138 L 220 32" fill="none" stroke="#FFF8E7" strokeWidth="4" />
+          <rect x="87" y={levelY} width="36" height={164 - levelY} fill="#5CA4C9" fillOpacity="0.72" />
+          <rect x="222" y={levelY} width="51" height={164 - levelY} fill="#5CA4C9" fillOpacity="0.72" />
+          <rect x="87" y="140" width="186" height="24" fill="#5CA4C9" fillOpacity="0.72" />
+          <line x1="65" y1={levelY} x2="295" y2={levelY} stroke="#F6CD91" strokeWidth="1.8" strokeDasharray="5 3" />
+          <text x="180" y={levelY - 8} textAnchor="middle" fill="#F6CD91" fontSize="11" fontFamily="monospace">
+            Cùng mặt thoáng cân bằng h₁ = h₂
+          </text>
+        </svg>
+      );
+    }
+    const sinkPx = p * 28;
+    const areaW = Math.max(36, Math.min(140, (params.S ?? 0.5) * 90));
+    return (
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Áp suất p = F / S">
+        <rect x="40" y="128" width="280" height="44" rx="8" fill="#8C674E" />
+        <rect x={180 - areaW / 2} y={76 + sinkPx} width={areaW} height="54" rx="6" fill="#F6CD91" stroke="#243447" strokeWidth="2.5" />
+        <line x1="180" y1="22" x2="180" y2={70 + sinkPx} stroke="#F3B8B8" strokeWidth="4.5" />
+        <polygon points={`180,${76 + sinkPx} 173,${65 + sinkPx} 187,${65 + sinkPx}`} fill="#F3B8B8" />
+        <text x="195" y="42" fill="#F3B8B8" fontSize="12" fontFamily="monospace" fontWeight="bold">F = {params.F ?? 100} N</text>
+        <text x="180" y="160" textAnchor="middle" fill="#FFF8E7" fontSize="11" fontFamily="monospace">
+          Tiết diện tiếp xúc S → Áp suất p = F / S
+        </text>
+      </svg>
+    );
+  }
+
+  if (visualKind === "energy-bar") {
     // p = 0 at top (max potential), p = 1 at bottom (max kinetic)
     const cx = 48 + p * 256;
     const cy = 40 + p * 92;
@@ -1546,6 +1820,7 @@ export function ParametricPhysicsSim({
           </div>
           <div className="rounded-xl bg-[#243447] text-[#FFF8E7] p-3">
             <ParametricPhysicsDiagram
+              slug={slug}
               visualKind={spec.visualKind}
               progress={output.visualProgress}
               params={params}

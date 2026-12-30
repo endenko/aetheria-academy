@@ -4,6 +4,8 @@ import { FORMULA_LIBRARY, evaluateFormula } from "@aetheria/formula-engine";
 import { calculateMolarMass, evaluatePhState } from "@aetheria/chemistry-engine";
 import { analyzeQuadratic, computePythagoras } from "@aetheria/mathematics-engine";
 import { computePendulumSmallAnglePeriod } from "@aetheria/physics-engine";
+import { computeMendelianPunnett } from "@aetheria/biology-engine";
+import { computeMoonPhase } from "@aetheria/astronomy-engine";
 
 export function generateLumiReply(
   question: string,
@@ -108,19 +110,75 @@ export function generateLumiReply(
     };
   }
 
-  // 5. Ohm's law
+  // 5. Ohm's law (supports single, series R1+R2, and parallel R1//R2)
   if (q.includes("ohm") || q.includes("điện") || q.includes("mạch") || context?.simulationSlug === "ohm-law") {
     const u = Number(params.voltage ?? 12);
-    const r = Math.max(0.1, Number(params.resistance ?? 6));
-    const i = u / r;
+    const r1 = Math.max(0.1, Number(params.resistance ?? 6));
+    const r2 = Math.max(0.1, Number(params.resistance2 ?? 6));
+    const mode = String(params.circuitMode ?? "single");
+    const rEq = mode === "series" ? r1 + r2 : mode === "parallel" ? (r1 * r2) / (r1 + r2) : r1;
+    const i = u / rEq;
     const p = u * i;
-    verifiedCalculations.push({ label: "Cường độ dòng điện I = U/R", value: `${i.toFixed(2)} A` });
+    const modeVi = mode === "series" ? "Mạch nối tiếp (R₁ + R₂)" : mode === "parallel" ? "Mạch song song (R₁ // R₂)" : "Mạch đơn (1 điện trở)";
+    verifiedCalculations.push({ label: `Điện trở tương đương (${modeVi})`, value: `${rEq.toFixed(2)} Ω` });
+    verifiedCalculations.push({ label: "Cường độ dòng điện I = U/R_tđ", value: `${i.toFixed(2)} A` });
     verifiedCalculations.push({ label: "Công suất tiêu thụ P = U·I", value: `${p.toFixed(2)} W` });
     return {
       content:
-        `Với nguồn U = ${u} V và điện trở R = ${r} Ω, định luật Ohm xác nhận cường độ dòng điện là I = ${i.toFixed(2)} A và công suất bóng đèn là P = ${p.toFixed(2)} W.\n\nTrước khi Lumi bật mí đáp án: theo em nếu ta giữ nguyên U = ${u} V nhưng tăng R gấp đôi thì dòng điện I sẽ tăng hay giảm?`,
+        `Trong ${modeVi} với nguồn U = ${u} V và R_tđ = ${rEq.toFixed(2)} Ω, định luật Ohm xác nhận cường độ dòng điện mạch chính là I = ${i.toFixed(2)} A và công suất P = ${p.toFixed(2)} W.\n\n` +
+        (mode === "series"
+          ? `Vì mắc nối tiếp nên dòng điện qua R₁ và R₂ bằng nhau, còn hiệu điện thế chia tỉ lệ thuận: U₁ = ${(i * r1).toFixed(2)} V và U₂ = ${(i * r2).toFixed(2)} V.`
+          : mode === "parallel"
+          ? `Vì mắc song song nên hai nhánh cùng áp ${u} V, dòng điện chia nhánh: I₁ = ${(u / r1).toFixed(2)} A và I₂ = ${(u / r2).toFixed(2)} A (tổng I₁ + I₂ = ${i.toFixed(2)} A).`
+          : `Trước khi Lumi bật mí đáp án: theo em nếu ta giữ nguyên U = ${u} V nhưng tăng R gấp đôi thì dòng điện I sẽ tăng hay giảm?`),
       verifiedCalculations,
       suggestedLessons: [{ slug: "dinh-luat-ohm-mach-dien", titleVi: "Định luật Ohm & Mạch điện cổ điển" }],
+      sources,
+    };
+  }
+
+  // 5b. Free fall & Projectile Motion
+  if (q.includes("rơi") || q.includes("chân không") || q.includes("ném xiên") || context?.simulationSlug === "free-fall" || context?.simulationSlug === "projectile-motion") {
+    const h = Math.max(0.5, Number(params.height ?? 25));
+    const g = Math.max(0.5, Number(params.gravity ?? 9.8));
+    const tFall = Math.sqrt((2 * h) / g);
+    const vImpact = g * tFall;
+    verifiedCalculations.push({ label: "Độ cao thả h", value: `${h} m` });
+    verifiedCalculations.push({ label: "Thời gian rơi chân không t = √(2h/g)", value: `${tFall.toFixed(2)} s` });
+    verifiedCalculations.push({ label: "Vận tốc chạm đất v = g·t", value: `${vImpact.toFixed(2)} m/s` });
+    return {
+      content:
+        `Trong chân không (không có sức cản không khí), mọi vật thả từ độ cao h = ${h} m với trọng trường g = ${g} m/s² đều rơi với cùng gia tốc g và chạm đất sau đúng t = √(2h/g) ≈ ${tFall.toFixed(2)} s (v = ${vImpact.toFixed(2)} m/s) — không phụ thuộc vào khối lượng nặng hay nhẹ!\n\nKhi có không khí, lực cản tỉ lệ với diện tích mặt cản nên lông vũ và tờ giấy phẳng rơi chậm hơn nhiều so với bi kim loại.`,
+      verifiedCalculations,
+      suggestedLessons: [{ slug: "roi-tu-do-va-trong-luc", titleVi: "Sự rơi tự do & Trọng lực" }],
+      sources: [...sources, "Galileo Galilei — Two New Sciences (1638)"],
+    };
+  }
+
+  // 5c. Biology (Cells, Photosynthesis, Genetics)
+  if (q.includes("tế bào") || q.includes("quang hợp") || q.includes("di truyền") || q.includes("mendel") || q.includes("dna") || context?.subject === "biology") {
+    const punnett = computeMendelianPunnett("Aa", "Aa");
+    verifiedCalculations.push({ label: "Phép lai chuẩn Aa × Aa", value: punnett.phenotypeSummaryVi });
+    verifiedCalculations.push({ label: "Phương trình Quang hợp", value: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂" });
+    return {
+      content:
+        `Chào nhà sinh học trẻ lớp ${grade}! Trong tế bào nhân thực, Ti thể đóng vai trò nhà máy tạo ATP qua hô hấp tế bào, còn Lục lạp (chỉ có ở tế bào thực vật) chuyển hóa quang năng thành hóa năng.\n\nVề di truyền học Mendel, khi lai hai cá thể dị hợp Aa × Aa, bảng Punnett xác định tỉ lệ kiểu gen 1 AA : 2 Aa : 1 aa và kiểu hình ${punnett.phenotypeSummaryVi}. Em hãy thử đổi kiểu gen P₁, P₂ trong phòng thí nghiệm Sinh học để đối chiếu nhé!`,
+      verifiedCalculations,
+      suggestedLessons: [{ slug: "te-bao-va-quang-hop", titleVi: "Tế bào, Quang hợp & Di truyền Mendel" }],
+      sources,
+    };
+  }
+
+  // 5d. Astronomy (Solar system, Moon phases, Orbits)
+  if (q.includes("mặt trăng") || q.includes("nhật thực") || q.includes("nguyệt thực") || q.includes("hành tinh") || q.includes("quỹ đạo") || context?.subject === "astronomy") {
+    const moon = computeMoonPhase(Number(params.moonDay ?? 14.7));
+    verifiedCalculations.push({ label: `Pha Mặt Trăng ngày ${params.moonDay ?? 14.7}`, value: `${moon.phaseNameVi} (${moon.illuminationPct}%)` });
+    verifiedCalculations.push({ label: "Độ nghiêng trục Trái Đất", value: "23.44° (Nguyên nhân sinh ra 4 mùa)" });
+    return {
+      content:
+        `Từ Đài thiên văn Aetheria: Mặt Trăng không tự phát sáng mà phản xạ ánh sáng Mặt Trời — góc nhìn thay đổi trong chu kỳ 29.5 ngày tạo nên các pha (${moon.phaseNameVi}: ${moon.illuminationPct}% chiếu sáng).\n\nKhi Trái Đất chuyển động quanh Mặt Trời, lực hấp dẫn F = G·M·m/r² đóng vai trò lực hướng tâm giữ hành tinh trên quỹ đạo elip. Em thử thay đổi tỉ số vận tốc tiếp tuyến trong mô phỏng Quỹ đạo để xem lúc nào hành tinh thoát ly nhé!`,
+      verifiedCalculations,
+      suggestedLessons: [{ slug: "he-mat-troi-va-quy-dao", titleVi: "Hệ Mặt Trời, Pha Mặt Trăng & Quỹ đạo" }],
       sources,
     };
   }

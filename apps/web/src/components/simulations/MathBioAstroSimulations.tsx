@@ -372,39 +372,41 @@ export function PythagorasSim({ onTelemetry }: SimCallbacks) {
                 </>
               )}
 
-              {/* 4 Congruent Right Triangles gliding smoothly from (a^2 + b^2) layout to (c^2) layout */}
-              {/* T1: stays anchored at top-right -> glides down by 0, left by 0 (at f=0: rect A x B at top-right) */}
+              {/* 4 Congruent Right Triangles (legs A and B) gliding rigidly from (a² + b²) to (c²) */}
+              {/* T1: anchored at top-right corner */}
               <polygon
                 points={`${x0 + A},${y0} ${x0 + A + B},${y0} ${x0 + A + B},${y0 + A}`}
                 fill="#426B57"
-                fillOpacity="0.82"
+                fillOpacity="0.85"
                 stroke="#FFF8E7"
                 strokeWidth="1.5"
               />
-              {/* T2: glides from top-right lower half to bottom-right */}
-              <g transform={`translate(${f * 0}, ${f * B})`}>
+              {/* T2: translates (-A, +B) from top-right rectangle to bottom-left corner */}
+              <g transform={`translate(${-f * A}, ${f * B})`}>
                 <polygon
                   points={`${x0 + A},${y0} ${x0 + A},${y0 + A} ${x0 + A + B},${y0 + A}`}
                   fill="#243447"
-                  fillOpacity="0.82"
+                  fillOpacity="0.85"
                   stroke="#FFF8E7"
                   strokeWidth="1.5"
                 />
               </g>
-              {/* T3: glides from bottom-left lower half to bottom-left corner */}
-              <polygon
-                points={`${x0},${y0 + A + B} ${x0 + A},${y0 + A + B} ${x0},${y0 + B}`}
-                fill="#8C3B47"
-                fillOpacity="0.82"
-                stroke="#FFF8E7"
-                strokeWidth="1.5"
-              />
-              {/* T4: glides up from bottom-left upper half to top-left corner */}
-              <g transform={`translate(${0}, ${-f * A})`}>
+              {/* T3: translates (0, -A) from bottom-left rectangle to top-left corner */}
+              <g transform={`translate(0, ${-f * A})`}>
                 <polygon
                   points={`${x0},${y0 + A} ${x0 + A},${y0 + A} ${x0},${y0 + A + B}`}
+                  fill="#8C3B47"
+                  fillOpacity="0.85"
+                  stroke="#FFF8E7"
+                  strokeWidth="1.5"
+                />
+              </g>
+              {/* T4: translates (+B, 0) from bottom-left rectangle to bottom-right corner */}
+              <g transform={`translate(${f * B}, 0)`}>
+                <polygon
+                  points={`${x0 + A},${y0 + A} ${x0 + A},${y0 + A + B} ${x0},${y0 + A + B}`}
                   fill="#74513C"
-                  fillOpacity="0.82"
+                  fillOpacity="0.85"
                   stroke="#FFF8E7"
                   strokeWidth="1.5"
                 />
@@ -1099,19 +1101,84 @@ export function BiologyModelSim({ slug }: { slug: string }) {
     );
   }
 
+  const renderBiologyCanvas = () => {
+    if (slug === "dna-structure") {
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          <path d="M 80 40 C 140 40, 140 220, 200 220 C 260 220, 260 40, 320 40" fill="none" stroke="#243447" strokeWidth="6" />
+          <path d="M 80 220 C 140 220, 140 40, 200 40 C 260 40, 260 220, 320 220" fill="none" stroke="#426B57" strokeWidth="6" />
+          {[100, 130, 170, 200, 230, 270, 300].map((x, idx) => (
+            <line key={x} x1={x} y1={idx % 2 === 0 ? 78 : 96} x2={x} y2={idx % 2 === 0 ? 182 : 164} stroke={idx % 2 === 0 ? "#C99A43" : "#8C3B47"} strokeWidth="5" strokeLinecap="round" />
+          ))}
+        </svg>
+      );
+    }
+    if (slug === "photosynthesis") {
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          <circle cx="62" cy="48" r="24" fill="#F6CD91" stroke="#C99A43" strokeWidth="3" />
+          <line x1="88" y1="68" x2="155" y2="110" stroke="#F6CD91" strokeWidth="3" strokeDasharray="5 4" />
+          <path d="M 90 190 Q 150 45 330 85 Q 290 225 90 190 Z" fill="#B8D8B2" stroke="#355E3B" strokeWidth="4" />
+          <path d="M 95 188 Q 200 135 318 90" fill="none" stroke="#355E3B" strokeWidth="3" />
+          {controlVal > 15 && [0, 1, 2].map((b) => (
+            <circle key={b} cx={220 + b * 28} cy={80 - b * 12} r="5" fill="#A9D9EE" className="animate-bubble-rise" style={{ animationDelay: `${b * 0.4}s` }} />
+          ))}
+        </svg>
+      );
+    }
+    if (slug === "human-circulatory") {
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          <ellipse cx="200" cy="60" rx="70" ry="28" fill="#A9D9EE" fillOpacity="0.45" stroke="#3B74B8" strokeWidth="3" />
+          <ellipse cx="200" cy="205" rx="95" ry="24" fill="#F4E4C1" stroke="#C99A43" strokeWidth="3" />
+          <path d="M 160 130 C 90 130, 90 205, 110 205" fill="none" stroke="#D94E4E" strokeWidth="6" />
+          <path d="M 240 130 C 310 130, 310 205, 290 205" fill="none" stroke="#3B74B8" strokeWidth="6" />
+          <path d="M 185 110 L 185 78 M 215 78 L 215 110" stroke="#8C3B47" strokeWidth="5" />
+          <circle cx="200" cy="130" r="32" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="3" />
+        </svg>
+      );
+    }
+    if (slug === "water-cycle") {
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          <circle cx="72" cy="48" r="22" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
+          <ellipse cx="205" cy="56" rx="58" ry="24" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2" />
+          <polygon points="240,225 320,105 385,225" fill="#74513C" fillOpacity="0.65" />
+          <rect x="20" y="185" width="230" height="50" rx="10" fill="#5CA4C9" fillOpacity="0.7" />
+          {[285, 305, 325].map((x) => (
+            <line key={x} x1={x} y1="88" x2={x - 10} y2="122" stroke="#3B74B8" strokeWidth="2.5" strokeDasharray="4 4" />
+          ))}
+          <path d="M 95 178 Q 105 125 148 82" fill="none" stroke="#A9D9EE" strokeWidth="3" strokeDasharray="5 4" />
+        </svg>
+      );
+    }
+    if (slug === "food-chains" || slug === "ecosystems-balance") {
+      return (
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          <polygon points="200,26 55,228 345,228" fill="#B8D8B2" fillOpacity="0.4" stroke="#426B57" strokeWidth="3" />
+          <line x1="152" y1="94" x2="248" y2="94" stroke="#243447" strokeWidth="2" />
+          <line x1="104" y1="162" x2="296" y2="162" stroke="#243447" strokeWidth="2" />
+        </svg>
+      );
+    }
+    return (
+      <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+        {slug === "plant-cell" ? (
+          <rect x="30" y="24" width="340" height="212" rx="32" fill="#B8D8B2" fillOpacity="0.45" stroke="#355E3B" strokeWidth="8" />
+        ) : (
+          <ellipse cx="200" cy="130" rx="165" ry="108" fill="#F4E4C1" fillOpacity="0.55" stroke="#426B57" strokeWidth="5" />
+        )}
+        <circle cx="200" cy="126" r="42" fill="#C9B6E4" fillOpacity="0.65" stroke="#6D5694" strokeWidth="3" />
+        <ellipse cx="110" cy="160" rx="28" ry="14" fill="#F3B8B8" stroke="#8C3B47" strokeWidth="2" />
+        <ellipse cx="285" cy="95" rx="24" ry="15" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+      </svg>
+    );
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
       <div className="lg:col-span-7 relative rounded-2xl border border-[#426B57]/50 bg-gradient-to-br from-[#F1F8EF] to-[#FFF8E7] p-5 min-h-[280px]">
-        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
-          {slug === "plant-cell" ? (
-            <rect x="30" y="24" width="340" height="212" rx="32" fill="#B8D8B2" fillOpacity="0.45" stroke="#355E3B" strokeWidth="8" />
-          ) : (
-            <ellipse cx="200" cy="130" rx="165" ry="108" fill="#F4E4C1" fillOpacity="0.55" stroke="#426B57" strokeWidth="5" />
-          )}
-          <circle cx="200" cy="126" r="42" fill="#C9B6E4" fillOpacity="0.65" stroke="#6D5694" strokeWidth="3" />
-          <ellipse cx="110" cy="160" rx="28" ry="14" fill="#F3B8B8" stroke="#8C3B47" strokeWidth="2" />
-          <ellipse cx="285" cy="95" rx="24" ry="15" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
-        </svg>
+        {renderBiologyCanvas()}
         {model.hotspots.map((h) => (
           <button
             key={h.id}
@@ -1163,7 +1230,12 @@ export function BiologyModelSim({ slug }: { slug: string }) {
 export function AstronomyObservatorySim({ slug }: { slug: string }) {
   const [selectedPlanet, setSelectedPlanet] = useState(SOLAR_SYSTEM_PLANETS[2]);
   const [scaleMode, setScaleMode] = useState<"educational" | "realistic">("educational");
-  const [moonDay, setMoonDay] = useState(14.7);
+  const [moonDay, setMoonDay] = useState(() =>
+    slug === "solar-eclipse" ? 0 : slug === "lunar-eclipse" ? 14.75 : 14.7
+  );
+  const [dayOfYear, setDayOfYear] = useState(172); // Summer solstice ~June 21
+  const [axialTilt, setAxialTilt] = useState(23.44);
+  const [personMass, setPersonMass] = useState(50);
   const [starMass, setStarMass] = useState(1.0);
   const [speedFactor, setSpeedFactor] = useState(1.0);
   const [orbit, setOrbit] = useState(() => createInitialOrbit(1.0, 1.0, 1.0));
@@ -1171,6 +1243,8 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
 
   const isOrbital = slug === "orbital-mechanics-sandbox" || slug === "planetary-orbits";
   const isMoon = slug === "moon-phases" || slug === "solar-eclipse" || slug === "lunar-eclipse";
+  const isSeasons = slug === "earth-seasons" || slug === "day-and-night";
+  const isGravity = slug === "planetary-gravity";
 
   useEffect(() => {
     setOrbit(createInitialOrbit(1.0, speedFactor, starMass));
@@ -1191,27 +1265,192 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
     return () => cancelAnimationFrame(raf);
   }, [isOrbital, starMass]);
 
-  if (isMoon) {
-    const info = computeMoonPhase(moonDay);
-    const angle = info.phaseFraction * Math.PI * 2;
+  if (isSeasons) {
+    // Solar declination formula δ ≈ tilt * sin(2π * (day - 80) / 365)
+    const orbitalAngle = ((dayOfYear - 80) / 365) * Math.PI * 2;
+    const declDeg = axialTilt * Math.sin(orbitalAngle);
+    const latRad = (21 * Math.PI) / 180; // Hanoi latitude 21°N
+    const declRad = (declDeg * Math.PI) / 180;
+    const cosH0 = Math.max(-1, Math.min(1, -Math.tan(latRad) * Math.tan(declRad)));
+    const daylightHours = (2 * Math.acos(cosH0) * 180) / (Math.PI * 15);
+    const northSeason =
+      axialTilt < 2
+        ? "Không phân hóa 4 mùa (vì trục không nghiêng)"
+        : dayOfYear >= 80 && dayOfYear < 172
+        ? "Mùa Xuân (Bắc bán cầu) · Mùa Thu (Nam bán cầu)"
+        : dayOfYear >= 172 && dayOfYear < 266
+        ? "Mùa Hạ (Bắc bán cầu) · Mùa Đông (Nam bán cầu)"
+        : dayOfYear >= 266 && dayOfYear < 355
+        ? "Mùa Thu (Bắc bán cầu) · Mùa Xuân (Nam bán cầu)"
+        : "Mùa Đông (Bắc bán cầu) · Mùa Hạ (Nam bán cầu)";
+
+    const ex = 180 + Math.cos(orbitalAngle) * 105;
+    const ey = 115 - Math.sin(orbitalAngle) * 62;
+
     return (
       <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { d: 80, label: "Xuân phân (21/3)" },
+            { d: 172, label: "Hạ chí (21/6)" },
+            { d: 266, label: "Thu phân (23/9)" },
+            { d: 355, label: "Đông chí (22/12)" },
+          ].map((m) => (
+            <button
+              key={m.d}
+              type="button"
+              onClick={() => setDayOfYear(m.d)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                Math.abs(dayOfYear - m.d) <= 6 ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div className="lg:col-span-6 rounded-2xl bg-[#192636] border border-[#C99A43] p-4">
-            <svg viewBox="0 0 360 220" className="w-full h-auto block" role="img" aria-label="Pha Mặt Trăng">
-              <circle cx="42" cy="110" r="24" fill="#F6CD91" />
-              <text x="16" y="152" fill="#F6CD91" fontSize="11">Mặt Trời</text>
-              <circle cx="215" cy="110" r="22" fill="#4B9CD3" stroke="#FFF8E7" strokeWidth="2" />
-              <circle cx="215" cy="110" r="78" fill="none" stroke="#FFF8E7" strokeOpacity="0.25" strokeDasharray="4 4" />
-              <circle cx={215 - 78 * Math.cos(angle)} cy={110 - 78 * Math.sin(angle)} r="10" fill="#E8E4DC" stroke="#C99A43" strokeWidth="2" />
+          <div className="lg:col-span-6 rounded-2xl bg-[#162231] border border-[#C99A43] p-4">
+            <svg viewBox="0 0 360 230" className="w-full h-auto block" role="img" aria-label="Bốn mùa và Ngày Đêm trên Trái Đất">
+              <ellipse cx="180" cy="115" rx="105" ry="62" fill="none" stroke="#FFF8E7" strokeOpacity="0.25" strokeDasharray="4 4" />
+              <circle cx="180" cy="115" r="22" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
+              {/* Earth with tilted rotation axis + day/night terminator */}
+              <g transform={`translate(${ex}, ${ey})`}>
+                <circle cx="0" cy="0" r="15" fill="#4B9CD3" stroke="#FFF8E7" strokeWidth="1.5" />
+                <path d="M 0 -15 A 15 15 0 0 1 0 15 Z" fill="#0F172A" fillOpacity="0.55" transform={`rotate(${(Math.atan2(ey - 115, ex - 180) * 180) / Math.PI})`} />
+                <line
+                  x1={Math.sin((axialTilt * Math.PI) / 180) * 24}
+                  y1={-Math.cos((axialTilt * Math.PI) / 180) * 24}
+                  x2={-Math.sin((axialTilt * Math.PI) / 180) * 24}
+                  y2={Math.cos((axialTilt * Math.PI) / 180) * 24}
+                  stroke="#F3B8B8"
+                  strokeWidth="2.2"
+                />
+              </g>
+              <text x="180" y="215" textAnchor="middle" fill="#F6CD91" fontSize="11" fontFamily="monospace">
+                Độ nghiêng trục: {axialTilt.toFixed(1)}° · Xích vĩ Mặt Trời δ = {declDeg.toFixed(1)}°
+              </text>
             </svg>
           </div>
           <div className="lg:col-span-6 space-y-3">
-            <ParameterSlider label="Ngày trong chu kỳ Mặt Trăng" value={moonDay} min={0} max={29.5} step={0.5} unit="ngày" onChange={setMoonDay} />
+            <ParameterSlider label="Ngày trong năm" value={dayOfYear} min={1} max={365} step={1} unit="ngày" onChange={setDayOfYear} />
+            <ParameterSlider label="Độ nghiêng trục Trái Đất (Thử nghiệm)" value={axialTilt} min={0} max={45} step={0.5} unit="°" onChange={setAxialTilt} />
+            <AcademyCard className="p-4 space-y-2">
+              <div className="font-serif font-bold text-lg text-[#243447]">{northSeason}</div>
+              <div className="font-mono text-sm text-[#426B57]">
+                Độ dài ban ngày tại Hà Nội (21°B): <strong>{daylightHours.toFixed(1)} giờ</strong> · Ban đêm: <strong>{(24 - daylightHours).toFixed(1)} giờ</strong>
+              </div>
+              <p className="text-xs text-[#4A433B] leading-relaxed">
+                Các mùa KHÔNG phải do khoảng cách Trái Đất đến Mặt Trời, mà do trục tự quay nghiêng 23.44° làm thay đổi góc chiếu tia sáng và thời gian chiếu sáng mỗi ngày!
+              </p>
+            </AcademyCard>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isGravity) {
+    const bodies = [
+      ...SOLAR_SYSTEM_PLANETS.map((p) => ({ id: p.id, nameVi: p.nameVi, g: p.gravityMs2, color: p.colorHex })),
+      { id: "moon", nameVi: "Mặt Trăng", g: 1.62, color: "#9BA5B4" },
+    ];
+    return (
+      <div className="space-y-4">
+        <ParameterSlider label="Khối lượng cơ thể em (m không đổi ở mọi nơi!)" symbol="m" value={personMass} min={20} max={120} step={2} unit="kg" onChange={setPersonMass} />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {bodies.map((b) => {
+            const weightN = personMass * b.g;
+            const jumpM = (0.5 * 9.8) / b.g; // assuming 0.5m vertical jump on Earth
+            return (
+              <AcademyCard key={b.id} className="p-3.5 space-y-1.5 text-center">
+                <div className="w-8 h-8 rounded-full mx-auto border-2 border-[#243447]" style={{ backgroundColor: b.color }} />
+                <div className="font-serif font-bold text-sm text-[#243447]">{b.nameVi}</div>
+                <div className="font-mono text-xs text-[#74513C]">g = {b.g} m/s²</div>
+                <div className="font-mono text-sm font-bold text-[#8C3B47]">P = {weightN.toFixed(0)} N</div>
+                <div className="text-[11px] font-mono text-[#426B57]">Nhảy cao: {jumpM.toFixed(2)} m</div>
+              </AcademyCard>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (isMoon) {
+    const info = computeMoonPhase(moonDay);
+    const angle = info.phaseFraction * Math.PI * 2;
+    const mx = 215 - 78 * Math.cos(angle);
+    const my = 110 - 78 * Math.sin(angle);
+    const isSolarAlign = moonDay <= 0.6 || moonDay >= 29.0;
+    const isLunarAlign = Math.abs(moonDay - 14.75) <= 0.6;
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { d: 0, label: "Nhật thực / Trăng non (0 ngày)" },
+            { d: 7.4, label: "Bán nguyệt đầu tháng (7.4)" },
+            { d: 14.75, label: "Nguyệt thực / Trăng tròn (14.75)" },
+            { d: 22.1, label: "Bán nguyệt cuối tháng (22.1)" },
+          ].map((preset) => (
+            <button
+              key={preset.d}
+              type="button"
+              onClick={() => setMoonDay(preset.d)}
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#C99A43]/60 bg-[#FFF8E7] text-[#243447] hover:bg-[#F4E4C1] cursor-pointer"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-6 rounded-2xl bg-[#192636] border border-[#C99A43] p-4">
+            <svg viewBox="0 0 360 220" className="w-full h-auto block" role="img" aria-label="Pha Mặt Trăng, Nhật thực và Nguyệt thực">
+              {/* Parallel Sunlight Rays */}
+              {[50, 80, 110, 140, 170].map((ry) => (
+                <line key={ry} x1="68" y1={ry} x2="345" y2={ry} stroke="#F6CD91" strokeOpacity="0.12" strokeDasharray="5 5" />
+              ))}
+              {/* Earth Umbra shadow cone */}
+              <polygon points="215,88 355,102 355,118 215,132" fill="#0B131E" fillOpacity="0.82" />
+              {/* Moon Umbra shadow cone during Solar Eclipse alignment */}
+              {isSolarAlign && (
+                <polygon points={`${mx},${my - 10} 215,105 215,115 ${mx},${my + 10}`} fill="#0B131E" fillOpacity="0.85" />
+              )}
+              <circle cx="42" cy="110" r="24" fill="#F6CD91" stroke="#C99A43" strokeWidth="2" />
+              <text x="16" y="152" fill="#F6CD91" fontSize="11">Mặt Trời</text>
+              <circle cx="215" cy="110" r="22" fill="#4B9CD3" stroke="#FFF8E7" strokeWidth="2" />
+              <circle cx="215" cy="110" r="78" fill="none" stroke="#FFF8E7" strokeOpacity="0.25" strokeDasharray="4 4" />
+              <circle
+                cx={mx}
+                cy={my}
+                r="10"
+                fill={isLunarAlign ? "#B85347" : "#E8E4DC"}
+                stroke="#C99A43"
+                strokeWidth="2"
+              />
+              {isSolarAlign && (
+                <text x="180" y="24" textAnchor="middle" fill="#F6CD91" fontSize="11.5" fontWeight="bold">
+                  ✦ THẲNG HÀNG NHẬT THỰC: Bóng Mặt Trăng chiếu lên Trái Đất!
+                </text>
+              )}
+              {isLunarAlign && (
+                <text x="180" y="24" textAnchor="middle" fill="#F3B8B8" fontSize="11.5" fontWeight="bold">
+                  ✦ THẲNG HÀNG NGUYỆT THỰC: Mặt Trăng đi vào vùng bóng tối Trái Đất!
+                </text>
+              )}
+            </svg>
+          </div>
+          <div className="lg:col-span-6 space-y-3">
+            <ParameterSlider label="Ngày trong chu kỳ Mặt Trăng" value={moonDay} min={0} max={29.5} step={0.25} unit="ngày" onChange={setMoonDay} />
             <AcademyCard className="p-4 space-y-1.5">
               <h3 className="font-serif text-xl font-bold text-[#243447]">{info.phaseNameVi}</h3>
               <div className="font-mono text-sm text-[#426B57]">Phần chiếu sáng quan sát từ Trái Đất: <strong>{info.illuminationPct}%</strong></div>
               <p className="text-sm text-[#4A433B]">{info.explanationVi}</p>
+              {(isSolarAlign || isLunarAlign) && (
+                <p className="text-xs text-[#8C3B47] font-medium pt-1">
+                  Lưu ý thiên văn: Do mặt phẳng quỹ đạo Mặt Trăng nghiêng ~5.1° so với mặt phẳng hoàng đạo, Nhật thực / Nguyệt thực chỉ xảy ra khi Mặt Trăng đi qua gần điểm nút quỹ đạo chứ không xảy ra hằng tháng.
+                </p>
+              )}
             </AcademyCard>
           </div>
         </div>

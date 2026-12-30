@@ -116,7 +116,21 @@ export default function StudentDashboardPage() {
               <button
                 key={idx}
                 type="button"
-                onClick={() => setDailyPick(idx)}
+                onClick={() => {
+                  setDailyPick(idx);
+                  if (idx === dailyQ.correctIndex) {
+                    fetch("/api/profile", {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ awardActivityKey: `daily:${dailyQ.id}`, xpAmount: 10 }),
+                    })
+                      .then((r) => r.json())
+                      .then((d) => {
+                        if (d?.user) setProfile(d.user);
+                      })
+                      .catch(() => {});
+                  }
+                }}
                 className={`w-full text-left p-3 rounded-xl border text-sm font-semibold cursor-pointer ${
                   dailyPick !== null && idx === dailyQ.correctIndex
                     ? "bg-[#426B57]/20 border-[#426B57] text-[#243447]"

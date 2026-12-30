@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { REVERSE_SIMULATION_MISSIONS } from "@aetheria/educational-content";
 import { AcademyButton, AcademyCard, ParameterSlider } from "@aetheria/ui";
 import { CheckCircle2, RotateCcw } from "lucide-react";
@@ -12,6 +12,15 @@ export default function ReverseSimulationPage() {
 
   const output = mission.computeOutput(paramVal);
   const success = Math.abs(output - mission.targetOutput) <= mission.tolerance;
+
+  useEffect(() => {
+    if (!success) return;
+    fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ awardActivityKey: `reverse-sim:${mission.id}`, xpAmount: 35 }),
+    }).catch(() => {});
+  }, [success, mission.id]);
 
   const switchMission = (idx: number) => {
     setMissionIdx(idx);

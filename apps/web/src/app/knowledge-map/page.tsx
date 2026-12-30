@@ -37,32 +37,69 @@ export default function KnowledgeMapPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Interactive Concept Graph Nodes */}
-        <AcademyCard className="lg:col-span-7 p-5">
-          <div className="text-xs font-mono text-[#74513C] mb-3">Nhấp vào một khái niệm để làm nổi bật mọi kiến thức liên quan:</div>
-          <div className="flex flex-wrap gap-2.5">
-            {nodes.map((node) => {
-              const isSelected = node.id === active.id;
-              const isNeighbor = active.relatedIds.includes(node.id);
-              const theme = SUBJECT_THEMES[node.subject];
-              return (
-                <button
-                  key={node.id}
-                  type="button"
-                  onClick={() => setSelectedId(node.id)}
-                  style={{ backgroundColor: isSelected ? "#243447" : theme.accentHex }}
-                  className={`px-3.5 py-2.5 rounded-2xl text-sm font-semibold border-2 transition-all cursor-pointer ${
-                    isSelected
-                      ? "text-[#FFF8E7] border-[#C99A43] scale-105 shadow-md"
-                      : isNeighbor
-                      ? "text-[#243447] border-[#8C3B47] ring-2 ring-[#8C3B47]/30"
-                      : "text-[#243447] border-transparent opacity-80 hover:opacity-100"
-                  }`}
-                >
-                  {node.titleVi} <span className="text-[11px] font-mono opacity-75">· L{node.grade}</span>
-                </button>
-              );
-            })}
+        {/* Interactive Concept Graph SVG + Filterable Nodes */}
+        <AcademyCard className="lg:col-span-7 p-5 space-y-5">
+          {/* Interactive Radial SVG Network of Active Concept & Direct Connections */}
+          <div className="rounded-2xl bg-[#1C2A3A] border border-[#C99A43]/70 p-3">
+            <div className="flex items-center justify-between text-[11px] font-mono text-[#F6CD91] px-2 pb-1">
+              <span>ĐỒ THỊ MẠNG LƯỚI TRI THỨC TRỰC QUAN</span>
+              <span>{neighbors.length} liên kết trực tiếp</span>
+            </div>
+            <svg viewBox="0 0 540 250" className="w-full h-auto block" role="img" aria-label={`Đồ thị liên kết của khái niệm ${active.titleVi}`}>
+              {neighbors.map((nb, idx) => {
+                const angle = (idx / Math.max(1, neighbors.length)) * Math.PI * 2 - Math.PI / 2;
+                const nx = 270 + Math.cos(angle) * 175;
+                const ny = 125 + Math.sin(angle) * 86;
+                const nbTheme = SUBJECT_THEMES[nb.subject];
+                return (
+                  <g key={nb.id} onClick={() => setSelectedId(nb.id)} className="cursor-pointer">
+                    <line x1="270" y1="125" x2={nx} y2={ny} stroke="#C99A43" strokeWidth="2" strokeDasharray="5 3" strokeOpacity="0.8" />
+                    <rect x={nx - 66} y={ny - 18} width="132" height="36" rx="12" fill={nbTheme.accentHex} stroke="#FFF8E7" strokeWidth="1.8" />
+                    <text x={nx} y={ny + 4} textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#243447">
+                      {nb.titleVi.length > 20 ? `${nb.titleVi.slice(0, 18)}…` : nb.titleVi}
+                    </text>
+                  </g>
+                );
+              })}
+              {/* Center Active Node */}
+              <g>
+                <rect x="184" y="99" width="172" height="52" rx="16" fill="#243447" stroke="#C99A43" strokeWidth="3" />
+                <text x="270" y="122" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#FFF8E7">
+                  {active.titleVi.length > 22 ? `${active.titleVi.slice(0, 20)}…` : active.titleVi}
+                </text>
+                <text x="270" y="139" textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#F6CD91">
+                  {SUBJECT_THEMES[active.subject].nameVi} · Lớp {active.grade}
+                </text>
+              </g>
+            </svg>
+          </div>
+
+          <div>
+            <div className="text-xs font-mono text-[#74513C] mb-3">Nhấp vào một khái niệm để xoay đồ thị và xem kiến thức liên quan:</div>
+            <div className="flex flex-wrap gap-2">
+              {nodes.map((node) => {
+                const isSelected = node.id === active.id;
+                const isNeighbor = active.relatedIds.includes(node.id);
+                const theme = SUBJECT_THEMES[node.subject];
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onClick={() => setSelectedId(node.id)}
+                    style={{ backgroundColor: isSelected ? "#243447" : theme.accentHex }}
+                    className={`px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer ${
+                      isSelected
+                        ? "text-[#FFF8E7] border-[#C99A43] scale-105 shadow-md"
+                        : isNeighbor
+                        ? "text-[#243447] border-[#8C3B47] ring-2 ring-[#8C3B47]/30"
+                        : "text-[#243447] border-transparent opacity-80 hover:opacity-100"
+                    }`}
+                  >
+                    {node.titleVi} <span className="text-[11px] font-mono opacity-75">· L{node.grade}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </AcademyCard>
 

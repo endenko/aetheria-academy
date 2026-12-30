@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { LearningMode, SimulationCatalogEntry, TutorMessage } from "@aetheria/shared-types";
 import { AcademyButton, AcademyCard, CharacterDialogue, ParchmentPanel, StatusBadge } from "@aetheria/ui";
 import {
@@ -51,6 +52,28 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
   const [lumiInput, setLumiInput] = useState("");
   const [lumiReply, setLumiReply] = useState<TutorMessage | null>(null);
   const [lumiLoading, setLumiLoading] = useState(false);
+  const [snapshotA, setSnapshotA] = useState<{ params: Record<string, number | string | boolean>; results: Record<string, number | string | boolean> } | null>(null);
+  const [snapshotB, setSnapshotB] = useState<{ params: Record<string, number | string | boolean>; results: Record<string, number | string | boolean> } | null>(null);
+  const [examVerified, setExamVerified] = useState(false);
+  const awardedKeysRef = useRef<Set<string>>(new Set());
+
+  const awardXp = async (activityKey: string, xpAmount: number, toastMsg: string) => {
+    if (awardedKeysRef.current.has(activityKey)) return;
+    awardedKeysRef.current.add(activityKey);
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ awardActivityKey: activityKey, xpAmount }),
+      });
+      if (res.ok) {
+        setSaveToast(toastMsg);
+        setTimeout(() => setSaveToast(null), 4000);
+      }
+    } catch {
+      // ignore network error in offline mode
+    }
+  };
 
   const challengePassed = (() => {
     if (!entry.challenge) return false;
@@ -58,6 +81,50 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
     if (!Number.isFinite(val)) return false;
     return Math.abs(val - entry.challenge.targetValue) <= entry.challenge.tolerance;
   })();
+
+  useEffect(() => {
+    if (challengePassed && entry.challenge) {
+      awardXp(
+        `challenge:${entry.slug}`,
+        entry.challenge.xpReward,
+        `Hoàn thành thử thách (+${entry.challenge.xpReward} XP đã lưu vào hồ sơ)!`
+      );
+    }
+  }, [challengePassed, entry.challenge, entry.slug]);
+
+  const STORY_BY_SUBJECT: Record<string, { era: string; scientist: string; scientistSlug: string; storyVi: string }> = {
+    physics: {
+      era: "Thế kỷ XVII (1638–1687)",
+      scientist: "Galileo Galilei & Isaac Newton",
+      scientistSlug: "isaac-newton",
+      storyVi: "Từ tháp nghiêng Pisa đến tác phẩm Principia (1687), vật lý thực nghiệm đã chuyển từ suy đoán triết học sang các định luật định lượng chính xác cho chuyển động, năng lượng, sóng và điện từ.",
+    },
+    chemistry: {
+      era: "Thế kỷ XVIII–XIX (1789–1869)",
+      scientist: "Antoine Lavoisier & Dmitri Mendeleev",
+      scientistSlug: "dmitri-mendeleev",
+      storyVi: "Định luật bảo toàn khối lượng của Lavoisier và Bảng tuần hoàn 1869 của Mendeleev đã biến thuật giả kim thành khoa học hóa học hiện đại có khả năng tiên đoán tính chất chất chưa từng phát hiện.",
+    },
+    mathematics: {
+      era: "Từ Hy Lạp Cổ đại đến Thế kỷ XVII",
+      scientist: "Pythagoras, Euclid & René Descartes",
+      scientistSlug: "pythagoras",
+      storyVi: "Sự kết hợp giữa hình học cổ điển của Pythagoras–Euclid và hệ tọa độ giải tích của Descartes giúp ta biến mọi phương trình thành đường cong trực quan có thể chạm và khảo sát.",
+    },
+    biology: {
+      era: "Thế kỷ XVII–XIX (1665–1866)",
+      scientist: "Robert Hooke & Gregor Mendel",
+      scientistSlug: "gregor-mendel",
+      storyVi: "Kính hiển vi hé lộ thế giới tế bào sống, trong khi thí nghiệm lai hàng chục nghìn cây đậu Hà Lan của Mendel đặt nền móng toán học cho di truyền học hiện đại.",
+    },
+    astronomy: {
+      era: "Thế kỷ XVI–XVII (1543–1619)",
+      scientist: "Nicolaus Copernicus, Galileo & Johannes Kepler",
+      scientistSlug: "galileo-galilei",
+      storyVi: "Mô hình nhật tâm cùng ba định luật quỹ đạo của Kepler và kính thiên văn của Galileo đã mở rộng chân trời nhân loại ra toàn bộ Hệ Mặt Trời và vũ trụ sâu thẳm.",
+    },
+  };
+  const storyContext = STORY_BY_SUBJECT[entry.subject] ?? STORY_BY_SUBJECT.physics;
 
   const handleSave = async (payload: {
     parameters: Record<string, number | string | boolean>;
@@ -228,71 +295,194 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
         />
       )}
 
-      {mode === "prediction" && entry.predictionQuestion && (
-        <ParchmentPanel title="Chế độ Dự đoán (Predict before Experiment)" subtitle="Hãy chọn dự đoán của em trước khi chạy mô phỏng để kiểm chứng!">
-          <p className="font-semibold text-[#243447] mb-3">{entry.predictionQuestion.promptVi}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {entry.predictionQuestion.options.map((opt, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => {
-                  setPredictionPick(idx);
-                  setPredictionSubmitted(true);
-                }}
-                className={`p-3 rounded-xl border text-left text-sm font-medium cursor-pointer ${
-                  predictionSubmitted && idx === entry.predictionQuestion!.correctIndex
-                    ? "bg-[#426B57]/20 border-[#426B57] text-[#243447]"
-                    : predictionPick === idx
-                    ? "bg-[#8C3B47]/15 border-[#8C3B47]"
-                    : "bg-[#FFFDF7] border-[#C99A43]/50 hover:bg-[#FFF8E7]"
-                }`}
-              >
-                {opt}
-              </button>
-            ))}
+      {mode === "sandbox" && (
+        <div className="rounded-2xl bg-[#F4E4C1]/55 border border-[#C99A43]/60 p-4 flex flex-wrap items-center justify-between gap-3 text-sm text-[#243447]">
+          <div>
+            <strong className="font-serif">Chế độ Tự do (Sandbox):</strong> Toàn bộ thanh trượt và điều kiện biên đã mở khóa. Hãy tự đặt giả thuyết, thử các giá trị cực đại/cực tiểu và nhấn <strong>Lưu thí nghiệm</strong> để ghi lại kết quả!
           </div>
-          {predictionSubmitted && (
-            <p className="mt-3 text-sm font-medium text-[#243447] bg-[#FFFDF7] rounded-xl p-3 border border-[#C99A43]/50">
-              {predictionPick === entry.predictionQuestion.correctIndex ? "✓ Dự đoán chính xác (+10 XP)! " : "Hãy chạy thí nghiệm bên dưới để kiểm chứng: "}
-              {entry.predictionQuestion.explanationVi}
+          <span className="font-mono text-xs px-2.5 py-1 rounded-lg bg-[#FFFDF7] border border-[#C99A43]/50">
+            {Object.keys(latestParams).length} tham số đang theo dõi
+          </span>
+        </div>
+      )}
+
+      {mode === "prediction" && (
+        entry.predictionQuestion ? (
+          <ParchmentPanel title="Chế độ Dự đoán (Predict before Experiment)" subtitle="Hãy chọn dự đoán của em trước khi chạy mô phỏng để kiểm chứng!">
+            <p className="font-semibold text-[#243447] mb-3">{entry.predictionQuestion.promptVi}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {entry.predictionQuestion.options.map((opt, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setPredictionPick(idx);
+                    setPredictionSubmitted(true);
+                    if (idx === entry.predictionQuestion!.correctIndex) {
+                      awardXp(`predict:${entry.slug}`, 10, "Dự đoán chính xác (+10 XP đã lưu vào hồ sơ)!");
+                    }
+                  }}
+                  className={`p-3 rounded-xl border text-left text-sm font-medium cursor-pointer ${
+                    predictionSubmitted && idx === entry.predictionQuestion!.correctIndex
+                      ? "bg-[#426B57]/20 border-[#426B57] text-[#243447]"
+                      : predictionPick === idx
+                      ? "bg-[#8C3B47]/15 border-[#8C3B47]"
+                      : "bg-[#FFFDF7] border-[#C99A43]/50 hover:bg-[#FFF8E7]"
+                  }`}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+            {predictionSubmitted && (
+              <p className="mt-3 text-sm font-medium text-[#243447] bg-[#FFFDF7] rounded-xl p-3 border border-[#C99A43]/50">
+                {predictionPick === entry.predictionQuestion.correctIndex ? "✓ Dự đoán chính xác (+10 XP)! " : "Hãy chạy thí nghiệm bên dưới để kiểm chứng: "}
+                {entry.predictionQuestion.explanationVi}
+              </p>
+            )}
+          </ParchmentPanel>
+        ) : (
+          <ParchmentPanel title="Chế độ Dự đoán (Predict before Experiment)" subtitle="Tự viết ra dự đoán trước khi thay đổi thanh trượt!">
+            <p className="text-sm text-[#243447]">
+              Trước khi điều chỉnh mô phỏng <strong>{entry.shortTitleVi}</strong>, hãy tự đặt câu hỏi: <em>Nếu tăng đại lượng đầu vào đầu tiên lên gấp đôi trong khi giữ nguyên các yếu tố khác, kết quả đo được sẽ tăng, giảm hay không đổi?</em> Sau đó chạy mô phỏng bên dưới để tự kiểm chứng!
             </p>
-          )}
+          </ParchmentPanel>
+        )
+      )}
+
+      {mode === "challenge" && (
+        entry.challenge ? (
+          <div
+            className={`rounded-2xl border-2 p-4 flex flex-wrap items-center justify-between gap-3 ${
+              challengePassed ? "bg-[#426B57]/15 border-[#426B57]" : "bg-[#F6CD91]/30 border-[#C99A43]"
+            }`}
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 font-serif font-bold text-[#243447]">
+                <Trophy className="w-5 h-5 text-[#C99A43]" />
+                Thử thách thực nghiệm (+{entry.challenge.xpReward} XP)
+              </div>
+              <p className="text-sm text-[#282622]">{entry.challenge.promptVi}</p>
+              <p className="text-xs text-[#74513C]">Gợi ý: {entry.challenge.hintVi}</p>
+            </div>
+            {challengePassed ? (
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#426B57] text-[#FFF8E7] px-4 py-2 text-sm font-bold">
+                <CheckCircle2 className="w-4 h-4" /> Đã hoàn thành mục tiêu!
+              </span>
+            ) : (
+              <span className="font-mono text-xs bg-[#FFFDF7] px-3 py-1.5 rounded-lg border border-[#C99A43]">
+                Mục tiêu: {entry.challenge.targetDescriptionVi}
+              </span>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[#C99A43] bg-[#F6CD91]/25 p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div>
+              <strong className="font-serif text-[#243447]">Nhiệm vụ Thực nghiệm (+15 XP):</strong> Thực hiện tối thiểu 1 lần thay đổi thông số trong <strong>{entry.shortTitleVi}</strong> và lưu lại báo cáo kết quả vào Kho thí nghiệm!
+            </div>
+            <AcademyButton variant="gold" onClick={() => handleSave({ parameters: latestParams, results: latestResults, csv: "" })}>
+              <Trophy className="w-4 h-4" /> Nộp kết quả thí nghiệm
+            </AcademyButton>
+          </div>
+        )
+      )}
+
+      {mode === "comparison" && (
+        <ParchmentPanel
+          title="Chế độ So sánh Hai Kịch bản (A vs B)"
+          subtitle="Chụp cấu hình A, sau đó thay đổi thông số trong mô phỏng và chụp cấu hình B để đối chiếu định lượng!"
+        >
+          <div className="flex flex-wrap gap-2 mb-3">
+            <AcademyButton variant="primary" onClick={() => setSnapshotA({ params: { ...latestParams }, results: { ...latestResults } })}>
+              Chụp Kịch bản A
+            </AcademyButton>
+            <AcademyButton variant="burgundy" onClick={() => setSnapshotB({ params: { ...latestParams }, results: { ...latestResults } })}>
+              Chụp Kịch bản B
+            </AcademyButton>
+            {(snapshotA || snapshotB) && (
+              <AcademyButton variant="ghost" onClick={() => { setSnapshotA(null); setSnapshotB(null); }}>
+                Xóa so sánh
+              </AcademyButton>
+            )}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+            <div className="rounded-xl bg-[#FFFDF7] border border-[#426B57]/50 p-3 space-y-1">
+              <div className="font-bold text-[#426B57]">Kịch bản A</div>
+              {snapshotA ? (
+                Object.entries({ ...snapshotA.params, ...snapshotA.results }).slice(0, 6).map(([k, v]) => (
+                  <div key={k} className="flex justify-between"><span>{k}:</span><strong>{String(v)}</strong></div>
+                ))
+              ) : (
+                <div className="text-[#74513C] font-sans">Chưa chụp — nhấn &ldquo;Chụp Kịch bản A&rdquo;.</div>
+              )}
+            </div>
+            <div className="rounded-xl bg-[#FFFDF7] border border-[#8C3B47]/50 p-3 space-y-1">
+              <div className="font-bold text-[#8C3B47]">Kịch bản B</div>
+              {snapshotB ? (
+                Object.entries({ ...snapshotB.params, ...snapshotB.results }).slice(0, 6).map(([k, v]) => (
+                  <div key={k} className="flex justify-between"><span>{k}:</span><strong>{String(v)}</strong></div>
+                ))
+              ) : (
+                <div className="text-[#74513C] font-sans">Thay đổi thanh trượt rồi nhấn &ldquo;Chụp Kịch bản B&rdquo;.</div>
+              )}
+            </div>
+          </div>
         </ParchmentPanel>
       )}
 
-      {mode === "challenge" && entry.challenge && (
-        <div
-          className={`rounded-2xl border-2 p-4 flex flex-wrap items-center justify-between gap-3 ${
-            challengePassed ? "bg-[#426B57]/15 border-[#426B57]" : "bg-[#F6CD91]/30 border-[#C99A43]"
-          }`}
+      {mode === "story" && (
+        <ParchmentPanel
+          title={`Câu chuyện Lịch sử Khoa học — ${storyContext.era}`}
+          subtitle={`Gắn liền với dấu ấn của ${storyContext.scientist}`}
         >
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 font-serif font-bold text-[#243447]">
-              <Trophy className="w-5 h-5 text-[#C99A43]" />
-              Thử thách thực nghiệm (+{entry.challenge.xpReward} XP)
-            </div>
-            <p className="text-sm text-[#282622]">{entry.challenge.promptVi}</p>
-            <p className="text-xs text-[#74513C]">Gợi ý: {entry.challenge.hintVi}</p>
+          <p className="text-sm text-[#282622] leading-relaxed mb-3">{storyContext.storyVi}</p>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/scientists/${storyContext.scientistSlug}`}>
+              <AcademyButton variant="secondary">Tiểu sử {storyContext.scientist}</AcademyButton>
+            </Link>
+            <Link href="/explore/time-machine">
+              <AcademyButton variant="gold">Mở Cỗ máy Thời gian Khoa học</AcademyButton>
+            </Link>
           </div>
-          {challengePassed ? (
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#426B57] text-[#FFF8E7] px-4 py-2 text-sm font-bold">
-              <CheckCircle2 className="w-4 h-4" /> Đã hoàn thành mục tiêu!
-            </span>
-          ) : (
-            <span className="font-mono text-xs bg-[#FFFDF7] px-3 py-1.5 rounded-lg border border-[#C99A43]">
-              Mục tiêu: {entry.challenge.targetDescriptionVi}
-            </span>
-          )}
-        </div>
+        </ParchmentPanel>
+      )}
+
+      {mode === "exam" && (
+        <ParchmentPanel
+          title="Chế độ Kiểm tra Thực nghiệm"
+          subtitle="Xác nhận kết quả đo đạc thực tế từ mô phỏng và hoàn thành câu hỏi kiểm chứng."
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-sm text-[#282622]">
+              Thông số đo hiện tại:{" "}
+              <span className="font-mono font-bold text-[#243447]">
+                {Object.entries(latestResults).slice(0, 3).map(([k, v]) => `${k}=${v}`).join(" · ") || "Hãy tương tác với mô phỏng bên dưới"}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <AcademyButton
+                variant="primary"
+                onClick={() => {
+                  setExamVerified(true);
+                  awardXp(`exam-sim:${entry.slug}`, 20, "Đã ghi nhận hoàn thành bài thực hành kiểm tra (+20 XP)!");
+                }}
+              >
+                <CheckCircle2 className="w-4 h-4" /> {examVerified ? "Đã xác nhận thực nghiệm" : "Nộp kết quả đo thực nghiệm"}
+              </AcademyButton>
+              <Link href="/practice">
+                <AcademyButton variant="secondary">Làm trắc nghiệm môn này</AcademyButton>
+              </Link>
+            </div>
+          </div>
+        </ParchmentPanel>
       )}
 
       {mode === "teacher" && (
         <div className="rounded-xl bg-[#243447] text-[#FFF8E7] p-4 text-sm flex flex-wrap items-center justify-between gap-3">
-          <span><strong>Chế độ Giáo viên:</strong> Dùng nút Toàn màn hình hoặc mở trang Trình chiếu để phóng lớn công thức và mở bình chọn dự đoán cho cả lớp.</span>
-          <a href="/presentation" className="px-3.5 py-2 rounded-xl bg-[#C99A43] text-[#243447] font-bold text-xs">
-            Mở Phòng Trình chiếu
-          </a>
+          <span><strong>Chế độ Giáo viên:</strong> Dùng Phòng Trình chiếu để phóng lớn công thức và phát câu hỏi dự đoán ẩn danh đồng bộ cho cả lớp.</span>
+          <Link href={`/presentation?sim=${encodeURIComponent(entry.slug)}`} className="px-3.5 py-2 rounded-xl bg-[#C99A43] text-[#243447] font-bold text-xs">
+            Mở Phòng Trình chiếu cho bài này
+          </Link>
         </div>
       )}
 

@@ -85,7 +85,17 @@ export default function ScienceDetectivePage() {
               {cur.explanationVi}
             </p>
             {isCorrect && !repaired && (
-              <AcademyButton variant="primary" onClick={() => setRepaired(true)}>
+              <AcademyButton
+                variant="primary"
+                onClick={() => {
+                  setRepaired(true);
+                  fetch("/api/profile", {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ awardActivityKey: `detective:${cur.id}`, xpAmount: cur.xpReward }),
+                  }).catch(() => {});
+                }}
+              >
                 <CheckCircle2 className="w-4 h-4" /> Áp dụng bản vá sửa lại mô hình khoa học!
               </AcademyButton>
             )}
