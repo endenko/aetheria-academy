@@ -141,6 +141,28 @@
   }
 }
 
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-high-contrast="true"] body {
+  background-color: #FFFDF7 !important;
+  background-image: none !important;
+  color: #111111 !important;
+}
+
+html[data-high-contrast="true"] button,
+html[data-high-contrast="true"] input,
+html[data-high-contrast="true"] select,
+html[data-high-contrast="true"] textarea {
+  border-color: #1B2838 !important;
+}
+
 @media print {
   header, footer, nav { display: none !important; }
   body { background: #ffffff !important; }

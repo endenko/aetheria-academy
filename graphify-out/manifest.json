@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/academy/page.tsx": {
-    "mtime": 1798617761.6303399,
-    "seen": 1798617989.505089,
-    "ast_hash": "65252d2ec03aedef94b1991c8df25d02",
+    "mtime": 1798626304.5766213,
+    "seen": 1798626464.22401,
+    "ast_hash": "89d53536212975137c0e48d30283034a",
     "semantic_hash": ""
   },
   "apps/web/src/app/achievements/page.tsx": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/api/profile/route.ts": {
-    "mtime": 1798604959.0919013,
-    "seen": 1798605770.8040013,
-    "ast_hash": "d7d6f73d3050fcab38d05400a1589ffe",
+    "mtime": 1798626134.6328895,
+    "seen": 1798626464.2253194,
+    "ast_hash": "d4e5f457a63d18a7f6e51e864f625a67",
     "semantic_hash": ""
   },
   "apps/web/src/app/api/quizzes/route.ts": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/chapters/[slug]/page.tsx": {
-    "mtime": 1798605389.2760403,
-    "seen": 1798605770.8040078,
-    "ast_hash": "c6ba0f189de12ed64f2faf7ebc2bc1bd",
+    "mtime": 1798626134.6496658,
+    "seen": 1798626464.2256885,
+    "ast_hash": "433effc9fe62d1ae51a52a1177e3bb10",
     "semantic_hash": ""
   },
   "apps/web/src/app/chemistry/page.tsx": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/experiments/page.tsx": {
-    "mtime": 1798605519.8092875,
-    "seen": 1798605770.8040135,
-    "ast_hash": "840b4711e86aaff135fcc437e143c859",
+    "mtime": 1798626304.6137705,
+    "seen": 1798626464.226057,
+    "ast_hash": "5857cdaf701df934e21e0de0bc01db32",
     "semantic_hash": ""
   },
   "apps/web/src/app/explore/formula-battle/page.tsx": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/globals.css": {
-    "mtime": 1798617761.4824984,
-    "seen": 1798617989.5085368,
-    "ast_hash": "f733bbf15b9ece506afe40ddc503826c",
+    "mtime": 1798626349.08092,
+    "seen": 1798626464.2269795,
+    "ast_hash": "4e1e283db60892a8d4a410bd5ae98a5f",
     "semantic_hash": ""
   },
   "apps/web/src/app/graphing/page.tsx": {
@@ -366,33 +366,33 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/practice/page.tsx": {
-    "mtime": 1798615756.7405572,
-    "seen": 1798616224.7288089,
-    "ast_hash": "8d9d66c328ca344e32ccd3c1ac91d1fd",
+    "mtime": 1798626286.9260979,
+    "seen": 1798626464.228354,
+    "ast_hash": "8d85a63592f07d78d524978eaf267086",
     "semantic_hash": ""
   },
   "apps/web/src/app/presentation/page.tsx": {
-    "mtime": 1798618996.8950384,
-    "seen": 1798619139.8913665,
-    "ast_hash": "91a2b35bfe66fbecaadaa0f01c3ffb93",
+    "mtime": 1798626265.3660464,
+    "seen": 1798626464.2283561,
+    "ast_hash": "1d69583b2daee9e7a4563bf137b691aa",
     "semantic_hash": ""
   },
   "apps/web/src/app/profile/page.tsx": {
-    "mtime": 1798615729.912191,
-    "seen": 1798616224.7288976,
-    "ast_hash": "deacb194af7f9e481cc40ed606124795",
+    "mtime": 1798626349.1667213,
+    "seen": 1798626464.2283576,
+    "ast_hash": "8f54dff38cb0f5577069f44b410324c0",
     "semantic_hash": ""
   },
   "apps/web/src/app/progress/page.tsx": {
-    "mtime": 1798616554.5868144,
-    "seen": 1798616631.6564808,
-    "ast_hash": "8340603874fa345b184b018d8970fac4",
+    "mtime": 1798626304.6355412,
+    "seen": 1798626464.2283595,
+    "ast_hash": "6db1f6d7baafb452beada805fe79ab9d",
     "semantic_hash": ""
   },
   "apps/web/src/app/quiz/[id]/page.tsx": {
-    "mtime": 1798605519.7601995,
-    "seen": 1798605770.8040516,
-    "ast_hash": "1593107a11d5b754a76a3866b5d9ff37",
+    "mtime": 1798626286.9062338,
+    "seen": 1798626464.2283607,
+    "ast_hash": "14aa67a293509df2311abb480b245475",
     "semantic_hash": ""
   },
   "apps/web/src/app/register/page.tsx": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/settings/page.tsx": {
-    "mtime": 1798605519.916413,
-    "seen": 1798605770.8040552,
-    "ast_hash": "fa9bef50838344b023f8ae6543148f5e",
+    "mtime": 1798626349.110204,
+    "seen": 1798626464.2285495,
+    "ast_hash": "283995d2a1d1f3475e9274a14f8f873e",
     "semantic_hash": ""
   },
   "apps/web/src/app/simulations/[slug]/page.tsx": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/teacher/assignments/page.tsx": {
-    "mtime": 1798605644.70995,
-    "seen": 1798605770.8040588,
-    "ast_hash": "414f8612f540e98435a2f63170ec3aa6",
+    "mtime": 1798626304.6572855,
+    "seen": 1798626464.228738,
+    "ast_hash": "23bdb68b5c4c678e67f1c2816b958f6d",
     "semantic_hash": ""
   },
   "apps/web/src/app/teacher/page.tsx": {
@@ -444,27 +444,27 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/tutor/page.tsx": {
-    "mtime": 1798605519.841289,
-    "seen": 1798605770.8040624,
-    "ast_hash": "3c35c9581e2bdfae7b83c40d159d9430",
+    "mtime": 1798626216.2032979,
+    "seen": 1798626464.2289293,
+    "ast_hash": "79382e4e6b883b34dc37ab43a160128e",
     "semantic_hash": ""
   },
   "apps/web/src/components/AppShell.tsx": {
-    "mtime": 1798605983.5610423,
-    "seen": 1798606046.4593368,
-    "ast_hash": "e96f387234d56a7a32a2324c9a3b3aa2",
+    "mtime": 1798626349.1424353,
+    "seen": 1798626464.2289312,
+    "ast_hash": "c35e0a62ae35d2dbe63a92810c594420",
     "semantic_hash": ""
   },
   "apps/web/src/components/HeroPendulumLab.tsx": {
-    "mtime": 1798617761.550804,
-    "seen": 1798617989.5111847,
-    "ast_hash": "255a2874ba3eaca3a1d75844c37b5256",
+    "mtime": 1798626286.298533,
+    "seen": 1798626464.2289326,
+    "ast_hash": "b914bcb86c918c72416d4bc7efa6fbd1",
     "semantic_hash": ""
   },
   "apps/web/src/components/InteractiveFormulaPlayground.tsx": {
-    "mtime": 1798615591.3763409,
-    "seen": 1798616224.7300503,
-    "ast_hash": "8a079214c0fe5738d67b1ad1f7ade2bb",
+    "mtime": 1798626216.2664862,
+    "seen": 1798626464.228934,
+    "ast_hash": "93e252b6ca66af90faa12e6b878b50dd",
     "semantic_hash": ""
   },
   "apps/web/src/components/SubjectCatalogView.tsx": {
@@ -480,21 +480,21 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/MathBioAstroSimulations.tsx": {
-    "mtime": 1798618922.7577393,
-    "seen": 1798619139.892844,
-    "ast_hash": "fd761ce1f46b046ed8e5e557a742b54e",
+    "mtime": 1798626265.3351169,
+    "seen": 1798626464.2291307,
+    "ast_hash": "a48673d32ee4f5c8964c686deeee795a",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/PhysicsSimulations.tsx": {
-    "mtime": 1798618813.5676696,
-    "seen": 1798619139.8928459,
-    "ast_hash": "f8af0422b25390466c39c7f338b4cb0c",
+    "mtime": 1798626349.2009087,
+    "seen": 1798626464.2291327,
+    "ast_hash": "c8014b7f23073be5f29df0b85c05dd9f",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/UniversalSimulationWorkspace.tsx": {
-    "mtime": 1798618963.4160707,
-    "seen": 1798619139.8928475,
-    "ast_hash": "95bbb2053e654d808fc50bdeff1aa15f",
+    "mtime": 1798626286.5098062,
+    "seen": 1798626464.229134,
+    "ast_hash": "4eceb8c8a95f5b9864bfa527454a64f5",
     "semantic_hash": ""
   },
   "apps/web/src/lib/auth.ts": {
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/tutor.ts": {
-    "mtime": 1798618813.6200397,
-    "seen": 1798619139.8931127,
-    "ast_hash": "b79a2e12f81506d30fd7b5c12162ff0e",
+    "mtime": 1798626216.1807866,
+    "seen": 1798626464.2294133,
+    "ast_hash": "2ff12f2e7a6629d5861957ae0a92b744",
     "semantic_hash": ""
   },
   "apps/web/tsconfig.json": {
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "packages/assessment-engine/src/index.ts": {
-    "mtime": 1798615729.8838325,
-    "seen": 1798616224.7309082,
-    "ast_hash": "68d080fcf44b4993864191c293720aca",
+    "mtime": 1798626286.7134268,
+    "seen": 1798626464.2300596,
+    "ast_hash": "a9a4e3f558612385bfb66e92604d96e3",
     "semantic_hash": ""
   },
   "packages/astronomy-engine/package.json": {
@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "packages/educational-content/src/index.ts": {
-    "mtime": 1798615729.867099,
-    "seen": 1798616224.7317076,
-    "ast_hash": "97d6e6058e3daa09cc483b7620776893",
+    "mtime": 1798626134.6690664,
+    "seen": 1798626464.2310963,
+    "ast_hash": "c0f96a5c93504460b2dd33cb10125322",
     "semantic_hash": ""
   },
   "packages/formula-engine/package.json": {
@@ -630,15 +630,15 @@
     "semantic_hash": ""
   },
   "packages/formula-engine/src/catalog.ts": {
-    "mtime": 1798604745.5825162,
-    "seen": 1798605770.8041034,
-    "ast_hash": "3f96ab4ebd55904feb39a7c31b3ced91",
+    "mtime": 1798626216.2914088,
+    "seen": 1798626464.231195,
+    "ast_hash": "11bb677cf19168a942ea0ec951898d53",
     "semantic_hash": ""
   },
   "packages/formula-engine/src/index.ts": {
-    "mtime": 1798604745.5676646,
-    "seen": 1798605770.8041048,
-    "ast_hash": "a42fc1a0a57c092f8b0c99a5afc9eca6",
+    "mtime": 1798626216.231768,
+    "seen": 1798626464.2311964,
+    "ast_hash": "beb115c984682ad39ed48b2a7277e9c4",
     "semantic_hash": ""
   },
   "packages/mathematics-engine/package.json": {
@@ -666,9 +666,9 @@
     "semantic_hash": ""
   },
   "packages/physics-engine/src/parametric.ts": {
-    "mtime": 1798616524.4972646,
-    "seen": 1798616631.6605566,
-    "ast_hash": "f91f6d8d24ce48a45d052a595bde5482",
+    "mtime": 1798626216.3154218,
+    "seen": 1798626464.2315722,
+    "ast_hash": "807324cb3108c728f370f8cbf171f046",
     "semantic_hash": ""
   },
   "packages/shared-types/package.json": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "packages/simulation-core/src/catalog.ts": {
-    "mtime": 1798604313.7060077,
-    "seen": 1798605770.8041215,
-    "ast_hash": "53e2746f38490db6ebfb5b9ee3e9552e",
+    "mtime": 1798626134.7142286,
+    "seen": 1798626464.2318525,
+    "ast_hash": "8a4f06d97afd05754c6f462ba306eb8f",
     "semantic_hash": ""
   },
   "packages/simulation-core/src/index.ts": {
@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   "tests/unit/engines.test.ts": {
-    "mtime": 1798619021.0308518,
-    "seen": 1798619139.896977,
-    "ast_hash": "809e33638240561b4dcf3e017ad41c83",
+    "mtime": 1798626360.9065602,
+    "seen": 1798626464.2328606,
+    "ast_hash": "3c668b90270942d1507e5dde40e703d2",
     "semantic_hash": ""
   },
   "tsconfig.base.json": {
@@ -1092,15 +1092,15 @@
     "semantic_hash": ""
   },
   "packages/chemistry-engine/src/parametric.ts": {
-    "mtime": 1798615939.337913,
-    "seen": 1798616224.7314377,
-    "ast_hash": "e93e92892a4be035517b7ec39afd4d58",
+    "mtime": 1798626216.3452046,
+    "seen": 1798626464.2308042,
+    "ast_hash": "4b95d4550fdecd292a7b38dfdef32861",
     "semantic_hash": ""
   },
   "packages/educational-content/src/curriculum-lessons.ts": {
-    "mtime": 1798615939.3207293,
-    "seen": 1798616224.7317052,
-    "ast_hash": "2d610c256bbc8cbb19b0ed61b6c69c56",
+    "mtime": 1798626134.688066,
+    "seen": 1798626464.2310944,
+    "ast_hash": "4baadce50fc8919670f3b1ff6650de6d",
     "semantic_hash": ""
   },
   "apps/web/vercel.json": {
@@ -1113,6 +1113,12 @@
     "mtime": 1798604805.8872597,
     "seen": 1798617989.5119581,
     "ast_hash": "83a5c206aa38662914e1be3578d6445e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/icon.svg": {
+    "mtime": 1798626134.60717,
+    "seen": 1798626464.2378933,
+    "ast_hash": "a59870862bb2ace00b282c1cd6e2f23b",
     "semantic_hash": ""
   }
 }

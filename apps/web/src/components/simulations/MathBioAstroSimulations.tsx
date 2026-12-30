@@ -682,7 +682,7 @@ export function Geometry3DSim() {
           <path d="M 185 35 L 105 148 A 120 120 0 0 0 265 148 Z" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
           <circle cx="185" cy="184" r="32" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
         </>
-      ) : solidType === "pyramid" || solidType === "tetrahedron" ? (
+      ) : solidType === "pyramid" ? (
         <>
           <rect x="150" y="95" width="70" height="70" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
           <polygon points="150,95 220,95 185,38" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
@@ -690,7 +690,61 @@ export function Geometry3DSim() {
           <polygon points="150,95 150,165 92,130" fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
           <polygon points="220,95 220,165 278,130" fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
         </>
+      ) : solidType === "tetrahedron" ? (
+        /* 4 equilateral triangles forming a big triangle */
+        <>
+          <polygon points="185,34 135,120 235,120" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+          <polygon points="135,120 85,206 185,206" fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
+          <polygon points="235,120 185,206 285,206" fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
+          <polygon points="135,120 235,120 185,206" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+        </>
+      ) : solidType === "triangular-prism" ? (
+        /* 3 side rectangles + 2 equilateral triangle bases */
+        <>
+          <rect x="95" y="88" width="60" height="72" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+          <rect x="155" y="88" width="60" height="72" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+          <rect x="215" y="88" width="60" height="72" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+          <polygon points="155,88 215,88 185,38" fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
+          <polygon points="155,160 215,160 185,210" fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
+        </>
+      ) : solidType === "sphere" ? (
+        /* Approximate 6 spherical gores (múi kinh tuyến) */
+        <>
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const gx = 65 + i * 48;
+            return (
+              <path
+                key={i}
+                d={`M ${gx} 42 Q ${gx + 22} 122 ${gx} 202 Q ${gx - 22} 122 ${gx} 42 Z`}
+                fill={i % 2 === 0 ? "#A9D9EE" : "#F6CD91"}
+                fillOpacity="0.85"
+                stroke="#243447"
+                strokeWidth="2"
+              />
+            );
+          })}
+        </>
+      ) : solidType === "rectangular-prism" ? (
+        /* Proportional 6 rectangles according to dim1 (a), dim2 (b), dim3 (h) */
+        (() => {
+          const wA = Math.max(30, Math.min(58, dim1 * 8));
+          const wB = Math.max(26, Math.min(52, dim2 * 8));
+          const hC = Math.max(36, Math.min(68, dim3 * 7));
+          const startX = 185 - (wA + wB);
+          const midY = 122 - hC / 2;
+          return (
+            <>
+              <rect x={startX} y={midY} width={wB} height={hC} fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
+              <rect x={startX + wB} y={midY} width={wA} height={hC} fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+              <rect x={startX + wB + wA} y={midY} width={wB} height={hC} fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
+              <rect x={startX + 2 * wB + wA} y={midY} width={wA} height={hC} fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+              <rect x={startX + wB} y={midY - wB} width={wA} height={wB} fill="#F3B8B8" stroke="#243447" strokeWidth="2" />
+              <rect x={startX + wB} y={midY + hC} width={wA} height={wB} fill="#F3B8B8" stroke="#243447" strokeWidth="2" />
+            </>
+          );
+        })()
       ) : (
+        /* Cube: 6 equal squares cross */
         <>
           <rect x="135" y="90" width="52" height="52" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
           <rect x="83" y="90" width="52" height="52" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
@@ -700,7 +754,7 @@ export function Geometry3DSim() {
           <rect x="135" y="142" width="52" height="52" fill="#F3B8B8" stroke="#243447" strokeWidth="2" />
         </>
       )}
-      <text x="185" y="242" textAnchor="middle" fill="#FFF8E7" fontSize="11.5">{m.netDescriptionVi}</text>
+      <text x="185" y="242" textAnchor="middle" fill="#FFF8E7" fontSize="11">{m.netDescriptionVi}</text>
     </svg>
   );
 
@@ -1284,8 +1338,11 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
         ? "Mùa Thu (Bắc bán cầu) · Mùa Xuân (Nam bán cầu)"
         : "Mùa Đông (Bắc bán cầu) · Mùa Hạ (Nam bán cầu)";
 
-    const ex = 180 + Math.cos(orbitalAngle) * 105;
-    const ey = 115 - Math.sin(orbitalAngle) * 62;
+    // True astronomical orbital alignment: axis always leans right toward Polaris.
+    // Summer solstice (day 172, angle=pi/2): Earth at LEFT (75, 115) -> North pole leans TOWARD Sun!
+    // Winter solstice (day 355, angle=3pi/2): Earth at RIGHT (285, 115) -> North pole leans AWAY from Sun!
+    const ex = 180 - Math.sin(orbitalAngle) * 105;
+    const ey = 115 - Math.cos(orbitalAngle) * 62;
 
     return (
       <div className="space-y-4">
@@ -1312,11 +1369,15 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
           <div className="lg:col-span-6 rounded-2xl bg-[#162231] border border-[#C99A43] p-4">
             <svg viewBox="0 0 360 230" className="w-full h-auto block" role="img" aria-label="Bốn mùa và Ngày Đêm trên Trái Đất">
               <ellipse cx="180" cy="115" rx="105" ry="62" fill="none" stroke="#FFF8E7" strokeOpacity="0.25" strokeDasharray="4 4" />
+              <text x="180" y="42" textAnchor="middle" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace">Xuân phân (21/3)</text>
+              <text x="180" y="193" textAnchor="middle" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace">Thu phân (23/9)</text>
+              <text x="42" y="92" textAnchor="middle" fill="#F6CD91" fontSize="9.5" fontFamily="monospace">Hạ chí</text>
+              <text x="318" y="92" textAnchor="middle" fill="#F3B8B8" fontSize="9.5" fontFamily="monospace">Đông chí</text>
               <circle cx="180" cy="115" r="22" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
-              {/* Earth with tilted rotation axis + day/night terminator */}
+              {/* Earth with constant-orientation tilted rotation axis + accurate day/night terminator */}
               <g transform={`translate(${ex}, ${ey})`}>
                 <circle cx="0" cy="0" r="15" fill="#4B9CD3" stroke="#FFF8E7" strokeWidth="1.5" />
-                <path d="M 0 -15 A 15 15 0 0 1 0 15 Z" fill="#0F172A" fillOpacity="0.55" transform={`rotate(${(Math.atan2(ey - 115, ex - 180) * 180) / Math.PI})`} />
+                <path d="M 0 -15 A 15 15 0 0 1 0 15 Z" fill="#0F172A" fillOpacity="0.58" transform={`rotate(${(Math.atan2(ey - 115, ex - 180) * 180) / Math.PI})`} />
                 <line
                   x1={Math.sin((axialTilt * Math.PI) / 180) * 24}
                   y1={-Math.cos((axialTilt * Math.PI) / 180) * 24}
@@ -1325,8 +1386,9 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
                   stroke="#F3B8B8"
                   strokeWidth="2.2"
                 />
+                <text x={Math.sin((axialTilt * Math.PI) / 180) * 27} y={-Math.cos((axialTilt * Math.PI) / 180) * 25} fill="#F3B8B8" fontSize="8.5" fontWeight="bold">B</text>
               </g>
-              <text x="180" y="215" textAnchor="middle" fill="#F6CD91" fontSize="11" fontFamily="monospace">
+              <text x="180" y="218" textAnchor="middle" fill="#F6CD91" fontSize="11" fontFamily="monospace">
                 Độ nghiêng trục: {axialTilt.toFixed(1)}° · Xích vĩ Mặt Trời δ = {declDeg.toFixed(1)}°
               </text>
             </svg>

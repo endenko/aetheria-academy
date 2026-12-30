@@ -142,4 +142,34 @@ describe("Aetheria Platform Catalog, Formula Engine, Curriculum & Assessment Eng
       expect(res.output.metrics.length).toBeGreaterThanOrEqual(2);
     }
   });
+
+  it("Zero dead cross-links across simulations, lessons, chapters and quizzes + unsolved drag_drop", () => {
+    const formulaSlugs = new Set(FORMULA_LIBRARY.map((f) => f.slug));
+    const lessonSlugs = new Set(LESSONS.map((l) => l.slug));
+    const quizIds = new Set(QUIZ_BANK.map((q) => q.id));
+
+    for (const sim of SIMULATION_CATALOG) {
+      for (const fs of sim.formulaSlugs) {
+        expect(formulaSlugs.has(fs), `Simulation ${sim.slug} formula ${fs} must exist`).toBe(true);
+      }
+    }
+    for (const les of LESSONS) {
+      expect(quizIds.has(les.quizId), `Lesson ${les.slug} quizId ${les.quizId} must exist`).toBe(true);
+      for (const fs of les.formulaSlugs) {
+        expect(formulaSlugs.has(fs), `Lesson ${les.slug} formula ${fs} must exist`).toBe(true);
+      }
+    }
+    for (const ch of CHAPTERS) {
+      for (const ls of ch.lessonSlugs) {
+        expect(lessonSlugs.has(ls), `Chapter ${ch.slug} lesson ${ls} must exist`).toBe(true);
+      }
+    }
+    for (const quiz of QUIZ_BANK) {
+      for (const q of quiz.questions) {
+        if (q.type === "drag_drop" && q.dragItems && q.correctOrder) {
+          expect(q.dragItems.join("|")).not.toBe(q.correctOrder.join("|"));
+        }
+      }
+    }
+  });
 });

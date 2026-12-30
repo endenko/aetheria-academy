@@ -42,20 +42,44 @@ export default function PracticePage() {
   );
 
   const checkOne = (q: QuizQuestion) => {
-    const res =
-      q.type === "numeric_input"
-        ? gradeQuestion(q, {
-            questionId: q.id,
-            numericAnswer: Number((numInputs[q.id] ?? "").replace(",", ".")),
-          })
-        : gradeQuestion(q, {
-            questionId: q.id,
-            selectedIndex: choiceInputs[q.id],
-          });
-    setFeedback((prev) => ({
-      ...prev,
-      [q.id]: { ok: res.correct, msg: res.feedbackVi },
-    }));
+    if (q.type === "numeric_input") {
+      const raw = (numInputs[q.id] ?? "").trim();
+      const parsed = Number(raw.replace(",", "."));
+      if (!raw || !Number.isFinite(parsed)) {
+        setFeedback((prev) => ({
+          ...prev,
+          [q.id]: { ok: false, msg: "Vui lòng nhập một đáp số hợp lệ trước khi kiểm tra." },
+        }));
+        return;
+      }
+      const res = gradeQuestion(q, { questionId: q.id, numericAnswer: parsed });
+      setFeedback((prev) => ({ ...prev, [q.id]: { ok: res.correct, msg: res.feedbackVi } }));
+      if (res.correct) {
+        fetch("/api/profile", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ awardActivityKey: `practice:${q.id}`, xpAmount: q.xpValue }),
+        }).catch(() => {});
+      }
+      return;
+    }
+
+    if (choiceInputs[q.id] === undefined) {
+      setFeedback((prev) => ({
+        ...prev,
+        [q.id]: { ok: false, msg: "Vui lòng chọn một phương án trước khi kiểm tra." },
+      }));
+      return;
+    }
+    const res = gradeQuestion(q, { questionId: q.id, selectedIndex: choiceInputs[q.id] });
+    setFeedback((prev) => ({ ...prev, [q.id]: { ok: res.correct, msg: res.feedbackVi } }));
+    if (res.correct) {
+      fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ awardActivityKey: `practice:${q.id}`, xpAmount: q.xpValue }),
+      }).catch(() => {});
+    }
   };
 
   return (

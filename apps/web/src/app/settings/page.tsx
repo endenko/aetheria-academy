@@ -26,6 +26,14 @@ export default function SettingsPage() {
       .catch(() => {});
   }, []);
 
+  const applyPrefsToDocument = (p: { reducedMotion: boolean; highContrast: boolean; fontScale: number }) => {
+    document.documentElement.style.fontSize = `${Math.round(16 * p.fontScale)}px`;
+    if (p.reducedMotion) document.documentElement.setAttribute("data-reduced-motion", "true");
+    else document.documentElement.removeAttribute("data-reduced-motion");
+    if (p.highContrast) document.documentElement.setAttribute("data-high-contrast", "true");
+    else document.documentElement.removeAttribute("data-high-contrast");
+  };
+
   const save = async () => {
     await fetch("/api/profile", {
       method: "PATCH",
@@ -34,7 +42,7 @@ export default function SettingsPage() {
         preferences: { reducedMotion, lowPerformanceMode, highContrast, fontScale, soundEffects },
       }),
     });
-    document.documentElement.style.fontSize = `${Math.round(16 * fontScale)}px`;
+    applyPrefsToDocument({ reducedMotion, highContrast, fontScale });
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   };
@@ -46,7 +54,7 @@ export default function SettingsPage() {
         <label className="flex items-center justify-between p-3 rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40">
           <div>
             <div className="font-semibold text-sm text-[#243447]">Giảm chuyển động (Reduced Motion)</div>
-            <div className="text-xs text-[#5A4636]">Tắt các hiệu ứng lơ lửng và chuyển cảnh trang trí.</div>
+            <div className="text-xs text-[#5A4636]">Tắt các hiệu ứng lơ lửng và chuyển cảnh trang trí trên toàn trang.</div>
           </div>
           <input type="checkbox" checked={reducedMotion} onChange={(e) => setReducedMotion(e.target.checked)} />
         </label>
@@ -62,9 +70,17 @@ export default function SettingsPage() {
         <label className="flex items-center justify-between p-3 rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40">
           <div>
             <div className="font-semibold text-sm text-[#243447]">Tăng tương phản chữ & viền</div>
-            <div className="text-xs text-[#5A4636]">Hỗ trợ đọc rõ công thức và bảng số liệu hơn.</div>
+            <div className="text-xs text-[#5A4636]">Hỗ trợ đọc rõ công thức và bảng số liệu hơn (áp dụng ngay).</div>
           </div>
           <input type="checkbox" checked={highContrast} onChange={(e) => setHighContrast(e.target.checked)} />
+        </label>
+
+        <label className="flex items-center justify-between p-3 rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40">
+          <div>
+            <div className="font-semibold text-sm text-[#243447]">Âm thanh phản hồi thí nghiệm</div>
+            <div className="text-xs text-[#5A4636]">Bật hoặc tắt hiệu ứng âm thanh nhẹ khi hoàn thành thử thách.</div>
+          </div>
+          <input type="checkbox" checked={soundEffects} onChange={(e) => setSoundEffects(e.target.checked)} />
         </label>
 
         <label className="block p-3 rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40">

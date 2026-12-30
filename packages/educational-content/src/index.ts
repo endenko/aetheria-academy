@@ -50,7 +50,7 @@ export const CHAPTERS: ChapterDefinition[] = [
     subject: "physics",
     grades: [10],
     summaryVi: "Mô hình hóa chuyển động thẳng, rơi tự do trong chân không và quỹ đạo parabol của vật ném xiên.",
-    lessonSlugs: ["su-roi-tu-do", "chuyen-dong-nem-xien"],
+    lessonSlugs: ["su-roi-tu-do"],
     simulationSlugs: ["free-fall", "projectile-motion", "uniform-linear-motion", "uniformly-accelerated-motion"],
   },
   {

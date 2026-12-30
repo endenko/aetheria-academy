@@ -109,8 +109,8 @@ export function HeroPendulumLab() {
       <div className="relative rounded-2xl overflow-hidden border border-[#C99A43]/50 bg-gradient-to-b from-[#1A293B] via-[#283E56] to-[#F4E4C1]">
         <svg viewBox="0 0 420 265" className="w-full h-auto block" role="img" aria-label="Bàn thí nghiệm con lắc cổ điển">
           <defs>
-            <marker id="heroVelArrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-              <polygon points="0 0, 7 3.5, 0 7" fill="#A9D9EE" />
+            <marker id="heroVelArrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+              <polygon points="0 0, 10 4, 0 8" fill="#A9D9EE" />
             </marker>
           </defs>
 

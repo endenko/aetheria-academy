@@ -84,15 +84,18 @@ export default function ProgressPage() {
             <p className="text-sm text-[#5A4636]">Em chưa hoàn thành bài kiểm tra nào. Hãy thử làm một đề kiểm tra ngay!</p>
           ) : (
             <div className="space-y-2.5">
-              {attempts.map((a) => (
-                <div key={a.id} className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40 p-3 flex items-center justify-between">
-                  <div>
-                    <div className="font-semibold text-sm text-[#243447]">{a.quizId}</div>
-                    <div className="text-xs text-[#74513C]">{new Date(a.createdAt).toLocaleDateString("vi-VN")}</div>
+              {attempts.map((a) => {
+                const quizInfo = QUIZ_BANK.find((q) => q.id === a.quizId);
+                return (
+                  <div key={a.id} className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40 p-3 flex items-center justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-sm text-[#243447]">{quizInfo?.titleVi ?? a.quizId}</div>
+                      <div className="text-xs text-[#74513C]">{new Date(a.createdAt).toLocaleDateString("vi-VN")}</div>
+                    </div>
+                    <ProgressRing percent={a.scorePercent} size={52} />
                   </div>
-                  <ProgressRing percent={a.scorePercent} size={52} />
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
           <Link href="/practice" className="block">

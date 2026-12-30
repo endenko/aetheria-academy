@@ -14,7 +14,9 @@ export default async function ChapterDetailPage({ params }: { params: Promise<{ 
   const chapter = getChapterBySlug(slug);
   if (!chapter) notFound();
 
-  const lessons = LESSONS.filter((l) => chapter.lessonSlugs.includes(l.slug));
+  const lessons = LESSONS.filter(
+    (l) => l.chapterSlug === chapter.slug || chapter.lessonSlugs.includes(l.slug)
+  );
   const sims = chapter.simulationSlugs
     .map((s) => getSimulationBySlug(s))
     .filter((x): x is NonNullable<typeof x> => Boolean(x));

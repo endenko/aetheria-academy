@@ -21,6 +21,7 @@ export default function QuizDetailPage({ params }: { params: Promise<{ id: strin
   const { id } = use(params);
   const quiz = getQuizById(id);
   const [answers, setAnswers] = useState<Record<string, SubmittedAnswer>>({});
+  const [rawNumInputs, setRawNumInputs] = useState<Record<string, string>>({});
   const [report, setReport] = useState<QuizGradeReport | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -148,8 +149,16 @@ export default function QuizDetailPage({ params }: { params: Promise<{ id: strin
                   <input
                     type="number"
                     step="any"
-                    value={cur.numericAnswer ?? ""}
-                    onChange={(e) => updateAns(q.id, { numericAnswer: Number(e.target.value) })}
+                    value={rawNumInputs[q.id] ?? (cur.numericAnswer !== undefined ? String(cur.numericAnswer) : "")}
+                    onChange={(e) => {
+                      const txt = e.target.value;
+                      setRawNumInputs((prev) => ({ ...prev, [q.id]: txt }));
+                      const trimmed = txt.trim();
+                      const parsed = Number(trimmed.replace(",", "."));
+                      updateAns(q.id, {
+                        numericAnswer: trimmed !== "" && Number.isFinite(parsed) ? parsed : undefined,
+                      });
+                    }}
                     placeholder="Nhập giá trị số..."
                     className="w-48 rounded-xl border border-[#C99A43] bg-[#FFF8E7] px-3.5 py-2.5 font-mono text-base"
                   />

@@ -20,7 +20,7 @@ const PRESENTATION_DECKS = [
   { slug: "newton-first-law", title: "Định luật I Newton", latex: "\\sum \\vec{F} = 0 \\implies \\vec{v} = \\text{const}", defaultQ: "Nếu mặt sàn không có ma sát, chiếc xe đang chuyển động sẽ ra sao?" },
   { slug: "free-fall", title: "Rơi tự do (Chân không)", latex: "v = v_0 + gt, \\quad s = v_0 t + \\frac{1}{2}gt^2", defaultQ: "Trong ống chân không, bi sắt và lông vũ thả cùng lúc thì vật nào chạm đất trước?" },
   { slug: "simple-pendulum", title: "Con lắc đơn", latex: "T = 2\\pi\\sqrt{\\frac{l}{g}}", defaultQ: "Để chu kỳ con lắc đơn tăng gấp đôi, cần tăng chiều dài dây lên mấy lần?" },
-  { slug: "ohm-law", title: "Định luật Ohm & Mạch điện", latex: "I = \\frac{U}{R_{\\text{tđ}}}, \\quad P = U \\cdot I", defaultQ: "Mắc thêm một điện trở song song vào mạch sẽ làm dòng mạch chính tăng hay giảm?" },
+  { slug: "ohm-law", title: "Định luật Ohm & Mạch điện", latex: "I = \\frac{U}{R_{\\text{eq}}}, \\quad P = U \\cdot I", defaultQ: "Mắc thêm một điện trở song song vào mạch sẽ làm dòng mạch chính tăng hay giảm?" },
   { slug: "ph-scale", title: "Thang pH & Chỉ thị màu", latex: "\\text{pH} = -\\log_{10}[\\text{H}^+]", defaultQ: "Khi giảm pH từ 5 xuống 3, nồng độ ion H⁺ tăng lên bao nhiêu lần?" },
   { slug: "quadratic-function", title: "Hàm số bậc hai Parabol", latex: "y = ax^2 + bx + c \\quad (a \\neq 0)", defaultQ: "Khi hệ số a đổi từ dương sang âm, bề lõm parabol thay đổi như thế nào?" },
   { slug: "pythagorean-theorem", title: "Định lý Pythagoras", latex: "a^2 + b^2 = c^2", defaultQ: "Tam giác vuông có hai cạnh góc vuông 6 cm và 8 cm thì cạnh huyền dài bao nhiêu?" },

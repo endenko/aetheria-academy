@@ -146,12 +146,15 @@ export function Newton1Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
           setTickCount((c) => c + 1);
         }}
         onSpeedChange={setSpeed}
-        onSave={() =>
-          onSaveRequest?.({
-            parameters: { mass, initialVelocity, frictionCoeff, appliedForce, scenario },
-            results: res,
-            csv: engineRef.current.getRecorder().exportCSV(),
-          })
+        onSave={
+          onSaveRequest
+            ? () =>
+                onSaveRequest({
+                  parameters: { mass, initialVelocity, frictionCoeff, appliedForce, scenario },
+                  results: res,
+                  csv: engineRef.current.getRecorder().exportCSV(),
+                })
+            : undefined
         }
         extraToggles={
           <button
@@ -170,11 +173,11 @@ export function Newton1Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
       <div className="rounded-2xl border border-[#C99A43]/60 bg-gradient-to-b from-[#F4E4C1]/60 to-[#FFF8E7] overflow-hidden">
         <svg viewBox="0 0 640 215" className="w-full h-auto block" role="img" aria-label="Mô phỏng Định luật I Newton">
           <defs>
-            <marker id="n1ArrowGreen" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-              <polygon points="0 0, 7 3.5, 0 7" fill="#426B57" />
+            <marker id="n1ArrowGreen" markerWidth="12" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+              <polygon points="0 0, 12 5, 0 10" fill="#426B57" />
             </marker>
-            <marker id="n1ArrowRed" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-              <polygon points="0 0, 7 3.5, 0 7" fill="#8C3B47" />
+            <marker id="n1ArrowRed" markerWidth="12" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+              <polygon points="0 0, 12 5, 0 10" fill="#8C3B47" />
             </marker>
           </defs>
           <rect x="0" y="162" width="640" height="53" fill={frictionCoeff > 0 ? "#8C674E" : "#B8D8E8"} />
@@ -370,12 +373,15 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
           setTick((t) => t + 1);
         }}
         onSpeedChange={setSpeed}
-        onSave={() =>
-          onSaveRequest?.({
-            parameters: { massA, appliedForceA, massB, appliedForceB, frictionCoeff },
-            results: res,
-            csv: engineRef.current.getRecorder().exportCSV(),
-          })
+        onSave={
+          onSaveRequest
+            ? () =>
+                onSaveRequest({
+                  parameters: { massA, appliedForceA, massB, appliedForceB, frictionCoeff },
+                  results: res,
+                  csv: engineRef.current.getRecorder().exportCSV(),
+                })
+            : undefined
         }
         extraToggles={
           <button
@@ -393,11 +399,11 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
       <div className="rounded-2xl border border-[#C99A43]/60 bg-[#FFF8E7] overflow-hidden">
         <svg viewBox="0 0 640 245" className="w-full h-auto block" role="img" aria-label="Mô phỏng Định luật II Newton">
           <defs>
-            <marker id="n2ArrowGreen" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-              <polygon points="0 0, 7 3.5, 0 7" fill="#426B57" />
+            <marker id="n2ArrowGreen" markerWidth="12" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+              <polygon points="0 0, 12 5, 0 10" fill="#426B57" />
             </marker>
-            <marker id="n2ArrowRed" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-              <polygon points="0 0, 7 3.5, 0 7" fill="#8C3B47" />
+            <marker id="n2ArrowRed" markerWidth="12" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+              <polygon points="0 0, 12 5, 0 10" fill="#8C3B47" />
             </marker>
           </defs>
           <rect x="0" y="96" width="640" height="14" fill="#74513C" />
@@ -642,14 +648,14 @@ export function Newton3Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
           setTick((t) => t + 1);
         }}
         onSpeedChange={setSpeed}
-        onSave={() => onSaveRequest?.({ parameters: { scene, massA, massB, pushForce }, results: res, csv: engineRef.current.getRecorder().exportCSV() })}
+        onSave={onSaveRequest ? () => onSaveRequest({ parameters: { scene, massA, massB, pushForce }, results: res, csv: engineRef.current.getRecorder().exportCSV() }) : undefined}
       />
 
       <div className="rounded-2xl border border-[#C99A43]/60 bg-[#FFF8E7] overflow-hidden">
         <svg viewBox="0 0 640 205" className="w-full h-auto block" role="img" aria-label="Mô phỏng Định luật III Newton">
           <defs>
-            <marker id="n3ArrowRed" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-              <polygon points="0 0, 7 3.5, 0 7" fill="#8C3B47" />
+            <marker id="n3ArrowRed" markerWidth="12" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+              <polygon points="0 0, 12 5, 0 10" fill="#8C3B47" />
             </marker>
           </defs>
           <rect x="0" y="154" width="640" height="51" fill={scene === "boat-step" ? "#A9D9EE" : scene === "rocket" ? "#1E2D3D" : "#D6C4A3"} />
@@ -823,7 +829,7 @@ export function FreeFallSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
           setTick((t) => t + 1);
         }}
         onSpeedChange={setSpeed}
-        onSave={() => onSaveRequest?.({ parameters: { height, gravity, airResistance, objectA, objectB }, results: res, csv: engineRef.current.getRecorder().exportCSV() })}
+        onSave={onSaveRequest ? () => onSaveRequest({ parameters: { height, gravity, airResistance, objectA, objectB }, results: res, csv: engineRef.current.getRecorder().exportCSV() }) : undefined}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -942,7 +948,7 @@ export function PendulumSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
           setTick((t) => t + 1);
         }}
         onSpeedChange={setSpeed}
-        onSave={() => onSaveRequest?.({ parameters: { length, mass, initialAngleDeg, gravity, damping }, results: res, csv: engineRef.current.getRecorder().exportCSV() })}
+        onSave={onSaveRequest ? () => onSaveRequest({ parameters: { length, mass, initialAngleDeg, gravity, damping }, results: res, csv: engineRef.current.getRecorder().exportCSV() }) : undefined}
       />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-6 rounded-2xl border border-[#C99A43]/60 bg-[#243447] p-3">
@@ -1047,7 +1053,7 @@ export function ProjectileSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
           setTick((t) => t + 1);
         }}
         onSpeedChange={setSpeed}
-        onSave={() => onSaveRequest?.({ parameters: { initialSpeed, launchAngleDeg, initialHeight, gravity, dragCoeff }, results: res, csv: engineRef.current.getRecorder().exportCSV() })}
+        onSave={onSaveRequest ? () => onSaveRequest({ parameters: { initialSpeed, launchAngleDeg, initialHeight, gravity, dragCoeff }, results: res, csv: engineRef.current.getRecorder().exportCSV() }) : undefined}
       />
 
       <div className="rounded-2xl border border-[#C99A43]/60 bg-gradient-to-b from-[#EEF7FB] to-[#FFF8E7] overflow-hidden">
@@ -1104,6 +1110,7 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
   const [resistance, setResistance] = useState(6);
   const [resistance2, setResistance2] = useState(6);
   const [circuitMode, setCircuitMode] = useState<"single" | "series" | "parallel">("single");
+  const [speed, setSpeed] = useState(1);
   const [running, setRunning] = useState(true);
   const [tick, setTick] = useState(0);
 
@@ -1122,7 +1129,7 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
     let last = performance.now();
     const loop = (now: number) => {
       if (!document.hidden && running) {
-        runnerRef.current.advance((now - last) / 1000, 1, (dt) => engineRef.current.step(dt));
+        runnerRef.current.advance((now - last) / 1000, speed, (dt) => engineRef.current.step(dt));
         setTick((t) => t + 1);
       }
       last = now;
@@ -1130,7 +1137,7 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [running]);
+  }, [running, speed]);
 
   useEffect(() => {
     telemetryRef.current?.({ voltage, resistance, resistance2, circuitMode }, engineRef.current.getResults());
@@ -1163,7 +1170,7 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
 
       <ExperimentToolbar
         running={running}
-        speed={1}
+        speed={speed}
         onToggleRun={() => setRunning((r) => !r)}
         onReset={() => {
           engineRef.current.reset();
@@ -1173,8 +1180,12 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
           engineRef.current.step(0.1);
           setTick((t) => t + 1);
         }}
-        onSpeedChange={() => {}}
-        onSave={() => onSaveRequest?.({ parameters: { voltage, resistance, resistance2, circuitMode }, results: res, csv: engineRef.current.getRecorder().exportCSV() })}
+        onSpeedChange={setSpeed}
+        onSave={
+          onSaveRequest
+            ? () => onSaveRequest({ parameters: { voltage, resistance, resistance2, circuitMode }, results: res, csv: engineRef.current.getRecorder().exportCSV() })
+            : undefined
+        }
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -1297,9 +1308,9 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
             <MathFormula
               latex={
                 circuitMode === "series"
-                  ? "R_{\\text{tđ}} = R_1 + R_2, \\quad U = U_1 + U_2"
+                  ? "R_{\\text{eq}} = R_1 + R_2, \\quad U = U_1 + U_2"
                   : circuitMode === "parallel"
-                  ? "\\frac{1}{R_{\\text{tđ}}} = \\frac{1}{R_1} + \\frac{1}{R_2}, \\quad I = I_1 + I_2"
+                  ? "\\frac{1}{R_{\\text{eq}}} = \\frac{1}{R_1} + \\frac{1}{R_2}, \\quad I = I_1 + I_2"
                   : "I = \\frac{U}{R}, \\quad P = U \\cdot I"
               }
               displayMode
@@ -1761,6 +1772,7 @@ export function ParametricPhysicsSim({
 }: SimCallbacks & { slug: string }) {
   const [params, setParams] = useState<Record<string, number>>(() => evaluateParametricPhysics(slug).params);
   const [t, setT] = useState(2);
+  const [speed, setSpeed] = useState(1);
   const [running, setRunning] = useState(true);
   const telemetryRef = useRef(onTelemetry);
   telemetryRef.current = onTelemetry;
@@ -1775,14 +1787,14 @@ export function ParametricPhysicsSim({
     let last = performance.now();
     const loop = (now: number) => {
       if (!document.hidden && running) {
-        setT((prev) => (prev + (now - last) / 1000) % 10);
+        setT((prev) => (prev + ((now - last) / 1000) * speed) % 10);
       }
       last = now;
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [running]);
+  }, [running, speed]);
 
   const { spec, output } = evaluateParametricPhysics(slug, params, t);
 
@@ -1794,7 +1806,7 @@ export function ParametricPhysicsSim({
     <div className="space-y-4">
       <ExperimentToolbar
         running={running}
-        speed={1}
+        speed={speed}
         onToggleRun={() => setRunning((r) => !r)}
         onReset={() => {
           setRunning(false);
@@ -1802,13 +1814,16 @@ export function ParametricPhysicsSim({
           setT(2);
         }}
         onStep={() => setT((prev) => Number((prev + 0.5).toFixed(2)))}
-        onSpeedChange={() => {}}
-        onSave={() =>
-          onSaveRequest?.({
-            parameters: params,
-            results: { [output.primaryLabelVi]: output.primaryValue },
-            csv: `t,output\n${t.toFixed(2)},${output.primaryValue}`,
-          })
+        onSpeedChange={setSpeed}
+        onSave={
+          onSaveRequest
+            ? () =>
+                onSaveRequest({
+                  parameters: params,
+                  results: { [output.primaryLabelVi]: output.primaryValue },
+                  csv: `t,output\n${t.toFixed(2)},${output.primaryValue}`,
+                })
+            : undefined
         }
       />
 

@@ -56,7 +56,7 @@ export const PARAMETRIC_CHEMISTRY_MODELS: Record<string, ParametricChemistrySpec
   "mole-molar-mass": {
     slug: "mole-molar-mass",
     titleVi: "Mol, Khối lượng Mol & Thể tích Khí chuẩn",
-    formulaLatex: "n = \\frac{m}{M}, \\quad V_{\\text{ĐKC}} = 24.79\\cdot n",
+    formulaLatex: "n = \\frac{m}{M}, \\quad V_{\\text{STP}} = 24.79\\cdot n",
     visualKind: "solution",
     parameters: [
       { key: "m", labelVi: "Khối lượng mẫu chất", symbol: "m", unit: "g", min: 1, max: 200, step: 1, defaultValue: 36, descriptionVi: "Khối lượng cân đo" },
@@ -130,7 +130,7 @@ export const PARAMETRIC_CHEMISTRY_MODELS: Record<string, ParametricChemistrySpec
   "states-of-matter": {
     slug: "states-of-matter",
     titleVi: "Ba Trạng thái Vật chất: Rắn – Lỏng – Khí",
-    formulaLatex: "E_{\\text{nhiệt}} \\propto T(\\text{K})",
+    formulaLatex: "E_{\\text{th}} \\propto T(\\text{K})",
     visualKind: "particles",
     parameters: [
       { key: "tempC", labelVi: "Nhiệt độ (Nước)", symbol: "t", unit: "°C", min: -40, max: 150, step: 5, defaultValue: 25, descriptionVi: "< 0°C Rắn, 0–100°C Lỏng, > 100°C Khí" },
@@ -175,7 +175,7 @@ export const PARAMETRIC_CHEMISTRY_MODELS: Record<string, ParametricChemistrySpec
   "reaction-enthalpy": {
     slug: "reaction-enthalpy",
     titleVi: "Năng lượng Phản ứng — Tỏa nhiệt & Thu nhiệt",
-    formulaLatex: "\\Delta_r H^\\circ = \\sum H_{\\text{sản phẩm}} - \\sum H_{\\text{tham gia}}",
+    formulaLatex: "\\Delta_r H^\\circ = \\sum H_{\\text{prod}} - \\sum H_{\\text{react}}",
     visualKind: "enthalpy",
     parameters: [
       { key: "hReact", labelVi: "Năng lượng chất tham gia", symbol: "H_đ", unit: "kJ", min: 50, max: 500, step: 10, defaultValue: 300, descriptionVi: "Mức năng lượng ban đầu" },

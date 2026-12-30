@@ -189,10 +189,10 @@ export const QUIZ_BANK: QuizDefinition[] = [
         grade: 8,
         promptVi: "Sắp xếp các bước cân bằng phương trình hóa học theo thứ tự hợp lý:",
         dragItems: [
-          "Viết sơ đồ phản ứng gồm chất tham gia và sản phẩm",
-          "Đếm số nguyên tử mỗi nguyên tố ở hai vế",
           "Đặt hệ số tỉ lượng nguyên tối giản trước công thức",
+          "Viết sơ đồ phản ứng gồm chất tham gia và sản phẩm",
           "Kiểm tra lại sự bảo toàn nguyên tử ở cả hai vế",
+          "Đếm số nguyên tử mỗi nguyên tố ở hai vế",
         ],
         correctOrder: [
           "Viết sơ đồ phản ứng gồm chất tham gia và sản phẩm",

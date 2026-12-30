@@ -151,8 +151,8 @@ export function InteractiveFormulaPlayground({ formula }: { formula: FormulaDefi
 
   const evalResult = useMemo(() => evaluateFormula(formula, values, solveFor), [formula, values, solveFor]);
   const comparisonText = useMemo(
-    () => describeScenarioChange(formula, baseline, values),
-    [formula, baseline, values]
+    () => describeScenarioChange(formula, baseline, values, solveFor),
+    [formula, baseline, values, solveFor]
   );
 
   const selectedVar = formula.variables.find((v) => v.symbol === selectedSymbol);

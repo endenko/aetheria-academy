@@ -54,10 +54,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         if (active && d?.user) setUser(d.user);
       })
       .catch(() => {});
+    fetch("/api/profile")
+      .then((r) => r.json())
+      .then((d) => {
+        const p = d?.user?.preferences;
+        if (active && p) {
+          if (p.fontScale) document.documentElement.style.fontSize = `${Math.round(16 * Number(p.fontScale))}px`;
+          if (p.reducedMotion) document.documentElement.setAttribute("data-reduced-motion", "true");
+          else document.documentElement.removeAttribute("data-reduced-motion");
+          if (p.highContrast) document.documentElement.setAttribute("data-high-contrast", "true");
+          else document.documentElement.removeAttribute("data-high-contrast");
+        }
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, [pathname]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setExploreOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -117,7 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
 
             {/* Khám phá Dropdown */}
-            <div className="relative">
+            <div className="relative" onMouseLeave={() => setExploreOpen(false)}>
               <button
                 type="button"
                 aria-expanded={exploreOpen}
@@ -129,25 +153,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <ChevronDown className={`w-4 h-4 transition-transform ${exploreOpen ? "rotate-180" : ""}`} />
               </button>
               {exploreOpen && (
-                <div
-                  onMouseLeave={() => setExploreOpen(false)}
-                  className="absolute right-0 mt-2 w-80 rounded-2xl bg-[#FFFDF7] text-[#243447] border border-[#C99A43] shadow-xl p-2 grid grid-cols-1 gap-0.5 z-50"
-                >
-                  {EXPLORE_LINKS.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setExploreOpen(false)}
-                      className="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F4E4C1]/70 transition-colors"
-                    >
-                      <span>{link.label}</span>
-                      {link.badge && (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#C99A43]/25 text-[#8C3B47]">
-                          {link.badge}
-                        </span>
-                      )}
-                    </Link>
-                  ))}
+                <div className="absolute right-0 pt-2 w-80 z-50">
+                  <div className="rounded-2xl bg-[#FFFDF7] text-[#243447] border border-[#C99A43] shadow-xl p-2 grid grid-cols-1 gap-0.5">
+                    {EXPLORE_LINKS.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setExploreOpen(false)}
+                        className="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F4E4C1]/70 transition-colors"
+                      >
+                        <span>{link.label}</span>
+                        {link.badge && (
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#C99A43]/25 text-[#8C3B47]">
+                            {link.badge}
+                          </span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

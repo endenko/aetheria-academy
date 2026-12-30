@@ -154,15 +154,17 @@ export function evaluateFormula(
 export function describeScenarioChange(
   formula: FormulaDefinition,
   before: Record<string, number>,
-  after: Record<string, number>
+  after: Record<string, number>,
+  solveFor?: string
 ): string {
-  const resA = evaluateFormula(formula, before);
-  const resB = evaluateFormula(formula, after);
+  const target = solveFor || formula.primaryOutput;
+  const resA = evaluateFormula(formula, before, target);
+  const resB = evaluateFormula(formula, after, target);
   if (!resA.valid || !resB.valid || resA.value === null || resB.value === null) {
     return "Chưa thể so sánh do một trong hai kịch bản vi phạm điều kiện miền xác định.";
   }
   const changedVars = formula.variables.filter(
-    (v) => v.symbol !== formula.primaryOutput && before[v.symbol] !== after[v.symbol]
+    (v) => v.symbol !== target && before[v.symbol] !== after[v.symbol]
   );
   if (changedVars.length === 0) {
     return "Hai kịch bản có cùng thông số đầu vào nên cho cùng kết quả.";
@@ -180,7 +182,7 @@ export function describeScenarioChange(
         : `thay đổi ${Number(ratio.toFixed(2))} lần`
       : `thay đổi từ ${resA.value} thành ${resB.value}`;
 
-  return `Khi thay đổi ${desc}, kết quả ${formula.primaryOutput} ${ratioText} (từ ${resA.value} thành ${resB.value} ${resB.unit}).`;
+  return `Khi thay đổi ${desc}, kết quả ${target} ${ratioText} (từ ${resA.value} thành ${resB.value} ${resB.unit}).`;
 }
 
 /* ============================================================================

@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { getSimulationBySlug } from "@aetheria/simulation-core";
 import { AcademyButton, AcademyCard } from "@aetheria/ui";
 import { Download, Trash2 } from "lucide-react";
 
@@ -92,8 +93,17 @@ export default function ExperimentsPage() {
                 ))}
               </div>
             </div>
-            <Link href={`/simulations/${exp.simulationId}`} className="block">
-              <AcademyButton variant="secondary" className="w-full">Mở lại trong Phòng thí nghiệm</AcademyButton>
+            <Link
+              href={
+                getSimulationBySlug(exp.simulationId)
+                  ? `/simulations/${exp.simulationId}`
+                  : `/formulas/${exp.simulationId}`
+              }
+              className="block"
+            >
+              <AcademyButton variant="secondary" className="w-full">
+                {getSimulationBySlug(exp.simulationId) ? "Mở lại trong Phòng thí nghiệm" : "Mở lại trong Sân chơi Công thức"}
+              </AcademyButton>
             </Link>
           </AcademyCard>
         ))}

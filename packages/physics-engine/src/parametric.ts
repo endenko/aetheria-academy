@@ -118,7 +118,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "hookes-law-spring": {
     slug: "hookes-law-spring",
-    formulaLatex: "F_{\\text{đh}} = k \\cdot |\\Delta l|, \\quad E_t = \\frac{1}{2}k(\\Delta l)^2",
+    formulaLatex: "F_{el} = k \\cdot |\\Delta l|, \\quad E_t = \\frac{1}{2}k(\\Delta l)^2",
     visualKind: "spring",
     parameters: [
       { key: "k", labelVi: "Độ cứng lò xo", symbol: "k", unit: "N/m", min: 10, max: 500, step: 10, defaultValue: 100, descriptionVi: "Hệ số đàn hồi" },
@@ -201,7 +201,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "pulley-system": {
     slug: "pulley-system",
-    formulaLatex: "F = \\frac{P}{n}, \\quad s_{\\text{kéo}} = n \\cdot h",
+    formulaLatex: "F = \\frac{P}{n}, \\quad s = n \\cdot h",
     visualKind: "pulley",
     parameters: [
       { key: "mass", labelVi: "Khối lượng vật nâng", symbol: "m", unit: "kg", min: 5, max: 100, step: 5, defaultValue: 20, descriptionVi: "Trọng lượng P = m·g" },
@@ -228,7 +228,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "pressure-solids-fluids": {
     slug: "pressure-solids-fluids",
-    formulaLatex: "p = \\frac{F}{S}, \\quad p_{\\text{lỏng}} = \\rho g h",
+    formulaLatex: "p = \\frac{F}{S}, \\quad p_{\\text{fluid}} = \\rho g h",
     visualKind: "pressure",
     parameters: [
       { key: "F", labelVi: "Áp lực vuông góc", symbol: "F", unit: "N", min: 10, max: 1000, step: 10, defaultValue: 200, descriptionVi: "Lực ép lên bề mặt" },
@@ -253,7 +253,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "archimedes-buoyancy": {
     slug: "archimedes-buoyancy",
-    formulaLatex: "F_A = \\rho_{\\text{lỏng}} \\cdot g \\cdot V_{\\text{chìm}}",
+    formulaLatex: "F_A = \\rho_{\\text{fluid}} \\cdot g \\cdot V_{\\text{sub}}",
     visualKind: "buoyancy-tank",
     parameters: [
       { key: "rhoFluid", labelVi: "Khối lượng riêng lỏng", symbol: "ρ", unit: "kg/m³", min: 600, max: 1400, step: 20, defaultValue: 1000, descriptionVi: "Nước = 1000, Nước biển ~1030" },
@@ -361,7 +361,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "energy-conservation": {
     slug: "energy-conservation",
-    formulaLatex: "W = W_{\\text{đ}} + W_t = \\frac{1}{2}mv^2 + mgh = \\text{const}",
+    formulaLatex: "W = W_k + W_p = \\frac{1}{2}mv^2 + mgh = \\text{const}",
     visualKind: "energy-bar",
     parameters: [
       { key: "m", labelVi: "Khối lượng", symbol: "m", unit: "kg", min: 0.5, max: 20, step: 0.5, defaultValue: 2, descriptionVi: "Khối lượng vật trượt" },
@@ -594,7 +594,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "wave-interference": {
     slug: "wave-interference",
-    formulaLatex: "\\Delta d = d_2 - d_1 = k\\lambda \\text{ (Cực đại)}",
+    formulaLatex: "\\Delta d = d_2 - d_1 = k\\lambda \\quad (k \\in \\mathbb{Z})",
     visualKind: "wave",
     parameters: [
       { key: "lambda", labelVi: "Bước sóng", symbol: "λ", unit: "cm", min: 1, max: 10, step: 0.5, defaultValue: 4, descriptionVi: "Bước sóng hai nguồn kết hợp" },
@@ -621,7 +621,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "sound-waves": {
     slug: "sound-waves",
-    formulaLatex: "\\lambda = \\frac{v_{\\text{âm}}}{f} \\quad (v_{\\text{âm}} \\approx 340\\,\\text{m/s})",
+    formulaLatex: "\\lambda = \\frac{v_s}{f} \\quad (v_s \\approx 340\\,\\text{m/s})",
     visualKind: "wave",
     parameters: [
       { key: "f", labelVi: "Tần số âm thanh", symbol: "f", unit: "Hz", min: 50, max: 2000, step: 10, defaultValue: 440, descriptionVi: "Nốt La chuẩn A4 = 440 Hz" },
@@ -744,7 +744,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "prism-dispersion": {
     slug: "prism-dispersion",
-    formulaLatex: "n_{\\text{tím}} > n_{\\text{lam}} > n_{\\text{lục}} > n_{\\text{vàng}} > n_{\\text{đỏ}}",
+    formulaLatex: "n_{\\text{violet}} > n_{\\text{blue}} > n_{\\text{green}} > n_{\\text{yellow}} > n_{\\text{red}}",
     visualKind: "optics",
     parameters: [
       { key: "angleA", labelVi: "Góc chiết quang lăng kính", symbol: "A", unit: "°", min: 30, max: 70, step: 2, defaultValue: 60, descriptionVi: "Góc đỉnh lăng kính thủy tinh" },
@@ -768,7 +768,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "series-circuit": {
     slug: "series-circuit",
-    formulaLatex: "R_{\\text{tđ}} = R_1 + R_2, \\quad I = \\frac{U}{R_{\\text{tđ}}}",
+    formulaLatex: "R_{\\text{eq}} = R_1 + R_2, \\quad I = \\frac{U}{R_{\\text{eq}}}",
     visualKind: "circuit",
     parameters: [
       { key: "U", labelVi: "Hiệu điện thế nguồn", symbol: "U", unit: "V", min: 1, max: 36, step: 1, defaultValue: 12, descriptionVi: "Nguồn điện một chiều" },
@@ -794,7 +794,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "parallel-circuit": {
     slug: "parallel-circuit",
-    formulaLatex: "\\frac{1}{R_{\\text{tđ}}} = \\frac{1}{R_1} + \\frac{1}{R_2}, \\quad I = I_1 + I_2",
+    formulaLatex: "\\frac{1}{R_{\\text{eq}}} = \\frac{1}{R_1} + \\frac{1}{R_2}, \\quad I = I_1 + I_2",
     visualKind: "circuit",
     parameters: [
       { key: "U", labelVi: "Hiệu điện thế nguồn", symbol: "U", unit: "V", min: 1, max: 36, step: 1, defaultValue: 12, descriptionVi: "Áp bằng nhau trên mỗi nhánh" },
@@ -930,7 +930,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "phase-change": {
     slug: "phase-change",
-    formulaLatex: "Q_{\\text{nóng chảy}} = \\lambda m, \\quad Q_{\\text{hóa hơi}} = L m",
+    formulaLatex: "Q_{\\text{fusion}} = \\lambda m, \\quad Q_{\\text{vap}} = L m",
     visualKind: "thermal",
     parameters: [
       { key: "mass", labelVi: "Khối lượng nước đá", symbol: "m", unit: "kg", min: 0.1, max: 5, step: 0.1, defaultValue: 1, descriptionVi: "Ban đầu ở -10 °C" },
@@ -999,7 +999,7 @@ export const PARAMETRIC_PHYSICS_MODELS: Record<string, ParametricPhysicsSpec> = 
   },
   "photoelectric-effect": {
     slug: "photoelectric-effect",
-    formulaLatex: "\\frac{hc}{\\lambda} = A + E_{\\text{đ},\\max}",
+    formulaLatex: "\\frac{hc}{\\lambda} = A + E_{k,\\max}",
     visualKind: "photoelectric",
     parameters: [
       { key: "wavelengthNm", labelVi: "Bước sóng ánh sáng", symbol: "λ", unit: "nm", min: 180, max: 700, step: 10, defaultValue: 320, descriptionVi: "Tím ~400 nm, Tử ngoại < 380 nm" },

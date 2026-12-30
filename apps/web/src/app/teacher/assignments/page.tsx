@@ -1,6 +1,9 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { SIMULATION_CATALOG } from "@aetheria/simulation-core";
+import { LESSONS } from "@aetheria/educational-content";
+import { QUIZ_BANK } from "@aetheria/assessment-engine";
 import { AcademyButton, AcademyCard, ParchmentPanel } from "@aetheria/ui";
 
 export default function TeacherAssignmentsPage() {
@@ -56,14 +59,45 @@ export default function TeacherAssignmentsPage() {
             </select>
             <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tiêu đề bài tập..." className="w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] px-3.5 py-2.5 text-sm" />
             <div className="grid grid-cols-2 gap-2">
-              <select value={type} onChange={(e) => setType(e.target.value as "lesson" | "simulation" | "quiz")} className="rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-2.5 text-sm">
+              <select
+                value={type}
+                onChange={(e) => {
+                  const nextType = e.target.value as "lesson" | "simulation" | "quiz";
+                  setType(nextType);
+                  setTargetSlug(
+                    nextType === "simulation"
+                      ? SIMULATION_CATALOG[0].slug
+                      : nextType === "quiz"
+                      ? QUIZ_BANK[0].id
+                      : LESSONS[0].slug
+                  );
+                }}
+                className="rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-2.5 text-sm"
+              >
                 <option value="simulation">Mô phỏng</option>
                 <option value="lesson">Bài học</option>
                 <option value="quiz">Kiểm tra</option>
               </select>
               <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-2 text-sm" />
             </div>
-            <input value={targetSlug} onChange={(e) => setTargetSlug(e.target.value)} placeholder="Slug bài học / mô phỏng (vd: newton-second-law)" className="w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] px-3.5 py-2 font-mono text-xs" />
+            <select
+              aria-label="Chọn nội dung bài tập"
+              value={targetSlug}
+              onChange={(e) => setTargetSlug(e.target.value)}
+              className="w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] px-3 py-2.5 text-xs sm:text-sm"
+            >
+              {type === "simulation"
+                ? SIMULATION_CATALOG.map((s) => (
+                    <option key={s.id} value={s.slug}>[{s.id}] {s.titleVi}</option>
+                  ))
+                : type === "quiz"
+                ? QUIZ_BANK.map((q) => (
+                    <option key={q.id} value={q.id}>{q.titleVi}</option>
+                  ))
+                : LESSONS.slice(0, 60).map((l) => (
+                    <option key={l.id} value={l.slug}>Lớp {l.grade} — {l.titleVi}</option>
+                  ))}
+            </select>
             <textarea rows={3} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Hướng dẫn & yêu cầu báo cáo..." className="w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-3 text-sm" />
             <AcademyButton type="submit" variant="primary" className="w-full">Giao bài cho lớp</AcademyButton>
           </form>

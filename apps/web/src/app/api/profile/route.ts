@@ -4,11 +4,14 @@ import { awardXpOnce, readDb, sanitizeUser, writeDb } from "@/lib/db";
 import type { GradeLevel, SubjectId } from "@aetheria/shared-types";
 
 export async function GET() {
-  const user = await getCurrentUser();
+  const current = await getCurrentUser();
   const db = readDb();
-  const effectiveUserId = user.id === "guest" ? "usr-student-nguyen" : user.id;
+  const effectiveUserId = current.id === "guest" ? "usr-student-nguyen" : current.id;
+  const stored = db.users.find((u) => u.id === effectiveUserId);
+  const profile = stored ? sanitizeUser(stored) : current;
   return NextResponse.json({
-    user,
+    user: profile,
+    isDemoSession: current.id === "guest",
     experimentsCount: db.experiments.filter((e) => e.userId === effectiveUserId).length,
     notesCount: db.notes.filter((n) => n.userId === effectiveUserId).length,
     quizAttempts: db.quizAttempts.filter((q) => q.userId === effectiveUserId),
@@ -18,25 +21,10 @@ export async function GET() {
 export async function PATCH(req: Request) {
   const current = await getCurrentUser();
   const body = await req.json().catch(() => ({}));
-  if (current.role === "guest") {
-    return NextResponse.json({
-      user: {
-        ...current,
-        displayName: body.displayName ?? current.displayName,
-        grade: body.grade ?? current.grade,
-        favoriteSubjects: body.favoriteSubjects ?? current.favoriteSubjects,
-        learningGoalVi: body.learningGoalVi ?? current.learningGoalVi,
-        preferences: body.preferences ? { ...current.preferences, ...body.preferences } : current.preferences,
-        equippedRoomItems: body.equippedRoomItems
-          ? { ...current.equippedRoomItems, ...body.equippedRoomItems }
-          : current.equippedRoomItems,
-      },
-      guestMode: true,
-    });
-  }
+  const effectiveUserId = current.id === "guest" ? "usr-student-nguyen" : current.id;
 
   const db = readDb();
-  const user = db.users.find((u) => u.id === current.id);
+  const user = db.users.find((u) => u.id === effectiveUserId);
   if (!user) return NextResponse.json({ error: "Không tìm thấy hồ sơ." }, { status: 404 });
 
   if (typeof body.displayName === "string" && body.displayName.trim().length >= 2) {

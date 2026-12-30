@@ -55,6 +55,8 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
   const [snapshotA, setSnapshotA] = useState<{ params: Record<string, number | string | boolean>; results: Record<string, number | string | boolean> } | null>(null);
   const [snapshotB, setSnapshotB] = useState<{ params: Record<string, number | string | boolean>; results: Record<string, number | string | boolean> } | null>(null);
   const [examVerified, setExamVerified] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const initialParamSigRef = useRef<string | null>(null);
   const awardedKeysRef = useRef<Set<string>>(new Set());
 
   const awardXp = async (activityKey: string, xpAmount: number, toastMsg: string) => {
@@ -83,14 +85,14 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
   })();
 
   useEffect(() => {
-    if (challengePassed && entry.challenge) {
+    if (challengePassed && entry.challenge && (mode === "challenge" || hasInteracted)) {
       awardXp(
         `challenge:${entry.slug}`,
         entry.challenge.xpReward,
         `Hoàn thành thử thách (+${entry.challenge.xpReward} XP đã lưu vào hồ sơ)!`
       );
     }
-  }, [challengePassed, entry.challenge, entry.slug]);
+  }, [challengePassed, entry.challenge, entry.slug, mode, hasInteracted]);
 
   const STORY_BY_SUBJECT: Record<string, { era: string; scientist: string; scientistSlug: string; storyVi: string }> = {
     physics: {
@@ -181,6 +183,12 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
   const renderEngine = () => {
     const callbacks = {
       onTelemetry: (p: Record<string, number | string | boolean>, r: Record<string, number | string | boolean>) => {
+        const sig = JSON.stringify(p);
+        if (initialParamSigRef.current === null) {
+          initialParamSigRef.current = sig;
+        } else if (sig !== initialParamSigRef.current) {
+          setHasInteracted(true);
+        }
         setLatestParams(p);
         setLatestResults(r);
       },

@@ -17,6 +17,11 @@ export default function TutorPage() {
   const [subject, setSubject] = useState<SubjectId>("physics");
   const [mass, setMass] = useState(10);
   const [netForce, setNetForce] = useState(20);
+  const [phVal, setPhVal] = useState(3.0);
+  const [quadA, setQuadA] = useState(1);
+  const [quadB, setQuadB] = useState(-5);
+  const [quadC, setQuadC] = useState(6);
+  const [moonDay, setMoonDay] = useState(14.7);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<TutorMessage[]>([
@@ -36,6 +41,18 @@ export default function TutorPage() {
     setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", content: msg, timestamp: new Date().toISOString() }]);
     setLoading(true);
     try {
+      const ctxParams =
+        subject === "chemistry"
+          ? { ph: phVal }
+          : subject === "mathematics"
+          ? { a: quadA, b: quadB, c: quadC }
+          : subject === "astronomy"
+          ? { moonDay }
+          : { mass, netForce };
+      const ctxResults =
+        subject === "physics"
+          ? { acceleration: Number((netForce / Math.max(0.1, mass)).toFixed(3)) }
+          : {};
       const res = await fetch("/api/tutor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -44,9 +61,8 @@ export default function TutorPage() {
           context: {
             grade,
             subject,
-            lesson: "newton-second-law",
-            parameters: { mass, netForce },
-            results: { acceleration: Number((netForce / Math.max(0.1, mass)).toFixed(3)) },
+            parameters: ctxParams,
+            results: ctxResults,
             learningMode: "guided",
           },
         }),
@@ -88,8 +104,26 @@ export default function TutorPage() {
               <option value="astronomy">Thiên văn học</option>
             </select>
           </label>
-          <ParameterSlider label="Ngữ cảnh: Hợp lực F" symbol="F" value={netForce} min={0} max={100} step={2} unit="N" onChange={setNetForce} />
-          <ParameterSlider label="Ngữ cảnh: Khối lượng m" symbol="m" value={mass} min={1} max={50} step={1} unit="kg" onChange={setMass} />
+          {subject === "chemistry" ? (
+            <ParameterSlider label="Ngữ cảnh: Giá trị pH" symbol="pH" value={phVal} min={0} max={14} step={0.2} unit="" onChange={setPhVal} />
+          ) : subject === "mathematics" ? (
+            <>
+              <ParameterSlider label="Hệ số a" symbol="a" value={quadA} min={-4} max={4} step={0.5} onChange={setQuadA} />
+              <ParameterSlider label="Hệ số b" symbol="b" value={quadB} min={-8} max={8} step={1} onChange={setQuadB} />
+              <ParameterSlider label="Hệ số c" symbol="c" value={quadC} min={-8} max={8} step={1} onChange={setQuadC} />
+            </>
+          ) : subject === "astronomy" ? (
+            <ParameterSlider label="Ngày chu kỳ Mặt Trăng" symbol="d" value={moonDay} min={0} max={29.5} step={0.5} unit="ngày" onChange={setMoonDay} />
+          ) : subject === "physics" ? (
+            <>
+              <ParameterSlider label="Ngữ cảnh: Hợp lực F" symbol="F" value={netForce} min={0} max={100} step={2} unit="N" onChange={setNetForce} />
+              <ParameterSlider label="Ngữ cảnh: Khối lượng m" symbol="m" value={mass} min={1} max={50} step={1} unit="kg" onChange={setMass} />
+            </>
+          ) : (
+            <div className="rounded-xl bg-[#B8D8B2]/25 border border-[#426B57]/35 p-3 text-xs text-[#2E5240]">
+              Ngữ cảnh Sinh học: Tế bào nhân thực, Quang hợp & Di truyền Mendel (Aa × Aa).
+            </div>
+          )}
         </AcademyCard>
 
         <AcademyCard className="p-4 space-y-2">

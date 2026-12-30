@@ -199,15 +199,15 @@ export default function AcademyMapPage() {
             );
           })}
 
-          {/* Lumi glides smoothly near the hovered building */}
+          {/* Lumi glides smoothly above the roof of the hovered building (never overlaps title text) */}
           <div
-            className="absolute pointer-events-none transition-all duration-500 ease-out z-10 hidden sm:block"
+            className="absolute pointer-events-none transition-all duration-500 ease-out z-30 -translate-x-1/2 -translate-y-full hidden sm:block"
             style={{
-              left: `${Math.max(8, Math.min(88, hoveredBuilding.x - 8))}%`,
-              top: `${Math.max(10, Math.min(80, hoveredBuilding.y - 10))}%`,
+              left: `${Math.max(12, Math.min(88, hoveredBuilding.x))}%`,
+              top: `${Math.max(14, hoveredBuilding.y - 6)}%`,
             }}
           >
-            <CharacterAvatar character="lumi" state="Flying" size={62} />
+            <CharacterAvatar character="lumi" state="Flying" size={56} />
           </div>
         </div>
 
