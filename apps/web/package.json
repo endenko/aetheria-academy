@@ -1,0 +1,51 @@
+{
+  "name": "@aetheria/web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aetheria/animation-engine": "*",
+    "@aetheria/assessment-engine": "*",
+    "@aetheria/astronomy-engine": "*",
+    "@aetheria/biology-engine": "*",
+    "@aetheria/chemistry-engine": "*",
+    "@aetheria/design-system": "*",
+    "@aetheria/educational-content": "*",
+    "@aetheria/formula-engine": "*",
+    "@aetheria/mathematics-engine": "*",
+    "@aetheria/physics-engine": "*",
+    "@aetheria/shared-types": "*",
+    "@aetheria/simulation-core": "*",
+    "@aetheria/ui": "*",
+    "@aetheria/validation": "*",
+    "clsx": "^2.1.1",
+    "katex": "^0.16.21",
+    "lucide-react": "^0.487.0",
+    "mathjs": "^14.2.1",
+    "next": "^15.2.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^2.15.2",
+    "tailwind-merge": "^3.2.0",
+    "three": "^0.175.0",
+    "zod": "^3.24.2",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.3",
+    "@types/katex": "^0.16.7",
+    "@types/react": "^19.0.12",
+    "@types/react-dom": "^19.0.4",
+    "@types/three": "^0.175.0",
+    "eslint": "^9.24.0",
+    "eslint-config-next": "^15.2.4",
+    "tailwindcss": "^4.1.3",
+    "typescript": "^5.8.2"
+  }
+}

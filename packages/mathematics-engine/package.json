@@ -1,0 +1,12 @@
+{
+  "name": "@aetheria/mathematics-engine",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@aetheria/shared-types": "*",
+    "@aetheria/simulation-core": "*",
+    "mathjs": "^14.2.1"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "baseUrl": ".",
+    "paths": {
+      "@aetheria/shared-types": ["packages/shared-types/src/index.ts"],
+      "@aetheria/design-system": ["packages/design-system/src/index.ts"],
+      "@aetheria/simulation-core": ["packages/simulation-core/src/index.ts"],
+      "@aetheria/physics-engine": ["packages/physics-engine/src/index.ts"],
+      "@aetheria/chemistry-engine": ["packages/chemistry-engine/src/index.ts"],
+      "@aetheria/mathematics-engine": ["packages/mathematics-engine/src/index.ts"],
+      "@aetheria/biology-engine": ["packages/biology-engine/src/index.ts"],
+      "@aetheria/astronomy-engine": ["packages/astronomy-engine/src/index.ts"],
+      "@aetheria/formula-engine": ["packages/formula-engine/src/index.ts"],
+      "@aetheria/animation-engine": ["packages/animation-engine/src/index.ts"],
+      "@aetheria/assessment-engine": ["packages/assessment-engine/src/index.ts"],
+      "@aetheria/educational-content": ["packages/educational-content/src/index.ts"],
+      "@aetheria/validation": ["packages/validation/src/index.ts"],
+      "@aetheria/ui": ["packages/ui/src/index.ts"]
+    }
+  }
+}

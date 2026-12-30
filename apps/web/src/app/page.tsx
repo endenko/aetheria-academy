@@ -1,0 +1,418 @@
+import React from "react";
+import Link from "next/link";
+import {
+  AcademyButton,
+  AcademyCard,
+  CharacterAvatar,
+  FormulaCard,
+  ParchmentPanel,
+  SimulationCard,
+  SubjectCard,
+} from "@aetheria/ui";
+import { getCatalogStats, getMvpSimulations } from "@aetheria/simulation-core";
+import { FORMULA_LIBRARY } from "@aetheria/formula-engine";
+import { TIME_MACHINE_ERAS } from "@aetheria/design-system";
+import { HeroPendulumLab } from "@/components/HeroPendulumLab";
+import { ArrowRight, Sparkles, Compass, GraduationCap, FlaskConical, CheckCircle2, Clock, Search, Swords, RotateCcw, Wand2 } from "lucide-react";
+
+const LEARNING_CYCLE = [
+  { step: "1", title: "Quan sát", desc: "Chứng kiến hiện tượng sống động trong xưởng cổ điển." },
+  { step: "2", title: "Dự đoán", desc: "Đưa ra giả thuyết trước khi bấm chạy thí nghiệm." },
+  { step: "3", title: "Thí nghiệm", desc: "Tự tay kéo lực, khối lượng, pH hay góc ném." },
+  { step: "4", title: "Phân tích", desc: "Theo dõi vector, đồ thị và bảng số liệu tức thì." },
+  { step: "5", title: "Giải thích", desc: "Hiểu bản chất qua công thức toán học và Lumi AI." },
+  { step: "6", title: "Vận dụng", desc: "Vượt thử thách thực nghiệm và bài toán thực tế." },
+  { step: "7", title: "Ôn tập", desc: "Lưu vào Sổ tay cổ điển và chinh phục bài kiểm tra." },
+];
+
+const FAQ_ITEMS = [
+  {
+    q: "Aetheria Academy dành cho học sinh lớp mấy?",
+    a: "Nền tảng thiết kế cho học sinh THCS và THPT Việt Nam từ Lớp 6 đến Lớp 12, bám sát mạch kiến thức KHTN, Vật lý, Hóa học, Toán học, Sinh học và Thiên văn học.",
+  },
+  {
+    q: "Học sinh có cần đăng nhập hoặc trả phí để làm thí nghiệm không?",
+    a: "Không! Em có thể sử dụng chế độ Khách khám phá để mở ngay tất cả mô phỏng và công thức thiết yếu hoàn toàn miễn phí. Đăng nhập giúp lưu sổ tay, thí nghiệm, XP và tham gia lớp học.",
+  },
+  {
+    q: "Các con số trong mô phỏng và Lumi AI có chính xác khoa học không?",
+    a: "Mọi kết quả đều được tính toán bởi bộ giải khoa học xác định chuẩn đơn vị SI (RK4, định luật bảo toàn, bộ cân bằng hóa học) và kiểm chứng bằng bộ kiểm thử tự động — không bao giờ dùng số liệu bịa đặt.",
+  },
+  {
+    q: "Giáo viên có thể trình chiếu trên lớp học thật không?",
+    a: "Có! Giáo viên có Phòng Trình chiếu toàn màn hình (ẩn thanh điều hướng thừa, phóng to công thức, tạo bình chọn dự đoán trực tiếp và giao bài tập kèm mã mời lớp).",
+  },
+];
+
+export default function LandingPage() {
+  const stats = getCatalogStats();
+  const mvpSims = getMvpSimulations().slice(0, 6);
+  const featuredFormulas = FORMULA_LIBRARY.slice(0, 4);
+
+  return (
+    <div className="space-y-16 pb-8">
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden border-b border-[#C99A43]/40 parchment-grid">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#F4E4C1] border border-[#C99A43] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#243447]">
+              <Sparkles className="w-4 h-4 text-[#8C3B47]" />
+              Học viện Khoa học Kỳ diệu · Lớp 6 – Lớp 12
+            </div>
+
+            <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#243447] leading-[1.15]">
+              Nếu em có thể chạm vào những định luật của vũ trụ thì sao?
+            </h1>
+
+            <p className="text-base sm:text-lg text-[#4A433B] leading-relaxed max-w-xl">
+              Thay đổi công thức, thực hiện thí nghiệm và khám phá cách thế giới vận hành qua những bài học tương tác.
+            </p>
+
+            <div className="flex flex-wrap gap-3">
+              <Link href="/academy">
+                <AcademyButton variant="primary" size="lg">
+                  <Compass className="w-5 h-5" /> Khám phá học viện
+                </AcademyButton>
+              </Link>
+              <Link href="/simulations/newton-second-law">
+                <AcademyButton variant="gold" size="lg">
+                  <FlaskConical className="w-5 h-5" /> Thử thí nghiệm ngay
+                </AcademyButton>
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 pt-2 max-w-lg">
+              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/45 p-3">
+                <div className="font-mono text-2xl font-bold text-[#243447]">{stats.total}</div>
+                <div className="text-xs text-[#74513C]">Trải nghiệm tương tác</div>
+              </div>
+              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/45 p-3">
+                <div className="font-mono text-2xl font-bold text-[#426B57]">{FORMULA_LIBRARY.length}+</div>
+                <div className="text-xs text-[#74513C]">Công thức chạm được</div>
+              </div>
+              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/45 p-3">
+                <div className="font-mono text-2xl font-bold text-[#8C3B47]">118</div>
+                <div className="text-xs text-[#74513C]">Nguyên tố hóa học</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <HeroPendulumLab />
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-16">
+        {/* 1. GIỚI THIỆU HỌC VIỆN & 6 TÍNH NĂNG ĐẶC BIỆT */}
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">
+                Bước vào từng trang sách — Điều khiển mọi định luật
+              </h2>
+              <p className="text-[#5A4636] mt-1 max-w-2xl">
+                6 chế độ khám phá độc quyền khiến khoa học trở thành cuộc phiêu lưu sống động mà học sinh muốn quay lại mỗi ngày.
+              </p>
+            </div>
+            <Link href="/explore/formula-to-world">
+              <AcademyButton variant="secondary">
+                Thử ngay Formula to World <ArrowRight className="w-4 h-4" />
+              </AcademyButton>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                href: "/explore/formula-to-world",
+                icon: Wand2,
+                title: "Formula to World — Biến công thức thành thế giới",
+                desc: "Nhập s = v₀t + ½at² hay F = ma và chứng kiến con đường, chiếc xe, đồng hồ và đồ thị lập tức hiện ra sống động!",
+                accent: "#F6CD91",
+              },
+              {
+                href: "/explore/what-if",
+                icon: Sparkles,
+                title: "What If? — Điều gì sẽ xảy ra nếu...",
+                desc: "Đặt trọng lực Trái Đất bằng Mặt Trăng, tắt toàn bộ ma sát hoặc kéo dài con lắc gấp 100 lần và xem giới hạn mô hình.",
+                accent: "#C9B6E4",
+              },
+              {
+                href: "/explore/time-machine",
+                icon: Clock,
+                title: "Time Machine — Cỗ máy thời gian",
+                desc: "Du hành từ Hy Lạp cổ đại cùng Archimedes, năm 1687 cùng Newton đến bảng tuần hoàn 1869 của Mendeleev.",
+                accent: "#F4E4C1",
+              },
+              {
+                href: "/explore/formula-battle",
+                icon: Swords,
+                title: "Formula Battle — Đấu trường công thức",
+                desc: "Hai học sinh thi đấu trên cùng điều kiện ném bóng hoặc gia tốc — chấm theo độ chính xác, số lần thử và lập luận.",
+                accent: "#F3B8B8",
+              },
+              {
+                href: "/explore/science-detective",
+                icon: Search,
+                title: "Science Detective — Thám tử khoa học",
+                desc: "Phát hiện lỗi sai trong thí nghiệm 'lừa' (như bóng nặng rơi nhanh hơn trong chân không) và sửa lại định luật cho đúng!",
+                accent: "#A9D9EE",
+              },
+              {
+                href: "/explore/reverse-simulation",
+                icon: RotateCcw,
+                title: "Reverse Simulation — Thí nghiệm ngược",
+                desc: "Cho trước kết quả (đi đúng 100 m trong 10 s, con lắc chu kỳ 2 s) — em tự tìm thông số ban đầu bằng công thức và thực nghiệm.",
+                accent: "#B8D8B2",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link key={item.href} href={item.href} className="group">
+                  <AcademyCard className="p-5 h-full flex flex-col justify-between group-hover:border-[#243447] transition-all">
+                    <div>
+                      <div
+                        className="w-11 h-11 rounded-xl flex items-center justify-center mb-3 border border-[#74513C]/30"
+                        style={{ backgroundColor: item.accent }}
+                      >
+                        <Icon className="w-5 h-5 text-[#243447]" />
+                      </div>
+                      <h3 className="font-serif text-lg font-bold text-[#243447] group-hover:text-[#8C3B47] transition-colors">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-[#4A433B] leading-relaxed">{item.desc}</p>
+                    </div>
+                    <div className="mt-4 text-sm font-semibold text-[#426B57] inline-flex items-center gap-1">
+                      Khám phá ngay <ArrowRight className="w-4 h-4" />
+                    </div>
+                  </AcademyCard>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 2. KHÁM PHÁ MÔN HỌC */}
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">
+                Khám phá 5 Khoa của Học viện Aetheria
+              </h2>
+              <p className="text-[#5A4636] mt-1">
+                Mỗi bộ môn được dẫn dắt bởi một giáo sư chibi cổ điển trong không gian nghiên cứu riêng.
+              </p>
+            </div>
+            <Link href="/subjects">
+              <AcademyButton variant="secondary">Xem tất cả môn học & lớp 6–12</AcademyButton>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <SubjectCard
+              subject="physics"
+              simulationCount={stats.physics}
+              formulaCount={FORMULA_LIBRARY.filter((f) => f.subject === "physics").length}
+              descriptionVi="Từ ba định luật Newton, rơi tự do, con lắc RK4, quang học thấu kính đến mạch điện Ohm và hiệu ứng quang điện."
+              action={<Link href="/physics"><AcademyButton variant="primary" className="w-full">Vào Xưởng Vật lý</AcademyButton></Link>}
+            />
+            <SubjectCard
+              subject="chemistry"
+              simulationCount={stats.chemistry}
+              formulaCount={FORMULA_LIBRARY.filter((f) => f.subject === "chemistry").length}
+              descriptionVi="Bảng tuần hoàn 118 nguyên tố, thang pH với 4 chất chỉ thị, cân bằng phương trình, phân tử 3D và phòng Lab ảo an toàn."
+              action={<Link href="/chemistry"><AcademyButton variant="primary" className="w-full">Vào Phòng Hóa học</AcademyButton></Link>}
+            />
+            <SubjectCard
+              subject="mathematics"
+              simulationCount={stats.mathematics}
+              formulaCount={FORMULA_LIBRARY.filter((f) => f.subject === "mathematics").length}
+              descriptionVi="Máy vẽ đồ thị trực tiếp, Parabol y = ax² + bx + c, Định lý Pythagoras kéo thả và 8 khối Hình học không gian 3D."
+              action={<Link href="/mathematics"><AcademyButton variant="primary" className="w-full">Vào Thư viện Toán học</AcademyButton></Link>}
+            />
+            <SubjectCard
+              subject="biology"
+              simulationCount={stats.biology}
+              formulaCount={FORMULA_LIBRARY.filter((f) => f.subject === "biology").length}
+              descriptionVi="Tế bào động vật – thực vật tương tác, chuỗi xoắn DNA, bảng lai Mendel Punnett, quang hợp và hệ sinh thái."
+              action={<Link href="/biology"><AcademyButton variant="primary" className="w-full">Vào Nhà kính Sinh học</AcademyButton></Link>}
+            />
+            <SubjectCard
+              subject="astronomy"
+              simulationCount={stats.astronomy}
+              formulaCount={FORMULA_LIBRARY.filter((f) => f.subject === "astronomy").length}
+              descriptionVi="Hệ Mặt Trời tỉ lệ thực & tỉ lệ giáo dục, 8 pha Mặt Trăng, nhật thực, nguyệt thực và phòng mô phỏng quỹ đạo 2 vật thể."
+              action={<Link href="/astronomy"><AcademyButton variant="primary" className="w-full">Lên Tháp Thiên văn</AcademyButton></Link>}
+            />
+            <AcademyCard className="p-5 flex flex-col justify-between bg-[#243447] text-[#FFF8E7] border-[#C99A43]">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="text-xs font-mono text-[#F6CD91]">Trợ lý thông minh</span>
+                  <h3 className="font-serif text-xl font-bold mt-1">Gặp gỡ Cú Lumi AI</h3>
+                </div>
+                <CharacterAvatar character="lumi" state="Happy" size={64} />
+              </div>
+              <p className="text-sm text-[#F4E4C1]/90 mt-3 leading-relaxed">
+                Lumi đọc trực tiếp thông số thí nghiệm của em, tính bằng công cụ xác định và gợi mở từng bước theo trình độ Lớp 6–12.
+              </p>
+              <Link href="/tutor" className="mt-4 block">
+                <AcademyButton variant="gold" className="w-full">Trò chuyện cùng Lumi AI</AcademyButton>
+              </Link>
+            </AcademyCard>
+          </div>
+        </section>
+
+        {/* 3. THÍ NGHIỆM NỔI BẬT */}
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">
+                Thí nghiệm Tương tác Nổi bật
+              </h2>
+              <p className="text-[#5A4636] mt-1">
+                Tất cả đều chạy mô phỏng thời gian thực chuẩn SI ngay trong trình duyệt của em.
+              </p>
+            </div>
+            <Link href="/laboratory">
+              <AcademyButton variant="secondary">Mở toàn bộ 135 thí nghiệm</AcademyButton>
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {mvpSims.map((sim) => (
+              <SimulationCard
+                key={sim.id}
+                code={sim.id}
+                titleVi={sim.titleVi}
+                subject={sim.subject}
+                grades={sim.grades}
+                interactionVi={sim.mainInteractionVi}
+                status={sim.status}
+                mvpBadge
+                action={
+                  <Link href={`/simulations/${sim.slug}`}>
+                    <AcademyButton variant="primary">Chạy thí nghiệm</AcademyButton>
+                  </Link>
+                }
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* 4. CÔNG THỨC TƯƠNG TÁC */}
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">
+                Thư viện {FORMULA_LIBRARY.length}+ Công thức Tương tác
+              </h2>
+              <p className="text-[#5A4636] mt-1">
+                Chạm vào từng biến số để đổi giá trị, chuyển vế công thức tự động và xem lời giải từng bước.
+              </p>
+            </div>
+            <Link href="/formulas">
+              <AcademyButton variant="secondary">Khám phá toàn bộ công thức</AcademyButton>
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {featuredFormulas.map((f) => (
+              <FormulaCard
+                key={f.id}
+                nameVi={f.nameVi}
+                latex={f.latex}
+                subject={f.subject}
+                grades={f.grades}
+                explanationVi={f.explanationVi}
+                action={
+                  <Link href={`/formulas/${f.slug}`} className="block">
+                    <AcademyButton variant="secondary" className="w-full">Chạm vào công thức</AcademyButton>
+                  </Link>
+                }
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* 5. HÀNH TRÌNH LỊCH SỬ KHOA HỌC */}
+        <ParchmentPanel
+          title="Hành trình Khám phá Tri thức Nhân loại"
+          subtitle="Du hành qua các thời kỳ từ Hy Lạp cổ đại đến Kỷ nguyên Vũ trụ và gặp gỡ 30+ nhà khoa học."
+          action={
+            <Link href="/history">
+              <AcademyButton variant="primary">Mở Dòng thời gian</AcademyButton>
+            </Link>
+          }
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {TIME_MACHINE_ERAS.slice(0, 4).map((era) => (
+              <Link
+                key={era.id}
+                href={`/explore/time-machine?era=${era.id}`}
+                className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/60 p-4 hover:border-[#243447] transition-colors"
+              >
+                <div className="text-xs font-mono font-bold text-[#8C3B47]">{era.yearLabel}</div>
+                <div className="font-serif font-bold text-lg text-[#243447] mt-1">{era.eraVi}</div>
+                <p className="text-xs text-[#5A4636] mt-1.5 leading-relaxed">{era.experienceVi}</p>
+              </Link>
+            ))}
+          </div>
+        </ParchmentPanel>
+
+        {/* 6. CÁCH HỌC VỚI AETHERIA (7 BƯỚC) */}
+        <section className="space-y-5">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">
+            Chu trình Học tập 7 Bước tại Aetheria
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+            {LEARNING_CYCLE.map((c) => (
+              <AcademyCard key={c.step} className="p-4 flex flex-col justify-between">
+                <div>
+                  <span className="inline-flex w-8 h-8 rounded-full bg-[#243447] text-[#F6CD91] font-mono font-bold text-sm items-center justify-center">
+                    {c.step}
+                  </span>
+                  <h3 className="font-serif font-bold text-base text-[#243447] mt-2">{c.title}</h3>
+                  <p className="text-xs text-[#5A4636] mt-1 leading-relaxed">{c.desc}</p>
+                </div>
+              </AcademyCard>
+            ))}
+          </div>
+        </section>
+
+        {/* 7. DÀNH CHO GIÁO VIÊN */}
+        <section className="rounded-3xl bg-[#243447] text-[#FFF8E7] border-2 border-[#C99A43] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-8 space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-[#F6CD91]">
+              <GraduationCap className="w-4 h-4" /> Dành cho Giáo viên THCS & THPT
+            </div>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold">
+              Trình chiếu thí nghiệm ngay trên bảng lớp & Theo dõi hiểu nhầm của học sinh
+            </h2>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-[#F4E4C1]">
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#B8D8B2]" /> Tạo lớp học & mã mời tham gia nhanh</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#B8D8B2]" /> Trình chiếu toàn màn hình phóng to công thức</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#B8D8B2]" /> Mở bình chọn dự đoán ẩn danh tại lớp</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#B8D8B2]" /> Giao bài thí nghiệm & xuất báo cáo kết quả</li>
+            </ul>
+          </div>
+          <div className="lg:col-span-4 flex flex-col gap-3">
+            <Link href="/teacher"><AcademyButton variant="gold" size="lg" className="w-full">Vào Dashboard Giáo viên</AcademyButton></Link>
+            <Link href="/presentation"><AcademyButton variant="secondary" size="lg" className="w-full">Thử Chế độ Trình chiếu</AcademyButton></Link>
+          </div>
+        </section>
+
+        {/* 8. CÂU HỎI THƯỜNG GẶP */}
+        <section className="space-y-4">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">Câu hỏi thường gặp</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {FAQ_ITEMS.map((item, i) => (
+              <AcademyCard key={i} className="p-5">
+                <h3 className="font-serif font-bold text-base text-[#243447]">{item.q}</h3>
+                <p className="text-sm text-[#4A433B] mt-2 leading-relaxed">{item.a}</p>
+              </AcademyCard>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

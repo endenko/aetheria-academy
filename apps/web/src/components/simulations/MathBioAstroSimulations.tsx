@@ -1,0 +1,1322 @@
+"use client";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import {
+  analyzeQuadratic,
+  computePythagoras,
+  computeSolid3D,
+  numericalDerivative,
+  riemannIntegral,
+  sampleFunctionGraph,
+  type Solid3DType,
+} from "@aetheria/mathematics-engine";
+import { computeMendelianPunnett, getBiologyModel } from "@aetheria/biology-engine";
+import {
+  classifyOrbitType,
+  computeMoonPhase,
+  createInitialOrbit,
+  SOLAR_SYSTEM_PLANETS,
+  stepOrbitRK4,
+} from "@aetheria/astronomy-engine";
+import { AcademyButton, AcademyCard, MathFormula, ParameterSlider } from "@aetheria/ui";
+import type { SimCallbacks } from "./PhysicsSimulations";
+
+/* ============================================================================
+ * MAT09 — Quadratic Function & Live Graph Playground (Safe mathjs, handles a=0)
+ * ==========================================================================*/
+export function QuadraticGraphSim({
+  onTelemetry,
+  initialCustomExpr,
+}: SimCallbacks & { initialCustomExpr?: string }) {
+  const [a, setA] = useState(1);
+  const [b, setB] = useState(-5);
+  const [c, setC] = useState(6);
+  const [customMode, setCustomMode] = useState(Boolean(initialCustomExpr));
+  const [customExpr, setCustomExpr] = useState(initialCustomExpr ?? "sin(x) + 0.25*x");
+  const [tangentX, setTangentX] = useState(1);
+  const telemetryRef = useRef(onTelemetry);
+  telemetryRef.current = onTelemetry;
+
+  useEffect(() => {
+    if (initialCustomExpr) {
+      setCustomMode(true);
+      setCustomExpr(initialCustomExpr);
+    }
+  }, [initialCustomExpr]);
+
+  const analysis = useMemo(() => analyzeQuadratic(a, b, c), [a, b, c]);
+  const activeExpr = customMode ? customExpr : `${a} * x^2 + (${b}) * x + (${c})`;
+  const pts = useMemo(() => sampleFunctionGraph(activeExpr, -8, 8, 160), [activeExpr]);
+  const slope = useMemo(() => numericalDerivative(activeExpr, tangentX), [activeExpr, tangentX]);
+  const area = useMemo(() => riemannIntegral(activeExpr, 0, 3, 40), [activeExpr]);
+
+  useEffect(() => {
+    telemetryRef.current?.({ a, b, c }, { discriminant: analysis.discriminant ?? 0, rootsCount: analysis.roots.length });
+  }, [a, b, c, analysis.discriminant, analysis.roots.length]);
+
+  const toX = (x: number) => 240 + x * 28;
+  const toY = (y: number) => 150 - y * 20;
+
+  const polyline = pts
+    .filter((p) => p.y !== null && Math.abs(p.y) <= 9)
+    .map((p) => `${toX(p.x).toFixed(1)},${toY(p.y!).toFixed(1)}`)
+    .join(" ");
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setCustomMode(false)}
+            className={`px-3.5 py-2 rounded-xl text-sm font-semibold border cursor-pointer ${!customMode ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"}`}
+          >
+            Parabol y = ax² + bx + c
+          </button>
+          <button
+            type="button"
+            onClick={() => setCustomMode(true)}
+            className={`px-3.5 py-2 rounded-xl text-sm font-semibold border cursor-pointer ${customMode ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"}`}
+          >
+            Biểu thức tự do f(x)
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => { setA(0); setB(2); setC(-2); setCustomMode(false); }}
+          className="text-xs underline font-semibold text-[#8C3B47] cursor-pointer"
+        >
+          Thử trường hợp đặc biệt a = 0
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+          <svg viewBox="0 0 480 300" className="w-full h-auto block" role="img" aria-label="Đồ thị hàm số trên hệ trục Oxy">
+            {Array.from({ length: 17 }).map((_, i) => {
+              const gx = i - 8;
+              return <line key={`vx-${gx}`} x1={toX(gx)} y1="10" x2={toX(gx)} y2="290" stroke="#E8D8B5" strokeWidth="1" />;
+            })}
+            {Array.from({ length: 15 }).map((_, i) => {
+              const gy = i - 7;
+              return <line key={`hy-${gy}`} x1="16" y1={toY(gy)} x2="464" y2={toY(gy)} stroke="#E8D8B5" strokeWidth="1" />;
+            })}
+            <line x1="16" y1={toY(0)} x2="464" y2={toY(0)} stroke="#243447" strokeWidth="2" />
+            <line x1={toX(0)} y1="10" x2={toX(0)} y2="290" stroke="#243447" strokeWidth="2" />
+            {!customMode && analysis.axisOfSymmetry !== null && (
+              <line
+                x1={toX(analysis.axisOfSymmetry)}
+                y1="10"
+                x2={toX(analysis.axisOfSymmetry)}
+                y2="290"
+                stroke="#C99A43"
+                strokeWidth="2"
+                strokeDasharray="5 4"
+              />
+            )}
+            {polyline && <polyline points={polyline} fill="none" stroke="#8C3B47" strokeWidth="3.2" />}
+            {!customMode && analysis.vertex && Math.abs(analysis.vertex.y) < 8 && (
+              <g>
+                <circle cx={toX(analysis.vertex.x)} cy={toY(analysis.vertex.y)} r="6" fill="#C99A43" stroke="#243447" strokeWidth="2" />
+                <text x={toX(analysis.vertex.x) + 8} y={toY(analysis.vertex.y) - 6} fontSize="11" fill="#243447" fontWeight="bold">
+                  I({analysis.vertex.x.toFixed(1)}, {analysis.vertex.y.toFixed(1)})
+                </text>
+              </g>
+            )}
+            {!customMode &&
+              analysis.roots.map((r, idx) => (
+                <g key={idx}>
+                  <circle cx={toX(r)} cy={toY(0)} r="5.5" fill="#426B57" stroke="#FFF8E7" strokeWidth="1.5" />
+                  <text x={toX(r) - 10} y={toY(0) + 16} fontSize="11" fill="#426B57" fontWeight="bold">
+                    x={r}
+                  </text>
+                </g>
+              ))}
+          </svg>
+        </div>
+
+        <div className="lg:col-span-5 space-y-3">
+          {customMode ? (
+            <div className="space-y-3">
+              <label className="block text-sm font-semibold text-[#243447]">
+                Nhập biểu thức an toàn f(x) (không dùng eval):
+                <input
+                  value={customExpr}
+                  onChange={(e) => setCustomExpr(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#C99A43] bg-[#FFF8E7] px-3 py-2 font-mono text-sm"
+                />
+              </label>
+              <ParameterSlider label="Điểm khảo sát đạo hàm x₀" symbol="x₀" value={tangentX} min={-5} max={5} step={0.5} onChange={setTangentX} />
+              <div className="rounded-xl bg-[#FFFDF7] border border-[#C99A43]/45 p-3 font-mono text-sm space-y-1">
+                <div>Đạo hàm xấp xỉ f&apos;({tangentX}) = <strong>{slope ?? "—"}</strong></div>
+                <div>Tích phân Riemann ∫₀³ f(x)dx ≈ <strong>{area ?? "—"}</strong></div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <ParameterSlider label="Hệ số a" symbol="a" value={a} min={-4} max={4} step={0.25} onChange={setA} />
+              <ParameterSlider label="Hệ số b" symbol="b" value={b} min={-8} max={8} step={0.5} onChange={setB} />
+              <ParameterSlider label="Hệ số c" symbol="c" value={c} min={-8} max={8} step={0.5} onChange={setC} />
+              <div className="rounded-xl bg-[#F4E4C1]/55 border border-[#C99A43]/50 p-3.5 text-xs sm:text-sm space-y-1.5">
+                <div className="font-mono font-bold text-[#243447]">
+                  y = {a}x² {b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`}x {c >= 0 ? `+ ${c}` : `− ${Math.abs(c)}`}
+                </div>
+                <div><strong>Chiều đồ thị:</strong> {analysis.directionVi}</div>
+                <div><strong>Nghiệm thực:</strong> {analysis.roots.length ? analysis.roots.join(" và ") : "Vô nghiệm thực"} {analysis.discriminant !== null && `(Δ = ${analysis.discriminant})`}</div>
+                <div><strong>Tập giá trị:</strong> {analysis.rangeVi}</div>
+                <div><strong>Đơn điệu:</strong> {analysis.monotonicityVi}</div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * MAT10 — Interactive Pythagorean Theorem (Draggable Vertices + Animated Proof Rearrangement)
+ * ==========================================================================*/
+export function PythagorasSim({ onTelemetry }: SimCallbacks) {
+  const [a, setA] = useState(3);
+  const [b, setB] = useState(4);
+  const [viewMode, setViewMode] = useState<"squares" | "proof">("squares");
+  const [proofProgress, setProofProgress] = useState(0); // 0..100
+  const [animatingProof, setAnimatingProof] = useState(false);
+  const [draggingVertex, setDraggingVertex] = useState<"A" | "B" | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const telemetryRef = useRef(onTelemetry);
+  telemetryRef.current = onTelemetry;
+
+  const res = computePythagoras(a, b);
+
+  useEffect(() => {
+    telemetryRef.current?.({ a, b }, { hypotenuse: res.c, areaA: res.areaA, areaB: res.areaB, areaC: res.areaC });
+  }, [a, b, res.c, res.areaA, res.areaB, res.areaC]);
+
+  useEffect(() => {
+    if (!animatingProof) return;
+    let raf = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = (now - last) / 1000;
+      last = now;
+      setProofProgress((p) => {
+        const next = p + dt * 32;
+        if (next >= 100) {
+          setAnimatingProof(false);
+          return 100;
+        }
+        return next;
+      });
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [animatingProof]);
+
+  const scale = 20;
+  const ox = 150;
+  const oy = 200;
+  const ax = ox;
+  const ay = oy - a * scale;
+  const bx = ox + b * scale;
+  const by = oy;
+
+  const handleSvgPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!draggingVertex || !svgRef.current) return;
+    const rect = svgRef.current.getBoundingClientRect();
+    const svgX = ((e.clientX - rect.left) / rect.width) * 420;
+    const svgY = ((e.clientY - rect.top) / rect.height) * 310;
+    if (draggingVertex === "A") {
+      const nextA = Math.max(1, Math.min(8, Math.round(((oy - svgY) / scale) * 2) / 2));
+      setA(nextA);
+    } else {
+      const nextB = Math.max(1, Math.min(8, Math.round(((svgX - ox) / scale) * 2) / 2));
+      setB(nextB);
+    }
+  };
+
+  // Dissection proof geometry inside a (a+b) x (a+b) square
+  const u = 220 / (a + b);
+  const A = a * u;
+  const B = b * u;
+  const x0 = 100;
+  const y0 = 35;
+  const f = proofProgress / 100;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setViewMode("squares")}
+          className={`px-3.5 py-2 rounded-xl text-sm font-semibold border cursor-pointer ${
+            viewMode === "squares" ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"
+          }`}
+        >
+          Kéo đỉnh tam giác vuông & 3 hình vuông
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewMode("proof")}
+          className={`px-3.5 py-2 rounded-xl text-sm font-semibold border cursor-pointer ${
+            viewMode === "proof" ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"
+          }`}
+        >
+          Hoạt ảnh chứng minh ghép hình a² + b² = c²
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-4">
+          {viewMode === "squares" ? (
+            <svg
+              ref={svgRef}
+              viewBox="0 0 420 310"
+              className="w-full h-auto block select-none touch-none"
+              role="img"
+              aria-label="Định lý Pythagoras kéo thả đỉnh trực tiếp"
+              onPointerMove={handleSvgPointerMove}
+              onPointerUp={() => setDraggingVertex(null)}
+              onPointerLeave={() => setDraggingVertex(null)}
+            >
+              <rect x={ox - a * scale} y={ay} width={a * scale} height={a * scale} fill="#A9D9EE" fillOpacity="0.65" stroke="#243447" strokeWidth="2" />
+              <text x={ox - (a * scale) / 2} y={ay + (a * scale) / 2} textAnchor="middle" fontSize="12" fontWeight="bold" fill="#243447">
+                a² = {res.areaA}
+              </text>
+
+              <rect x={ox} y={oy} width={b * scale} height={b * scale} fill="#B8D8B2" fillOpacity="0.7" stroke="#243447" strokeWidth="2" />
+              <text x={ox + (b * scale) / 2} y={oy + (b * scale) / 2} textAnchor="middle" fontSize="12" fontWeight="bold" fill="#243447">
+                b² = {res.areaB}
+              </text>
+
+              <polygon
+                points={`${ax},${ay} ${bx},${by} ${bx + (oy - ay)},${by - (bx - ox)} ${ax + (oy - ay)},${ay - (bx - ox)}`}
+                fill="#F6CD91"
+                fillOpacity="0.7"
+                stroke="#8C3B47"
+                strokeWidth="2.5"
+              />
+              <text
+                x={(ax + bx) / 2 + (oy - ay) / 2}
+                y={(ay + by) / 2 - (bx - ox) / 2}
+                textAnchor="middle"
+                fontSize="13"
+                fontWeight="bold"
+                fill="#8C3B47"
+              >
+                c² = {res.areaC}
+              </text>
+
+              <polygon points={`${ox},${oy} ${ax},${ay} ${bx},${by}`} fill="#243447" fillOpacity="0.14" stroke="#243447" strokeWidth="3" />
+              <rect x={ox} y={oy - 12} width="12" height="12" fill="none" stroke="#8C3B47" strokeWidth="2" />
+
+              {/* Draggable brass vertex handles */}
+              <circle
+                cx={ax}
+                cy={ay}
+                r="9"
+                fill="#C99A43"
+                stroke="#243447"
+                strokeWidth="2.5"
+                className="cursor-ns-resize"
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setDraggingVertex("A");
+                }}
+              />
+              <text x={ax + 12} y={ay + 4} fontSize="11" fontWeight="bold" fill="#243447">Kéo A (a={a})</text>
+
+              <circle
+                cx={bx}
+                cy={by}
+                r="9"
+                fill="#C99A43"
+                stroke="#243447"
+                strokeWidth="2.5"
+                className="cursor-ew-resize"
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setDraggingVertex("B");
+                }}
+              />
+              <text x={bx - 10} y={by - 12} fontSize="11" fontWeight="bold" fill="#243447">Kéo B (b={b})</text>
+            </svg>
+          ) : (
+            <svg viewBox="0 0 420 295" className="w-full h-auto block" role="img" aria-label="Hoạt ảnh chứng minh Pythagoras bằng ghép 4 tam giác">
+              {/* Outer (a+b)^2 frame */}
+              <rect x={x0} y={y0} width={A + B} height={A + B} fill="#F6CD91" fillOpacity={0.2 + f * 0.55} stroke="#243447" strokeWidth="3" />
+              {/* Highlight a^2 and b^2 when f near 0 */}
+              {f < 0.4 && (
+                <>
+                  <rect x={x0} y={y0} width={A} height={A} fill="#A9D9EE" fillOpacity={0.7 * (1 - f * 2)} />
+                  <text x={x0 + A / 2} y={y0 + A / 2} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#243447" opacity={1 - f * 2}>a² = {res.areaA}</text>
+                  <rect x={x0 + A} y={y0 + A} width={B} height={B} fill="#B8D8B2" fillOpacity={0.7 * (1 - f * 2)} />
+                  <text x={x0 + A + B / 2} y={y0 + A + B / 2} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#243447" opacity={1 - f * 2}>b² = {res.areaB}</text>
+                </>
+              )}
+              {/* Highlight c^2 tilted square when f near 1 */}
+              {f > 0.55 && (
+                <>
+                  <polygon
+                    points={`${x0 + A},${y0} ${x0 + A + B},${y0 + A} ${x0 + B},${y0 + A + B} ${x0},${y0 + B}`}
+                    fill="#F6CD91"
+                    fillOpacity={(f - 0.55) * 1.9}
+                    stroke="#8C3B47"
+                    strokeWidth="2.5"
+                  />
+                  <text x={x0 + (A + B) / 2} y={y0 + (A + B) / 2} textAnchor="middle" fontSize="15" fontWeight="bold" fill="#8C3B47">
+                    c² = {res.areaC}
+                  </text>
+                </>
+              )}
+
+              {/* 4 Congruent Right Triangles gliding smoothly from (a^2 + b^2) layout to (c^2) layout */}
+              {/* T1: stays anchored at top-right -> glides down by 0, left by 0 (at f=0: rect A x B at top-right) */}
+              <polygon
+                points={`${x0 + A},${y0} ${x0 + A + B},${y0} ${x0 + A + B},${y0 + A}`}
+                fill="#426B57"
+                fillOpacity="0.82"
+                stroke="#FFF8E7"
+                strokeWidth="1.5"
+              />
+              {/* T2: glides from top-right lower half to bottom-right */}
+              <g transform={`translate(${f * 0}, ${f * B})`}>
+                <polygon
+                  points={`${x0 + A},${y0} ${x0 + A},${y0 + A} ${x0 + A + B},${y0 + A}`}
+                  fill="#243447"
+                  fillOpacity="0.82"
+                  stroke="#FFF8E7"
+                  strokeWidth="1.5"
+                />
+              </g>
+              {/* T3: glides from bottom-left lower half to bottom-left corner */}
+              <polygon
+                points={`${x0},${y0 + A + B} ${x0 + A},${y0 + A + B} ${x0},${y0 + B}`}
+                fill="#8C3B47"
+                fillOpacity="0.82"
+                stroke="#FFF8E7"
+                strokeWidth="1.5"
+              />
+              {/* T4: glides up from bottom-left upper half to top-left corner */}
+              <g transform={`translate(${0}, ${-f * A})`}>
+                <polygon
+                  points={`${x0},${y0 + A} ${x0 + A},${y0 + A} ${x0},${y0 + A + B}`}
+                  fill="#74513C"
+                  fillOpacity="0.82"
+                  stroke="#FFF8E7"
+                  strokeWidth="1.5"
+                />
+              </g>
+
+              <text x="210" y="282" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#243447">
+                {proofProgress < 50
+                  ? "Bước 1: Hình vuông cạnh (a+b) = 4 tam giác vuông + (a² + b²)"
+                  : "Bước 2: Di chuyển 4 tam giác giống hệt nhau ⇒ phần trống chính là c²!"}
+              </text>
+            </svg>
+          )}
+        </div>
+
+        <div className="lg:col-span-5 space-y-3">
+          <ParameterSlider label="Cạnh góc vuông a" symbol="a" value={a} min={1} max={8} step={0.5} unit="cm" onChange={setA} />
+          <ParameterSlider label="Cạnh góc vuông b" symbol="b" value={b} min={1} max={8} step={0.5} unit="cm" onChange={setB} />
+          {viewMode === "proof" && (
+            <div className="space-y-2 rounded-xl bg-[#FFFDF7] border border-[#C99A43]/50 p-3">
+              <ParameterSlider
+                label="Tiến độ ghép hình chứng minh"
+                value={Math.round(proofProgress)}
+                min={0}
+                max={100}
+                step={2}
+                unit="%"
+                onChange={(v) => {
+                  setAnimatingProof(false);
+                  setProofProgress(v);
+                }}
+              />
+              <div className="flex gap-2">
+                <AcademyButton
+                  variant="gold"
+                  onClick={() => {
+                    if (proofProgress >= 98) setProofProgress(0);
+                    setAnimatingProof((r) => !r);
+                  }}
+                >
+                  {animatingProof ? "Tạm dừng" : "Chạy chứng minh tự động"}
+                </AcademyButton>
+                <AcademyButton variant="secondary" onClick={() => { setAnimatingProof(false); setProofProgress(0); }}>
+                  Đặt lại 0%
+                </AcademyButton>
+              </div>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <AcademyButton variant="secondary" onClick={() => { setA(3); setB(4); }}>Bộ (3, 4, 5)</AcademyButton>
+            <AcademyButton variant="secondary" onClick={() => { setA(6); setB(8); }}>Bộ (6, 8, 10)</AcademyButton>
+          </div>
+          <div className="rounded-xl bg-[#F4E4C1]/55 border border-[#C99A43]/50 p-4 space-y-2">
+            <MathFormula latex={`${res.a}^2 + ${res.b}^2 = ${res.areaA} + ${res.areaB} = ${res.areaC} = ${res.c}^2`} displayMode />
+            <div className="font-mono text-sm text-[#243447]">
+              Cạnh huyền c = <strong>{res.c} cm</strong> · Diện tích Δ = <strong>{res.triangleArea} cm²</strong>
+            </div>
+            {res.isExactIntegerTriple && (
+              <div className="text-xs font-semibold text-[#426B57]">✦ Đây là một bộ ba số Pythagoras nguyên chính xác!</div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * MAT28 — Interactive 3D Solids with Real Three.js WebGL Viewport + SVG Fallback + Nets
+ * ==========================================================================*/
+const SOLIDS_LIST: Array<{ id: Solid3DType; label: string }> = [
+  { id: "cube", label: "Lập phương" },
+  { id: "rectangular-prism", label: "Hộp chữ nhật" },
+  { id: "pyramid", label: "Chóp tứ giác" },
+  { id: "sphere", label: "Hình cầu" },
+  { id: "cone", label: "Hình nón" },
+  { id: "cylinder", label: "Hình trụ" },
+  { id: "triangular-prism", label: "Lăng trụ tam giác" },
+  { id: "tetrahedron", label: "Tứ diện đều" },
+];
+
+function ThreeSolidViewport({
+  solidType,
+  dim1,
+  dim2,
+  dim3,
+  rotY,
+  rotX,
+  zoom,
+  showHidden,
+  sliceRatio,
+  onDragRotate,
+  onFallback,
+}: {
+  solidType: Solid3DType;
+  dim1: number;
+  dim2: number;
+  dim3: number;
+  rotY: number;
+  rotX: number;
+  zoom: number;
+  showHidden: boolean;
+  sliceRatio: number;
+  onDragRotate: (dY: number, dX: number) => void;
+  onFallback: () => void;
+}) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{ active: boolean; x: number; y: number }>({ active: false, x: 0, y: 0 });
+  const fallbackRef = useRef(onFallback);
+  fallbackRef.current = onFallback;
+
+  useEffect(() => {
+    const container = hostRef.current;
+    if (!container) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      fallbackRef.current();
+      return;
+    }
+
+    const width = Math.max(300, container.clientWidth || 380);
+    const height = 270;
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    camera.position.set(0, 1.2, Math.max(4.5, 11 / zoom));
+    camera.lookAt(0, 0, 0);
+
+    const ambient = new THREE.AmbientLight(0xfff8e7, 0.75);
+    const keyLight = new THREE.DirectionalLight(0xf6cd91, 1.15);
+    keyLight.position.set(6, 9, 8);
+    const rimLight = new THREE.DirectionalLight(0xa9d9ee, 0.55);
+    rimLight.position.set(-7, -4, -6);
+    scene.add(ambient, keyLight, rimLight);
+
+    // Build normalized Three.js BufferGeometry
+    const scaleNorm = 0.55;
+    const s1 = Math.max(0.8, Math.min(3.4, dim1 * scaleNorm));
+    const s2 = Math.max(0.8, Math.min(3.4, dim2 * scaleNorm));
+    const s3 = Math.max(0.8, Math.min(3.6, dim3 * scaleNorm));
+
+    let geometry: THREE.BufferGeometry;
+    switch (solidType) {
+      case "cube":
+        geometry = new THREE.BoxGeometry(s1, s1, s1);
+        break;
+      case "rectangular-prism":
+        geometry = new THREE.BoxGeometry(s1, s3, s2);
+        break;
+      case "pyramid":
+        geometry = new THREE.ConeGeometry(s1 * 0.85, s3, 4);
+        break;
+      case "sphere":
+        geometry = new THREE.SphereGeometry(s1 * 0.75, 28, 22);
+        break;
+      case "cone":
+        geometry = new THREE.ConeGeometry(s1 * 0.75, s3, 36);
+        break;
+      case "cylinder":
+        geometry = new THREE.CylinderGeometry(s1 * 0.7, s1 * 0.7, s3, 36);
+        break;
+      case "triangular-prism":
+        geometry = new THREE.CylinderGeometry(s1 * 0.75, s1 * 0.75, s3, 3);
+        break;
+      case "tetrahedron":
+      default:
+        geometry = new THREE.TetrahedronGeometry(s1 * 0.95);
+        break;
+    }
+
+    const group = new THREE.Group();
+    const solidMat = new THREE.MeshStandardMaterial({
+      color: 0xa9d9ee,
+      roughness: 0.35,
+      metalness: 0.15,
+      transparent: true,
+      opacity: showHidden ? 0.52 : 0.92,
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(geometry, solidMat);
+    group.add(mesh);
+
+    const edgesGeom = new THREE.EdgesGeometry(geometry, 15);
+    const edgesMat = new THREE.LineBasicMaterial({ color: 0xf6cd91 });
+    const wire = new THREE.LineSegments(edgesGeom, edgesMat);
+    group.add(wire);
+
+    // Translucent virtual slicing plane
+    const slicePlaneGeom = new THREE.PlaneGeometry(4.4, 4.4);
+    const slicePlaneMat = new THREE.MeshBasicMaterial({
+      color: 0xf3b8b8,
+      transparent: true,
+      opacity: 0.35,
+      side: THREE.DoubleSide,
+    });
+    const sliceMesh = new THREE.Mesh(slicePlaneGeom, slicePlaneMat);
+    sliceMesh.rotation.x = Math.PI / 2;
+    const hBound = solidType === "cube" || solidType === "sphere" || solidType === "tetrahedron" ? s1 : s3;
+    sliceMesh.position.y = (sliceRatio - 0.5) * hBound;
+    group.add(sliceMesh);
+
+    group.rotation.y = (rotY * Math.PI) / 180;
+    group.rotation.x = (rotX * Math.PI) / 180;
+    scene.add(group);
+
+    renderer.render(scene, camera);
+
+    return () => {
+      geometry.dispose();
+      edgesGeom.dispose();
+      solidMat.dispose();
+      edgesMat.dispose();
+      slicePlaneGeom.dispose();
+      slicePlaneMat.dispose();
+      renderer.dispose();
+    };
+  }, [solidType, dim1, dim2, dim3, rotY, rotX, zoom, showHidden, sliceRatio]);
+
+  return (
+    <div
+      ref={hostRef}
+      className="w-full h-[270px] rounded-xl bg-[#1A2736] cursor-grab active:cursor-grabbing overflow-hidden select-none touch-none"
+      aria-label="Khung nhìn 3D Three.js WebGL — kéo chuột để xoay khối hình"
+      onPointerDown={(e) => {
+        dragRef.current = { active: true, x: e.clientX, y: e.clientY };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (!dragRef.current.active) return;
+        const dx = e.clientX - dragRef.current.x;
+        const dy = e.clientY - dragRef.current.y;
+        dragRef.current = { active: true, x: e.clientX, y: e.clientY };
+        onDragRotate(dx * 0.7, dy * 0.5);
+      }}
+      onPointerUp={() => {
+        dragRef.current.active = false;
+      }}
+    />
+  );
+}
+
+export function Geometry3DSim() {
+  const [solidType, setSolidType] = useState<Solid3DType>("cube");
+  const [dim1, setDim1] = useState(3);
+  const [dim2, setDim2] = useState(4);
+  const [dim3, setDim3] = useState(5);
+  const [rotY, setRotY] = useState(32);
+  const [rotX, setRotX] = useState(22);
+  const [zoom, setZoom] = useState(1.2);
+  const [showHidden, setShowHidden] = useState(true);
+  const [showNet, setShowNet] = useState(false);
+  const [sliceRatio, setSliceRatio] = useState(0.5);
+  const [useSvgFallback, setUseSvgFallback] = useState(false);
+
+  const m = computeSolid3D(solidType, dim1, dim2, dim3, sliceRatio);
+
+  const renderNetSvg = () => (
+    <svg viewBox="0 0 370 250" className="w-full h-auto block" role="img" aria-label={`Lưới trải phẳng ${m.nameVi}`}>
+      {solidType === "cylinder" ? (
+        <>
+          <rect x="75" y="88" width="220" height="74" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+          <circle cx="185" cy="52" r="32" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+          <circle cx="185" cy="198" r="32" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+        </>
+      ) : solidType === "cone" ? (
+        <>
+          <path d="M 185 35 L 105 148 A 120 120 0 0 0 265 148 Z" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+          <circle cx="185" cy="184" r="32" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+        </>
+      ) : solidType === "pyramid" || solidType === "tetrahedron" ? (
+        <>
+          <rect x="150" y="95" width="70" height="70" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+          <polygon points="150,95 220,95 185,38" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+          <polygon points="150,165 220,165 185,222" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+          <polygon points="150,95 150,165 92,130" fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
+          <polygon points="220,95 220,165 278,130" fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
+        </>
+      ) : (
+        <>
+          <rect x="135" y="90" width="52" height="52" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+          <rect x="83" y="90" width="52" height="52" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+          <rect x="187" y="90" width="52" height="52" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+          <rect x="239" y="90" width="52" height="52" fill="#B8D8B2" stroke="#243447" strokeWidth="2" />
+          <rect x="135" y="38" width="52" height="52" fill="#F3B8B8" stroke="#243447" strokeWidth="2" />
+          <rect x="135" y="142" width="52" height="52" fill="#F3B8B8" stroke="#243447" strokeWidth="2" />
+        </>
+      )}
+      <text x="185" y="242" textAnchor="middle" fill="#FFF8E7" fontSize="11.5">{m.netDescriptionVi}</text>
+    </svg>
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        {SOLIDS_LIST.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => setSolidType(s.id)}
+            className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer ${
+              solidType === s.id ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-6 rounded-2xl border border-[#C99A43]/60 bg-[#243447] p-4 space-y-3">
+          {showNet || useSvgFallback ? (
+            renderNetSvg()
+          ) : (
+            <ThreeSolidViewport
+              solidType={solidType}
+              dim1={dim1}
+              dim2={dim2}
+              dim3={dim3}
+              rotY={rotY}
+              rotX={rotX}
+              zoom={zoom}
+              showHidden={showHidden}
+              sliceRatio={sliceRatio}
+              onDragRotate={(dY, dX) => {
+                setRotY((y) => Math.round(y + dY));
+                setRotX((x) => Math.max(-75, Math.min(75, Math.round(x + dX))));
+              }}
+              onFallback={() => setUseSvgFallback(true)}
+            />
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#F4E4C1]/85">
+            <span>✦ Kéo trực tiếp lên khối 3D Three.js để xoay tự do</span>
+            <div className="flex gap-1.5">
+              <AcademyButton variant="secondary" onClick={() => setShowHidden((v) => !v)}>
+                {showHidden ? "Khối đặc" : "Xuyên thấu nét khuất"}
+              </AcademyButton>
+              <AcademyButton variant="gold" onClick={() => setShowNet((v) => !v)}>
+                {showNet ? "Gấp lại khối 3D" : "Trải hình phẳng (Net)"}
+              </AcademyButton>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <ParameterSlider label="Xoay Y" value={rotY} min={-180} max={180} step={5} unit="°" onChange={setRotY} />
+            <ParameterSlider label="Thu phóng" value={zoom} min={0.7} max={2.0} step={0.1} unit="×" onChange={setZoom} />
+            <ParameterSlider label="Mặt cắt ngang" value={sliceRatio} min={0.1} max={0.9} step={0.05} onChange={setSliceRatio} />
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 space-y-3">
+          <ParameterSlider label="Kích thước chính (a / R)" symbol="a" value={dim1} min={1} max={12} step={0.5} unit="cm" onChange={setDim1} />
+          {solidType === "rectangular-prism" && (
+            <ParameterSlider label="Chiều rộng b" symbol="b" value={dim2} min={1} max={12} step={0.5} unit="cm" onChange={setDim2} />
+          )}
+          {solidType !== "cube" && solidType !== "sphere" && solidType !== "tetrahedron" && (
+            <ParameterSlider label="Chiều cao h" symbol="h" value={dim3} min={1} max={15} step={0.5} unit="cm" onChange={setDim3} />
+          )}
+          <AcademyCard className="p-4 space-y-2">
+            <h3 className="font-serif text-lg font-bold text-[#243447]">{m.nameVi}</h3>
+            <div className="flex flex-wrap gap-4">
+              <MathFormula latex={m.volumeFormulaLatex} />
+              <MathFormula latex={m.surfaceFormulaLatex} />
+            </div>
+            <div className="grid grid-cols-2 gap-2 font-mono text-sm">
+              <div className="rounded-lg bg-[#FFF8E7] p-2.5 border border-[#C99A43]/35">Thể tích V = <strong>{m.volume} cm³</strong></div>
+              <div className="rounded-lg bg-[#FFF8E7] p-2.5 border border-[#C99A43]/35">Diện tích S_tp = <strong>{m.surfaceArea} cm²</strong></div>
+              <div className="rounded-lg bg-[#FFF8E7] p-2.5 border border-[#C99A43]/35">Đỉnh / Cạnh / Mặt: <strong>{m.vertices} / {m.edges} / {m.faces}</strong></div>
+              <div className="rounded-lg bg-[#FFF8E7] p-2.5 border border-[#C99A43]/35">Thiết diện cắt: <strong>{m.crossSectionArea} cm²</strong></div>
+            </div>
+            <p className="text-xs text-[#5A4636]">{m.crossSectionShapeVi}</p>
+          </AcademyCard>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * Parametric Math Simulations (Tailored Engines for MAT01–MAT35)
+ * ==========================================================================*/
+export function ParametricMathSim({ slug, onTelemetry }: SimCallbacks & { slug: string }) {
+  // 1. Unit Circle & Trig
+  const [angleDeg, setAngleDeg] = useState(45);
+  // 2. Vectors 2D
+  const [ux, setUx] = useState(3);
+  const [uy, setUy] = useState(2);
+  const [vx, setVx] = useState(1);
+  const [vy, setVy] = useState(4);
+  // 3. Probability Monte Carlo (6-sided die)
+  const [counts, setCounts] = useState<number[]>([0, 0, 0, 0, 0, 0]);
+  // 4. Visual Fractions
+  const [num, setNum] = useState(3);
+  const [den, setDen] = useState(8);
+  // 5. Sequences
+  const [u1, setU1] = useState(2);
+  const [stepVal, setStepVal] = useState(2);
+  const [termsN, setTermsN] = useState(6);
+
+  const telemetryRef = useRef(onTelemetry);
+  telemetryRef.current = onTelemetry;
+
+  const isTrig = ["unit-circle", "sine-function", "cosine-function", "tangent-function"].includes(slug);
+  const isVector = ["vectors-2d", "dot-product"].includes(slug);
+  const isProb = ["probability-lab", "statistics-explorer", "data-distribution"].includes(slug);
+  const isFraction = ["visual-fractions", "number-line", "negative-numbers", "ratios-proportions", "percentages"].includes(slug);
+  const isSeq = ["arithmetic-sequence", "geometric-sequence"].includes(slug);
+
+  useEffect(() => {
+    if (isTrig) {
+      const r = (angleDeg * Math.PI) / 180;
+      telemetryRef.current?.({ angleDeg }, { sin: Number(Math.sin(r).toFixed(3)), cos: Number(Math.cos(r).toFixed(3)) });
+    } else if (isVector) {
+      telemetryRef.current?.({ ux, uy, vx, vy }, { dotProduct: ux * vx + uy * vy });
+    }
+  }, [isTrig, isVector, angleDeg, ux, uy, vx, vy]);
+
+  if (isTrig) {
+    const rad = (angleDeg * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    const tanVal = Math.abs(c) < 1e-4 ? "Không xác định" : (s / c).toFixed(3);
+    const cx = 135;
+    const cy = 125;
+    const R = 85;
+    const px = cx + c * R;
+    const py = cy - s * R;
+    const wavePts = Array.from({ length: 65 })
+      .map((_, i) => `${(260 + i * 3.1).toFixed(1)},${(125 - Math.sin((i / 64) * Math.PI * 2) * 75).toFixed(1)}`)
+      .join(" ");
+
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+            <svg viewBox="0 0 475 250" className="w-full h-auto block" role="img" aria-label="Đường tròn lượng giác tương tác">
+              <circle cx={cx} cy={cy} r={R} fill="#FFF8E7" stroke="#243447" strokeWidth="2.5" />
+              <line x1="30" y1={cy} x2="240" y2={cy} stroke="#243447" strokeOpacity="0.4" />
+              <line x1={cx} y1="20" x2={cx} y2="230" stroke="#243447" strokeOpacity="0.4" />
+              <line x1={cx} y1={cy} x2={px} y2={cy} stroke="#243447" strokeWidth="4" />
+              <line x1={px} y1={cy} x2={px} y2={py} stroke="#8C3B47" strokeWidth="4" />
+              <line x1={cx} y1={cy} x2={px} y2={py} stroke="#C99A43" strokeWidth="2.5" />
+              <circle cx={px} cy={py} r="6.5" fill="#426B57" stroke="#FFF8E7" strokeWidth="2" />
+              {/* Synchronized Sine Wave */}
+              <line x1="260" y1={cy} x2="462" y2={cy} stroke="#243447" strokeOpacity="0.35" />
+              <polyline points={wavePts} fill="none" stroke="#8C3B47" strokeWidth="2.8" />
+              <line x1={px} y1={py} x2={260 + (angleDeg / 360) * 198} y2={py} stroke="#C99A43" strokeDasharray="4 4" strokeWidth="1.5" />
+              <circle cx={260 + (angleDeg / 360) * 198} cy={py} r="5.5" fill="#8C3B47" />
+              <text x="268" y="34" fontSize="11.5" fontWeight="bold" fill="#8C3B47">Đồ thị y = sin(α)</text>
+            </svg>
+          </div>
+          <div className="lg:col-span-5 space-y-3">
+            <ParameterSlider label="Góc lượng giác α" symbol="α" value={angleDeg} min={0} max={360} step={5} unit="°" onChange={setAngleDeg} />
+            <div className="flex flex-wrap gap-1.5">
+              {[0, 30, 45, 60, 90, 120, 180, 270].map((d) => (
+                <button key={d} type="button" onClick={() => setAngleDeg(d)} className="px-2.5 py-1 rounded-lg text-xs font-mono bg-[#F4E4C1] text-[#243447] cursor-pointer">
+                  {d}°
+                </button>
+              ))}
+            </div>
+            <AcademyCard className="p-4 space-y-2 font-mono text-sm">
+              <MathFormula latex="\sin^2\alpha + \cos^2\alpha = 1" displayMode />
+              <div>Góc radian: <strong>{(rad / Math.PI).toFixed(2)}π rad</strong></div>
+              <div className="text-[#8C3B47]">sin({angleDeg}°) = <strong>{s.toFixed(4)}</strong></div>
+              <div className="text-[#243447]">cos({angleDeg}°) = <strong>{c.toFixed(4)}</strong></div>
+              <div className="text-[#426B57]">tan({angleDeg}°) = <strong>{tanVal}</strong></div>
+            </AcademyCard>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isVector) {
+    const dot = ux * vx + uy * vy;
+    const lenU = Math.hypot(ux, uy);
+    const lenV = Math.hypot(vx, vy);
+    const cosPhi = lenU > 0 && lenV > 0 ? Math.max(-1, Math.min(1, dot / (lenU * lenV))) : 1;
+    const phiDeg = ((Math.acos(cosPhi) * 180) / Math.PI).toFixed(1);
+    const ox = 160;
+    const oy = 140;
+    const sc = 22;
+
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl border border-[#C99A43]/60 bg-[#FFFDF7] p-3">
+          <svg viewBox="0 0 360 270" className="w-full h-auto block" role="img" aria-label="Vector 2D và tích vô hướng">
+            <line x1="20" y1={oy} x2="340" y2={oy} stroke="#243447" strokeOpacity="0.35" />
+            <line x1={ox} y1="15" x2={ox} y2="255" stroke="#243447" strokeOpacity="0.35" />
+            {/* Vector u + v */}
+            <line x1={ox} y1={oy} x2={ox + (ux + vx) * sc} y2={oy - (uy + vy) * sc} stroke="#C99A43" strokeWidth="3" strokeDasharray="5 3" />
+            {/* Vector u */}
+            <line x1={ox} y1={oy} x2={ox + ux * sc} y2={oy - uy * sc} stroke="#426B57" strokeWidth="4" />
+            <circle cx={ox + ux * sc} cy={oy - uy * sc} r="5" fill="#426B57" />
+            <text x={ox + ux * sc + 6} y={oy - uy * sc} fontSize="12" fontWeight="bold" fill="#426B57">u({ux},{uy})</text>
+            {/* Vector v */}
+            <line x1={ox} y1={oy} x2={ox + vx * sc} y2={oy - vy * sc} stroke="#8C3B47" strokeWidth="4" />
+            <circle cx={ox + vx * sc} cy={oy - vy * sc} r="5" fill="#8C3B47" />
+            <text x={ox + vx * sc + 6} y={oy - vy * sc} fontSize="12" fontWeight="bold" fill="#8C3B47">v({vx},{vy})</text>
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-2.5">
+          <ParameterSlider label="Hoành độ u_x" value={ux} min={-5} max={5} step={1} onChange={setUx} />
+          <ParameterSlider label="Tung độ u_y" value={uy} min={-5} max={5} step={1} onChange={setUy} />
+          <ParameterSlider label="Hoành độ v_x" value={vx} min={-5} max={5} step={1} onChange={setVx} />
+          <ParameterSlider label="Tung độ v_y" value={vy} min={-5} max={5} step={1} onChange={setVy} />
+          <AcademyCard className="p-4 space-y-1.5 font-mono text-sm">
+            <MathFormula latex="\vec{u}\cdot\vec{v} = u_x v_x + u_y v_y = |\vec{u}||\vec{v}|\cos\varphi" displayMode />
+            <div>Tích vô hướng: <strong>{dot}</strong> {dot === 0 && <span className="text-[#426B57] font-sans">(Vuông góc!)</span>}</div>
+            <div>Góc giữa hai vector φ = <strong>{phiDeg}°</strong></div>
+            <div>Tổng vector u + v = <strong>({ux + vx}, {uy + vy})</strong></div>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (isProb) {
+    const rollMany = (n: number) => {
+      setCounts((prev) => {
+        const next = [...prev];
+        for (let i = 0; i < n; i++) {
+          const face = Math.floor(Math.random() * 6);
+          next[face] += 1;
+        }
+        return next;
+      });
+    };
+    const total = counts.reduce((s, x) => s + x, 0);
+    const mean = total > 0 ? counts.reduce((s, c, i) => s + c * (i + 1), 0) / total : 3.5;
+    const variance = total > 0 ? counts.reduce((s, c, i) => s + c * Math.pow(i + 1 - mean, 2), 0) / total : 2.917;
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <AcademyButton variant="primary" onClick={() => rollMany(1)}>Tung xúc xắc 1 lần</AcademyButton>
+          <AcademyButton variant="gold" onClick={() => rollMany(20)}>Tung nhanh 20 lần</AcademyButton>
+          <AcademyButton variant="secondary" onClick={() => rollMany(200)}>Tung 200 lần (Luật số lớn)</AcademyButton>
+          <AcademyButton variant="ghost" onClick={() => setCounts([0, 0, 0, 0, 0, 0])}>Đặt lại</AcademyButton>
+        </div>
+        <div className="grid grid-cols-6 gap-2 items-end h-52 rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/50 p-4">
+          {counts.map((c, i) => {
+            const pct = total > 0 ? (c / total) * 100 : 16.7;
+            return (
+              <div key={i} className="flex flex-col items-center gap-1 h-full justify-end">
+                <span className="text-[11px] font-mono text-[#74513C]">{pct.toFixed(1)}%</span>
+                <div className="w-full max-w-[44px] rounded-t-lg bg-[#426B57] transition-all" style={{ height: `${Math.min(100, pct * 3)}%` }} />
+                <span className="font-mono font-bold text-sm text-[#243447]">Mặt {i + 1}</span>
+                <span className="text-[10px] font-mono text-[#74513C]">({c})</span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-sm">
+          <div className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40 p-3">Tổng số phép thử: <strong>{total}</strong></div>
+          <div className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40 p-3">Trung bình mẫu x̄: <strong>{mean.toFixed(3)}</strong> (Kỳ vọng: 3.500)</div>
+          <div className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40 p-3">Độ lệch chuẩn σ: <strong>{Math.sqrt(variance).toFixed(3)}</strong></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isFraction) {
+    const gcd = (x: number, y: number): number => (y === 0 ? Math.abs(x) : gcd(y, x % y));
+    const g = gcd(num, den);
+    const pct = ((num / den) * 100).toFixed(1);
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-6 rounded-2xl border border-[#C99A43]/55 bg-[#FFFDF7] p-5 space-y-4">
+          <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${Math.min(12, den)}, minmax(0, 1fr))` }}>
+            {Array.from({ length: den }).map((_, i) => (
+              <div
+                key={i}
+                className={`h-14 rounded-lg border-2 border-[#243447] ${i < num ? "bg-[#426B57]" : "bg-[#F4E4C1]/60"}`}
+              />
+            ))}
+          </div>
+          <div className="text-center font-mono text-sm text-[#243447]">
+            {num}/{den} = Tối giản <strong>{num / g}/{den / g}</strong> = <strong>{(num / den).toFixed(3)}</strong> = <strong>{pct}%</strong>
+          </div>
+        </div>
+        <div className="lg:col-span-6 space-y-3">
+          <ParameterSlider label="Tử số (phần được tô)" value={num} min={0} max={den} step={1} onChange={setNum} />
+          <ParameterSlider label="Mẫu số (tổng số phần bằng nhau)" value={den} min={1} max={12} step={1} onChange={(v) => { setDen(v); if (num > v) setNum(v); }} />
+        </div>
+      </div>
+    );
+  }
+
+  if (isSeq) {
+    const isGeo = slug === "geometric-sequence";
+    const terms = Array.from({ length: termsN }).map((_, i) =>
+      isGeo ? Number((u1 * Math.pow(stepVal, i)).toFixed(2)) : Number((u1 + i * stepVal).toFixed(2))
+    );
+    const sum = terms.reduce((s, x) => s + x, 0);
+    const maxAbs = Math.max(1, ...terms.map((x) => Math.abs(x)));
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <ParameterSlider label="Số hạng đầu u₁" value={u1} min={1} max={10} step={1} onChange={setU1} />
+          <ParameterSlider label={isGeo ? "Công bội q" : "Công sai d"} value={stepVal} min={isGeo ? 0.5 : -5} max={isGeo ? 3 : 8} step={0.5} onChange={setStepVal} />
+          <ParameterSlider label="Số số hạng n" value={termsN} min={3} max={10} step={1} onChange={setTermsN} />
+        </div>
+        <div className="flex items-end gap-2 h-44 rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/50 p-4">
+          {terms.map((val, i) => (
+            <div key={i} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
+              <span className="text-[10px] font-mono text-[#74513C]">{val}</span>
+              <div className="w-full rounded-t-lg bg-[#C99A43]" style={{ height: `${Math.max(12, (Math.abs(val) / maxAbs) * 85)}%` }} />
+              <span className="text-xs font-mono font-bold text-[#243447]">u{i + 1}</span>
+            </div>
+          ))}
+        </div>
+        <div className="rounded-xl bg-[#F4E4C1]/55 p-3 font-mono text-sm">
+          Tổng S_{termsN} = <strong>{sum.toFixed(2)}</strong> · Số hạng cuối u_{termsN} = <strong>{terms[terms.length - 1]}</strong>
+        </div>
+      </div>
+    );
+  }
+
+  // Calculus / Functions fallback with topic-matched preloaded safe mathjs expression
+  const exprMap: Record<string, string> = {
+    "linear-equation": "2*x - 4",
+    "system-of-equations": "1.5*x - 1",
+    "linear-function": "2*x + 1",
+    "exponential-function": "1.5^x",
+    "logarithm-function": "log(x + 8.5)",
+    "limits-explorer": "sin(x) / (x + 0.001)",
+    "derivative-explorer": "0.2*x^3 - 1.5*x",
+    "tangent-line": "0.35*x^2 - 2",
+    "integral-riemann": "0.25*x^2 + 1",
+    "area-under-curve": "3 - 0.15*x^2",
+  };
+  return <QuadraticGraphSim onTelemetry={onTelemetry} initialCustomExpr={exprMap[slug] ?? "0.3*x^2 - 2"} />;
+}
+
+/* ============================================================================
+ * BIO01–BIO15 — Interactive Biology Hotspot & Mendelian Punnett Simulator
+ * ==========================================================================*/
+export function BiologyModelSim({ slug }: { slug: string }) {
+  const model = getBiologyModel(slug);
+  const [selectedSpotId, setSelectedSpotId] = useState(model.hotspots[0]?.id ?? "");
+  const [controlVal, setControlVal] = useState(model.interactiveControl?.defaultValue ?? 70);
+  const [p1, setP1] = useState<"AA" | "Aa" | "aa">("Aa");
+  const [p2, setP2] = useState<"AA" | "Aa" | "aa">("Aa");
+
+  const spot = model.hotspots.find((h) => h.id === selectedSpotId) ?? model.hotspots[0];
+
+  if (slug === "mendelian-inheritance" || slug === "basic-genetics") {
+    const punnett = computeMendelianPunnett(p1, p2);
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="text-sm font-semibold text-[#243447]">
+            Kiểu gen Bố (P₁)
+            <select value={p1} onChange={(e) => setP1(e.target.value as "AA" | "Aa" | "aa")} className="mt-1 w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-2.5 font-mono">
+              <option value="AA">AA (Đồng hợp trội — Hạt vàng)</option>
+              <option value="Aa">Aa (Dị hợp — Hạt vàng)</option>
+              <option value="aa">aa (Đồng hợp lặn — Hạt xanh)</option>
+            </select>
+          </label>
+          <label className="text-sm font-semibold text-[#243447]">
+            Kiểu gen Mẹ (P₂)
+            <select value={p2} onChange={(e) => setP2(e.target.value as "AA" | "Aa" | "aa")} className="mt-1 w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-2.5 font-mono">
+              <option value="AA">AA (Đồng hợp trội — Hạt vàng)</option>
+              <option value="Aa">Aa (Dị hợp — Hạt vàng)</option>
+              <option value="aa">aa (Đồng hợp lặn — Hạt xanh)</option>
+            </select>
+          </label>
+        </div>
+        <div className="grid grid-cols-3 gap-2 max-w-sm mx-auto text-center font-mono">
+          <div className="p-3 font-bold text-[#74513C]">P₁ \ P₂</div>
+          <div className="p-3 rounded-xl bg-[#243447] text-[#FFF8E7] font-bold">{p2[0]}</div>
+          <div className="p-3 rounded-xl bg-[#243447] text-[#FFF8E7] font-bold">{p2[1]}</div>
+          <div className="p-3 rounded-xl bg-[#243447] text-[#FFF8E7] font-bold">{p1[0]}</div>
+          <div className="p-3 rounded-xl bg-[#F6CD91]/60 border border-[#C99A43] font-bold text-lg">{punnett.grid[0][0]}</div>
+          <div className="p-3 rounded-xl bg-[#F6CD91]/60 border border-[#C99A43] font-bold text-lg">{punnett.grid[0][1]}</div>
+          <div className="p-3 rounded-xl bg-[#243447] text-[#FFF8E7] font-bold">{p1[1]}</div>
+          <div className="p-3 rounded-xl bg-[#F6CD91]/60 border border-[#C99A43] font-bold text-lg">{punnett.grid[1][0]}</div>
+          <div className="p-3 rounded-xl bg-[#B8D8B2]/70 border border-[#426B57] font-bold text-lg">{punnett.grid[1][1]}</div>
+        </div>
+        <div className="rounded-xl bg-[#FFFDF7] border border-[#426B57]/50 p-4 text-center">
+          <div className="font-serif font-bold text-lg text-[#243447]">Tỉ lệ kiểu hình đời con F₁: {punnett.phenotypeSummaryVi}</div>
+          <div className="font-mono text-xs text-[#5A4636] mt-1">
+            Kiểu gen: AA ({punnett.genotypeRatios.AA * 25}%) · Aa ({punnett.genotypeRatios.Aa * 25}%) · aa ({punnett.genotypeRatios.aa * 25}%)
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+      <div className="lg:col-span-7 relative rounded-2xl border border-[#426B57]/50 bg-gradient-to-br from-[#F1F8EF] to-[#FFF8E7] p-5 min-h-[280px]">
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
+          {slug === "plant-cell" ? (
+            <rect x="30" y="24" width="340" height="212" rx="32" fill="#B8D8B2" fillOpacity="0.45" stroke="#355E3B" strokeWidth="8" />
+          ) : (
+            <ellipse cx="200" cy="130" rx="165" ry="108" fill="#F4E4C1" fillOpacity="0.55" stroke="#426B57" strokeWidth="5" />
+          )}
+          <circle cx="200" cy="126" r="42" fill="#C9B6E4" fillOpacity="0.65" stroke="#6D5694" strokeWidth="3" />
+          <ellipse cx="110" cy="160" rx="28" ry="14" fill="#F3B8B8" stroke="#8C3B47" strokeWidth="2" />
+          <ellipse cx="285" cy="95" rx="24" ry="15" fill="#A9D9EE" stroke="#243447" strokeWidth="2" />
+        </svg>
+        {model.hotspots.map((h) => (
+          <button
+            key={h.id}
+            type="button"
+            onClick={() => setSelectedSpotId(h.id)}
+            style={{ left: `${h.xPct}%`, top: `${h.yPct}%`, backgroundColor: h.color }}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full text-xs font-bold text-[#FFF8E7] shadow-md border-2 cursor-pointer transition-transform ${
+              spot?.id === h.id ? "border-[#243447] scale-110 z-10" : "border-[#FFF8E7]"
+            }`}
+          >
+            {h.nameVi}
+          </button>
+        ))}
+      </div>
+
+      <div className="lg:col-span-5 space-y-3">
+        <AcademyCard className="p-5 space-y-2">
+          <div className="text-xs font-semibold text-[#426B57]">{model.categoryVi}</div>
+          <h3 className="font-serif text-xl font-bold text-[#243447]">{spot?.nameVi}</h3>
+          <p className="text-sm text-[#282622] leading-relaxed">{spot?.functionVi}</p>
+          <p className="text-xs text-[#74513C] italic bg-[#FFF8E7] p-2.5 rounded-xl border border-[#C99A43]/35">
+            Ví von dễ nhớ: {spot?.analogyVi}
+          </p>
+        </AcademyCard>
+        {model.interactiveControl && (
+          <div className="space-y-2">
+            <ParameterSlider
+              label={model.interactiveControl.labelVi}
+              value={controlVal}
+              min={model.interactiveControl.min}
+              max={model.interactiveControl.max}
+              step={5}
+              unit={model.interactiveControl.unit}
+              onChange={setControlVal}
+            />
+            <div className="rounded-xl bg-[#426B57]/12 p-3 text-sm text-[#2E5240]">
+              {model.interactiveControl.describeEffect(controlVal)}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * AST01–AST10 — Interactive Astronomy Observatory & Orbital Mechanics
+ * ==========================================================================*/
+export function AstronomyObservatorySim({ slug }: { slug: string }) {
+  const [selectedPlanet, setSelectedPlanet] = useState(SOLAR_SYSTEM_PLANETS[2]);
+  const [scaleMode, setScaleMode] = useState<"educational" | "realistic">("educational");
+  const [moonDay, setMoonDay] = useState(14.7);
+  const [starMass, setStarMass] = useState(1.0);
+  const [speedFactor, setSpeedFactor] = useState(1.0);
+  const [orbit, setOrbit] = useState(() => createInitialOrbit(1.0, 1.0, 1.0));
+  const [simDays, setSimDays] = useState(0);
+
+  const isOrbital = slug === "orbital-mechanics-sandbox" || slug === "planetary-orbits";
+  const isMoon = slug === "moon-phases" || slug === "solar-eclipse" || slug === "lunar-eclipse";
+
+  useEffect(() => {
+    setOrbit(createInitialOrbit(1.0, speedFactor, starMass));
+  }, [starMass, speedFactor]);
+
+  useEffect(() => {
+    let raf = 0;
+    const loop = () => {
+      if (!document.hidden) {
+        setSimDays((d) => d + 1.2);
+        if (isOrbital) {
+          setOrbit((prev) => stepOrbitRK4(prev, starMass, 0.005));
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [isOrbital, starMass]);
+
+  if (isMoon) {
+    const info = computeMoonPhase(moonDay);
+    const angle = info.phaseFraction * Math.PI * 2;
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-6 rounded-2xl bg-[#192636] border border-[#C99A43] p-4">
+            <svg viewBox="0 0 360 220" className="w-full h-auto block" role="img" aria-label="Pha Mặt Trăng">
+              <circle cx="42" cy="110" r="24" fill="#F6CD91" />
+              <text x="16" y="152" fill="#F6CD91" fontSize="11">Mặt Trời</text>
+              <circle cx="215" cy="110" r="22" fill="#4B9CD3" stroke="#FFF8E7" strokeWidth="2" />
+              <circle cx="215" cy="110" r="78" fill="none" stroke="#FFF8E7" strokeOpacity="0.25" strokeDasharray="4 4" />
+              <circle cx={215 - 78 * Math.cos(angle)} cy={110 - 78 * Math.sin(angle)} r="10" fill="#E8E4DC" stroke="#C99A43" strokeWidth="2" />
+            </svg>
+          </div>
+          <div className="lg:col-span-6 space-y-3">
+            <ParameterSlider label="Ngày trong chu kỳ Mặt Trăng" value={moonDay} min={0} max={29.5} step={0.5} unit="ngày" onChange={setMoonDay} />
+            <AcademyCard className="p-4 space-y-1.5">
+              <h3 className="font-serif text-xl font-bold text-[#243447]">{info.phaseNameVi}</h3>
+              <div className="font-mono text-sm text-[#426B57]">Phần chiếu sáng quan sát từ Trái Đất: <strong>{info.illuminationPct}%</strong></div>
+              <p className="text-sm text-[#4A433B]">{info.explanationVi}</p>
+            </AcademyCard>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isOrbital) {
+    const trailStr = orbit.trail.map((p) => `${(180 + p.x * 75).toFixed(1)},${(125 - p.y * 75).toFixed(1)}`).join(" ");
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-7 rounded-2xl bg-[#192636] border border-[#C99A43] p-4">
+          <svg viewBox="0 0 360 250" className="w-full h-auto block" role="img" aria-label="Quỹ đạo hấp dẫn 2 vật thể RK4">
+            <circle cx="180" cy="125" r={12 + starMass * 6} fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
+            {trailStr && <polyline points={trailStr} fill="none" stroke="#A9D9EE" strokeWidth="2" strokeOpacity="0.75" />}
+            <circle cx={180 + orbit.x * 75} cy={125 - orbit.y * 75} r="7" fill="#4B9CD3" stroke="#FFF8E7" strokeWidth="1.5" />
+          </svg>
+        </div>
+        <div className="lg:col-span-5 space-y-3">
+          <ParameterSlider label="Khối lượng Ngôi sao" symbol="M" value={starMass} min={0.3} max={2.5} step={0.1} unit="M☉" onChange={setStarMass} />
+          <ParameterSlider label="Tỉ số vận tốc tiếp tuyến" symbol="v/v₁" value={speedFactor} min={0.6} max={1.55} step={0.05} onChange={setSpeedFactor} />
+          <AcademyCard className="p-4 text-sm space-y-1.5">
+            <div className="font-serif font-bold text-[#243447]">{classifyOrbitType(1, speedFactor)}</div>
+            <div className="font-mono text-xs text-[#74513C]">Thời gian quỹ đạo: {orbit.timeYears.toFixed(2)} năm Trái Đất</div>
+            <AcademyButton variant="secondary" onClick={() => setOrbit(createInitialOrbit(1.0, speedFactor, starMass))}>
+              Phóng lại hành tinh
+            </AcademyButton>
+          </AcademyCard>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setScaleMode("educational")}
+            className={`px-3.5 py-2 rounded-xl text-sm font-semibold border cursor-pointer ${scaleMode === "educational" ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"}`}
+          >
+            Tỉ lệ phóng đại giáo dục (Dễ quan sát)
+          </button>
+          <button
+            type="button"
+            onClick={() => setScaleMode("realistic")}
+            className={`px-3.5 py-2 rounded-xl text-sm font-semibold border cursor-pointer ${scaleMode === "realistic" ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"}`}
+          >
+            Tỉ lệ khoảng cách thực tế (AU)
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 rounded-2xl bg-[#162231] border border-[#C99A43]/80 p-3">
+          <svg viewBox="0 0 420 270" className="w-full h-auto block" role="img" aria-label="Đài thiên văn Hệ Mặt Trời">
+            <circle cx="210" cy="135" r="14" fill="#F6CD91" stroke="#C99A43" strokeWidth="2" />
+            {SOLAR_SYSTEM_PLANETS.map((pl, idx) => {
+              const orbitR =
+                scaleMode === "educational"
+                  ? 28 + idx * 14
+                  : 18 + (pl.distanceAU / 30.5) * 114;
+              const angle = (simDays / pl.orbitalPeriodDays) * Math.PI * 2 + idx;
+              const px = 210 + orbitR * Math.cos(angle);
+              const py = 135 + orbitR * Math.sin(angle);
+              const pr = scaleMode === "educational" ? Math.max(3.8, Math.min(9.5, Math.sqrt(pl.radiusEarth) * 3.2)) : 3.2;
+              return (
+                <g key={pl.id} onClick={() => setSelectedPlanet(pl)} className="cursor-pointer">
+                  <circle cx="210" cy="135" r={orbitR} fill="none" stroke="#FFF8E7" strokeOpacity="0.16" />
+                  <circle cx={px} cy={py} r={pr} fill={pl.colorHex} stroke={selectedPlanet.id === pl.id ? "#FFF8E7" : "none"} strokeWidth="2" />
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+
+        <div className="lg:col-span-5 space-y-3">
+          <div className="flex flex-wrap gap-1.5">
+            {SOLAR_SYSTEM_PLANETS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setSelectedPlanet(p)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${selectedPlanet.id === p.id ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/40"}`}
+              >
+                {p.nameVi}
+              </button>
+            ))}
+          </div>
+          <AcademyCard className="p-4 space-y-2">
+            <h3 className="font-serif text-xl font-bold text-[#243447]">{selectedPlanet.nameVi} ({selectedPlanet.nameEn})</h3>
+            <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+              <div className="rounded-lg bg-[#FFF8E7] p-2">Khoảng cách: <strong>{selectedPlanet.distanceAU} AU</strong></div>
+              <div className="rounded-lg bg-[#FFF8E7] p-2">Chu kỳ năm: <strong>{selectedPlanet.orbitalPeriodDays} ngày</strong></div>
+              <div className="rounded-lg bg-[#FFF8E7] p-2">Trọng trường: <strong>{selectedPlanet.gravityMs2} m/s²</strong></div>
+              <div className="rounded-lg bg-[#FFF8E7] p-2">Độ nghiêng trục: <strong>{selectedPlanet.axialTiltDeg}°</strong></div>
+            </div>
+            <p className="text-sm text-[#4A433B]">{selectedPlanet.factVi}</p>
+            <p className="text-[11px] text-[#74513C]">
+              * Đang hiển thị chế độ: <strong>{scaleMode === "educational" ? "Phóng đại kích thước & khoảng cách để dễ quan sát" : "Tỉ lệ khoảng cách AU trung thực (các hành tinh trong nằm rất sát Mặt Trời)"}</strong>.
+            </p>
+          </AcademyCard>
+        </div>
+      </div>
+    </div>
+  );
+}

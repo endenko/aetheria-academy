@@ -1,0 +1,34 @@
+{
+  "name": "aetheria-academy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aetheria Academy – Học viện Khoa học Kỳ diệu: Nền tảng học tập khoa học tương tác dành cho học sinh THCS và THPT",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "build": "npm run build --workspace=apps/web",
+    "start": "npm run start --workspace=apps/web",
+    "lint": "npm run lint --workspace=apps/web",
+    "typecheck": "npm run typecheck --workspace=apps/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:scientific": "vitest run tests/scientific",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "test:python": "pytest apps/scientific-api/tests -v",
+    "graph:update": "graphify update ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.14.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

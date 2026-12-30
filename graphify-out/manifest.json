@@ -1,0 +1,1112 @@
+{
+  ".github/workflows/ci.yml": {
+    "mtime": 1798604805.8872597,
+    "seen": 1798605770.803961,
+    "ast_hash": "83a5c206aa38662914e1be3578d6445e",
+    "semantic_hash": ""
+  },
+  ".serena/project.yml": {
+    "mtime": 1798603944.9560332,
+    "seen": 1798605770.803968,
+    "ast_hash": "5a3f14d801ab8e770577a48933dae0ae",
+    "semantic_hash": ""
+  },
+  "apps/scientific-api/app/main.py": {
+    "mtime": 1798604805.8032022,
+    "seen": 1798605770.803971,
+    "ast_hash": "c2a0e7a4600a57ac2866b309168d191a",
+    "semantic_hash": ""
+  },
+  "apps/scientific-api/calculators/science.py": {
+    "mtime": 1798604805.7896304,
+    "seen": 1798605770.8039727,
+    "ast_hash": "74427ba51d83b96d202edce1dbf72fd1",
+    "semantic_hash": ""
+  },
+  "apps/scientific-api/tests/test_scientific_api.py": {
+    "mtime": 1798604805.8152745,
+    "seen": 1798605770.8039742,
+    "ast_hash": "54c28852fee26ef7ec416b5437a5f824",
+    "semantic_hash": ""
+  },
+  "apps/web/eslint.config.mjs": {
+    "mtime": 1798604000.4342253,
+    "seen": 1798605770.8039753,
+    "ast_hash": "b936b1ac42a4d282492683269a480580",
+    "semantic_hash": ""
+  },
+  "apps/web/next-env.d.ts": {
+    "mtime": 1798605730.256367,
+    "seen": 1798605770.8039773,
+    "ast_hash": "90426577ad8f38459f3e566411c85589",
+    "semantic_hash": ""
+  },
+  "apps/web/next.config.ts": {
+    "mtime": 1798605805.2756271,
+    "seen": 1798606046.4535992,
+    "ast_hash": "51570f968088a02734f2ba41ae9702e9",
+    "semantic_hash": ""
+  },
+  "apps/web/package.json": {
+    "mtime": 1798604000.3894057,
+    "seen": 1798605770.8039799,
+    "ast_hash": "af7c17ac97bc64ca5ed3c57b6591d8bb",
+    "semantic_hash": ""
+  },
+  "apps/web/postcss.config.mjs": {
+    "mtime": 1798604000.4272218,
+    "seen": 1798605770.803981,
+    "ast_hash": "239f3ebf717465dc636818a1a619398d",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/academy/page.tsx": {
+    "mtime": 1798605345.4304416,
+    "seen": 1798605770.8039823,
+    "ast_hash": "b820c6f97dfecaba2f8a0e946b7e9d21",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/achievements/page.tsx": {
+    "mtime": 1798605805.306104,
+    "seen": 1798606046.4538684,
+    "ast_hash": "a3a665cea57021a8cbc17255fb809ce7",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/admin/content/page.tsx": {
+    "mtime": 1798605644.7862744,
+    "seen": 1798605770.8039849,
+    "ast_hash": "6c6073ff85f817b44f8e092ccabba3fc",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/admin/page.tsx": {
+    "mtime": 1798605644.7638612,
+    "seen": 1798605770.803986,
+    "ast_hash": "0c5aa970cff0565300126a5378f8ffda",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/admin/simulations/page.tsx": {
+    "mtime": 1798605644.8140755,
+    "seen": 1798605770.8039875,
+    "ast_hash": "4c0de159c83177140e163324c8a52f7e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/admin/content/route.ts": {
+    "mtime": 1798604959.1784832,
+    "seen": 1798605770.8039885,
+    "ast_hash": "789191507eac1f407fde7957c2e10ba3",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/auth/forgot-password/route.ts": {
+    "mtime": 1798604959.0664566,
+    "seen": 1798605770.8039896,
+    "ast_hash": "c2462edf130ac310b2c73f21462802fe",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/auth/login/route.ts": {
+    "mtime": 1798604959.0390384,
+    "seen": 1798605770.803991,
+    "ast_hash": "1515f1ea6acfb0005cc1eb27c59209e4",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/auth/logout/route.ts": {
+    "mtime": 1798604959.0538194,
+    "seen": 1798605770.803992,
+    "ast_hash": "c90054f3ddad1075146df0db079f81f8",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/auth/me/route.ts": {
+    "mtime": 1798604959.0789828,
+    "seen": 1798605770.8039937,
+    "ast_hash": "2b5e69d89fb26560d57186bd2b9a7627",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/auth/register/route.ts": {
+    "mtime": 1798604959.0273967,
+    "seen": 1798605770.803995,
+    "ast_hash": "3582eed39d5505a4dbaa4a1619ce0f36",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/classrooms/route.ts": {
+    "mtime": 1798604959.1544657,
+    "seen": 1798605770.8039958,
+    "ast_hash": "cbf0e23b5d55a32280c494b02eca8600",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/experiments/route.ts": {
+    "mtime": 1798604959.1045582,
+    "seen": 1798605770.8039978,
+    "ast_hash": "d3181fc50067c97f12a80be1b94288bf",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/health/route.ts": {
+    "mtime": 1798604959.0151837,
+    "seen": 1798605770.803999,
+    "ast_hash": "382e9dffdb560432a72a604992c6a2f3",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/notebooks/route.ts": {
+    "mtime": 1798604959.1207318,
+    "seen": 1798605770.8040001,
+    "ast_hash": "63d5c4e0979d577406cdd681f524fd0f",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/profile/route.ts": {
+    "mtime": 1798604959.0919013,
+    "seen": 1798605770.8040013,
+    "ast_hash": "d7d6f73d3050fcab38d05400a1589ffe",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/quizzes/route.ts": {
+    "mtime": 1798604959.1372402,
+    "seen": 1798605770.8040025,
+    "ast_hash": "d982589ce70ff223b94a04f2eb135c74",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/api/tutor/route.ts": {
+    "mtime": 1798604959.1667764,
+    "seen": 1798605770.804004,
+    "ast_hash": "510ab43de7f6a1d622795b5f36c89f1e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/astronomy/page.tsx": {
+    "mtime": 1798605389.2607927,
+    "seen": 1798605770.8040051,
+    "ast_hash": "01f8e39d0e47525439cb368014a78042",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/biology/page.tsx": {
+    "mtime": 1798605389.2457278,
+    "seen": 1798605770.8040063,
+    "ast_hash": "d20bdbd34cfc454d55607e11386fea3c",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/chapters/[slug]/page.tsx": {
+    "mtime": 1798605389.2760403,
+    "seen": 1798605770.8040078,
+    "ast_hash": "c6ba0f189de12ed64f2faf7ebc2bc1bd",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/chemistry/page.tsx": {
+    "mtime": 1798605389.2155366,
+    "seen": 1798605770.8040087,
+    "ast_hash": "cba169fa242d5ea81d6b275695ddee6b",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/classrooms/page.tsx": {
+    "mtime": 1798605644.666732,
+    "seen": 1798605770.80401,
+    "ast_hash": "26bad0827e024c41f83d35690e5ec596",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/dashboard/page.tsx": {
+    "mtime": 1798616533.6080315,
+    "seen": 1798616631.65379,
+    "ast_hash": "0ab3f26d334e81daff040a5920a0153e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/exam-preparation/page.tsx": {
+    "mtime": 1798615756.8072128,
+    "seen": 1798616224.726601,
+    "ast_hash": "c3cccdc736c1b53c793182b030cabdda",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/experiments/page.tsx": {
+    "mtime": 1798605519.8092875,
+    "seen": 1798605770.8040135,
+    "ast_hash": "840b4711e86aaff135fcc437e143c859",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/explore/formula-battle/page.tsx": {
+    "mtime": 1798616524.655587,
+    "seen": 1798616631.6539636,
+    "ast_hash": "a9012466bf72db90ad79aa3802d37d14",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/explore/formula-to-world/page.tsx": {
+    "mtime": 1798615591.3519032,
+    "seen": 1798616224.7267842,
+    "ast_hash": "a7c61aebfe77827c46e2d8433df51911",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/explore/reverse-simulation/page.tsx": {
+    "mtime": 1798605582.9442408,
+    "seen": 1798605770.804017,
+    "ast_hash": "dfb793849f390257a9bf2493eaadb6cf",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/explore/science-detective/page.tsx": {
+    "mtime": 1798605582.927244,
+    "seen": 1798605770.8040183,
+    "ast_hash": "21290e88cdb182427b92bb58a53736f4",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/explore/time-machine/page.tsx": {
+    "mtime": 1798605582.8927321,
+    "seen": 1798605770.8040195,
+    "ast_hash": "58994a4f48770c9b03bd3f73afa36826",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/explore/what-if/page.tsx": {
+    "mtime": 1798605805.3438914,
+    "seen": 1798606046.4564764,
+    "ast_hash": "297c036a1434966e597a50914b4eef66",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/forgot-password/page.tsx": {
+    "mtime": 1798605345.3582892,
+    "seen": 1798605770.804022,
+    "ast_hash": "b6563aa6f3b3dcfb175bbd0eb7293ea8",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/formulas/[slug]/page.tsx": {
+    "mtime": 1798605434.4117484,
+    "seen": 1798605770.8040237,
+    "ast_hash": "79da1b7ef40bee5d089304ae6033c566",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/formulas/page.tsx": {
+    "mtime": 1798605434.3901858,
+    "seen": 1798605770.8040252,
+    "ast_hash": "9132bce2953db02d77e6fe42078c4e7e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/geometry/page.tsx": {
+    "mtime": 1798605434.4730713,
+    "seen": 1798605770.8040264,
+    "ast_hash": "ff320f3435d8a7016d5cede32363e502",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/globals.css": {
+    "mtime": 1798605994.1702197,
+    "seen": 1798606046.4568367,
+    "ast_hash": "629dacfd7e8f460b9cd6d73f3ab40820",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/graphing/page.tsx": {
+    "mtime": 1798605434.4584763,
+    "seen": 1798605770.804029,
+    "ast_hash": "5882fe4682008285751237b15969140e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/history/page.tsx": {
+    "mtime": 1798605434.4887896,
+    "seen": 1798605770.8040302,
+    "ast_hash": "4070f9375699887f5a4e7c7d6ec0444f",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/knowledge-map/page.tsx": {
+    "mtime": 1798605434.539711,
+    "seen": 1798605770.8040311,
+    "ast_hash": "9b67006ddb487f6eea5fc5c5804b4002",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/laboratory/page.tsx": {
+    "mtime": 1798605434.3526287,
+    "seen": 1798605770.8040326,
+    "ast_hash": "e5bebe293826c9103acf1c855dc8ade7",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/layout.tsx": {
+    "mtime": 1798605923.573534,
+    "seen": 1798606046.4571934,
+    "ast_hash": "896dd708e94acea64e70544311f2a526",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/lessons/[slug]/page.tsx": {
+    "mtime": 1798605389.3097365,
+    "seen": 1798605770.8040347,
+    "ast_hash": "ef2a0af1e129332e45599f7759daca1b",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/library/page.tsx": {
+    "mtime": 1798615756.8298416,
+    "seen": 1798616224.728101,
+    "ast_hash": "24a1e1888df309ac070959c90c957f34",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/login/page.tsx": {
+    "mtime": 1798605345.3274944,
+    "seen": 1798605770.8040373,
+    "ast_hash": "ddc8d67c2fdb5a3ee57ce23a1062b261",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/mathematics/page.tsx": {
+    "mtime": 1798605389.2317276,
+    "seen": 1798605770.8040383,
+    "ast_hash": "40dd04204654fbc42b6d4e3f445f4988",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/molecules/page.tsx": {
+    "mtime": 1798605434.4434745,
+    "seen": 1798605770.8040397,
+    "ast_hash": "250f9b5c566d55446df2050c519fa886",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/notebook/page.tsx": {
+    "mtime": 1798605519.7942884,
+    "seen": 1798605770.804041,
+    "ast_hash": "321cabfa5b92aa8b5ea3f57f3223252e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/onboarding/page.tsx": {
+    "mtime": 1798605345.3743105,
+    "seen": 1798605770.804042,
+    "ast_hash": "b7228f6c9ffc9ccc56bbf845ff3fffa2",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/page.tsx": {
+    "mtime": 1798605345.299595,
+    "seen": 1798605770.8040433,
+    "ast_hash": "a7d91ae7b5bb2a79bb6617cd588a6f1a",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/periodic-table/page.tsx": {
+    "mtime": 1798605434.4284766,
+    "seen": 1798605770.8040445,
+    "ast_hash": "14b473f906834049ab335a78ec816d70",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/physics/page.tsx": {
+    "mtime": 1798605389.1988995,
+    "seen": 1798605770.8040457,
+    "ast_hash": "01c2493696c7b1fe750a70dc695bbb93",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/practice/page.tsx": {
+    "mtime": 1798615756.7405572,
+    "seen": 1798616224.7288089,
+    "ast_hash": "8d9d66c328ca344e32ccd3c1ac91d1fd",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/presentation/page.tsx": {
+    "mtime": 1798605644.745893,
+    "seen": 1798605770.804048,
+    "ast_hash": "c49909d8dbac7f599a84011f85581983",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/profile/page.tsx": {
+    "mtime": 1798615729.912191,
+    "seen": 1798616224.7288976,
+    "ast_hash": "deacb194af7f9e481cc40ed606124795",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/progress/page.tsx": {
+    "mtime": 1798616554.5868144,
+    "seen": 1798616631.6564808,
+    "ast_hash": "8340603874fa345b184b018d8970fac4",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/quiz/[id]/page.tsx": {
+    "mtime": 1798605519.7601995,
+    "seen": 1798605770.8040516,
+    "ast_hash": "1593107a11d5b754a76a3866b5d9ff37",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/register/page.tsx": {
+    "mtime": 1798605345.3426173,
+    "seen": 1798605770.804053,
+    "ast_hash": "b8e26b90c01f7fe6f32c3d843bebdce0",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/scientists/[slug]/page.tsx": {
+    "mtime": 1798605434.5141592,
+    "seen": 1798605770.804054,
+    "ast_hash": "23b5e9aeed6a80d1638beee283885c9f",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/settings/page.tsx": {
+    "mtime": 1798605519.916413,
+    "seen": 1798605770.8040552,
+    "ast_hash": "fa9bef50838344b023f8ae6543148f5e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/simulations/[slug]/page.tsx": {
+    "mtime": 1798605434.3697956,
+    "seen": 1798605770.8040564,
+    "ast_hash": "ac6ccabbf9fff012a757e05de44a04bd",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/subjects/page.tsx": {
+    "mtime": 1798605389.1830542,
+    "seen": 1798605770.8040576,
+    "ast_hash": "a4e0405e59e2461134dd435fb4d22c39",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/teacher/assignments/page.tsx": {
+    "mtime": 1798605644.70995,
+    "seen": 1798605770.8040588,
+    "ast_hash": "414f8612f540e98435a2f63170ec3aa6",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/teacher/page.tsx": {
+    "mtime": 1798605644.6842406,
+    "seen": 1798605770.8040602,
+    "ast_hash": "13c2411815df477f856812f768a628c1",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/teacher/students/page.tsx": {
+    "mtime": 1798605644.7268927,
+    "seen": 1798605770.8040614,
+    "ast_hash": "522d14b18645e69cf7bfab06a305e7be",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/tutor/page.tsx": {
+    "mtime": 1798605519.841289,
+    "seen": 1798605770.8040624,
+    "ast_hash": "3c35c9581e2bdfae7b83c40d159d9430",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/AppShell.tsx": {
+    "mtime": 1798605983.5610423,
+    "seen": 1798606046.4593368,
+    "ast_hash": "e96f387234d56a7a32a2324c9a3b3aa2",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/HeroPendulumLab.tsx": {
+    "mtime": 1798605026.8008819,
+    "seen": 1798605770.804065,
+    "ast_hash": "196186f5eb8c8c1b961e06cedf0cdcd3",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/InteractiveFormulaPlayground.tsx": {
+    "mtime": 1798615591.3763409,
+    "seen": 1798616224.7300503,
+    "ast_hash": "8a079214c0fe5738d67b1ad1f7ade2bb",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/SubjectCatalogView.tsx": {
+    "mtime": 1798605389.1389728,
+    "seen": 1798605770.8040676,
+    "ast_hash": "30228163091f6516b68b45594dc745fb",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/simulations/ChemistrySimulations.tsx": {
+    "mtime": 1798615210.6216094,
+    "seen": 1798616224.7301385,
+    "ast_hash": "348e531bb97cfd1480e07a68cb903ade",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/simulations/MathBioAstroSimulations.tsx": {
+    "mtime": 1798615939.3539097,
+    "seen": 1798616224.7301402,
+    "ast_hash": "d9d74a8e0173d63938025f47e74573e9",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/simulations/PhysicsSimulations.tsx": {
+    "mtime": 1798616524.4017541,
+    "seen": 1798616631.6578774,
+    "ast_hash": "437db7550a899bec858b333576780a79",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/simulations/UniversalSimulationWorkspace.tsx": {
+    "mtime": 1798615506.75599,
+    "seen": 1798616224.730143,
+    "ast_hash": "9c4e9e8f376a878498a8623e7ad9ad9a",
+    "semantic_hash": ""
+  },
+  "apps/web/src/lib/auth.ts": {
+    "mtime": 1798604917.3808198,
+    "seen": 1798605770.8040743,
+    "ast_hash": "fd3ecc21d74b537fd479d5c41e1004a7",
+    "semantic_hash": ""
+  },
+  "apps/web/src/lib/client-api.ts": {
+    "mtime": 1798604917.4078765,
+    "seen": 1798605770.8040755,
+    "ast_hash": "e5127e3501af04512abe1041d879a6de",
+    "semantic_hash": ""
+  },
+  "apps/web/src/lib/db.ts": {
+    "mtime": 1798615729.8988101,
+    "seen": 1798616224.7303278,
+    "ast_hash": "07ffbe99512035718fcf3fe5f9381812",
+    "semantic_hash": ""
+  },
+  "apps/web/src/lib/tutor.ts": {
+    "mtime": 1798604917.3958764,
+    "seen": 1798605770.8040788,
+    "ast_hash": "a1ed308ca5b5a86a8e147cba230ec0a7",
+    "semantic_hash": ""
+  },
+  "apps/web/tsconfig.json": {
+    "mtime": 1798604000.4115586,
+    "seen": 1798605770.80408,
+    "ast_hash": "ddfcd76a3944287c899ff8af25d57a48",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1798603980.0830486,
+    "seen": 1798605770.8040812,
+    "ast_hash": "e9d7854db4988cb6d42ea66594164d78",
+    "semantic_hash": ""
+  },
+  "packages/animation-engine/package.json": {
+    "mtime": 1798604018.3194523,
+    "seen": 1798605770.8040824,
+    "ast_hash": "0e4c8d5ec251374300a694f1ebd4f0b3",
+    "semantic_hash": ""
+  },
+  "packages/animation-engine/src/index.ts": {
+    "mtime": 1798604153.7489917,
+    "seen": 1798605770.8040838,
+    "ast_hash": "8a52b87dd1f509b80df392da5c6e6e31",
+    "semantic_hash": ""
+  },
+  "packages/assessment-engine/package.json": {
+    "mtime": 1798604018.3501296,
+    "seen": 1798605770.804085,
+    "ast_hash": "46146adf8b9ed56bab8568bd99dc1e13",
+    "semantic_hash": ""
+  },
+  "packages/assessment-engine/src/index.ts": {
+    "mtime": 1798615729.8838325,
+    "seen": 1798616224.7309082,
+    "ast_hash": "68d080fcf44b4993864191c293720aca",
+    "semantic_hash": ""
+  },
+  "packages/astronomy-engine/package.json": {
+    "mtime": 1798604018.197606,
+    "seen": 1798605770.8040874,
+    "ast_hash": "fc2cda7ac2148ecb89efb4c4f0c57ab7",
+    "semantic_hash": ""
+  },
+  "packages/astronomy-engine/src/index.ts": {
+    "mtime": 1798604448.2561498,
+    "seen": 1798605770.8040886,
+    "ast_hash": "291003f70aed47f7deec0a8ada9174ae",
+    "semantic_hash": ""
+  },
+  "packages/biology-engine/package.json": {
+    "mtime": 1798604018.187716,
+    "seen": 1798605770.8040895,
+    "ast_hash": "3b748a507f50147bc43c1a7b08ddab93",
+    "semantic_hash": ""
+  },
+  "packages/biology-engine/src/index.ts": {
+    "mtime": 1798604448.2439425,
+    "seen": 1798605770.804091,
+    "ast_hash": "05dfe3dba38700383d9b7806e2310a37",
+    "semantic_hash": ""
+  },
+  "packages/chemistry-engine/package.json": {
+    "mtime": 1798604018.165566,
+    "seen": 1798605770.8040922,
+    "ast_hash": "825b3214620e03fd13d849d38d37a245",
+    "semantic_hash": ""
+  },
+  "packages/chemistry-engine/src/elements.ts": {
+    "mtime": 1798604448.2055402,
+    "seen": 1798605770.8040931,
+    "ast_hash": "ef07c6bff322ce161f0b07122c27d6e7",
+    "semantic_hash": ""
+  },
+  "packages/chemistry-engine/src/index.ts": {
+    "mtime": 1798615125.3180983,
+    "seen": 1798616224.7314358,
+    "ast_hash": "c030451045b11d3a19ad683e1a956ac6",
+    "semantic_hash": ""
+  },
+  "packages/design-system/package.json": {
+    "mtime": 1798604018.1385126,
+    "seen": 1798605770.8040972,
+    "ast_hash": "9580aef43f4527ac433eee2e07d4c680",
+    "semantic_hash": ""
+  },
+  "packages/design-system/src/index.ts": {
+    "mtime": 1798604153.7208855,
+    "seen": 1798605770.8040986,
+    "ast_hash": "f66be49956efc8f17e191c9193945c0c",
+    "semantic_hash": ""
+  },
+  "packages/educational-content/package.json": {
+    "mtime": 1798604018.3629124,
+    "seen": 1798605770.8041,
+    "ast_hash": "6b14d64c6cba76c8c62f1836025139fa",
+    "semantic_hash": ""
+  },
+  "packages/educational-content/src/index.ts": {
+    "mtime": 1798615729.867099,
+    "seen": 1798616224.7317076,
+    "ast_hash": "97d6e6058e3daa09cc483b7620776893",
+    "semantic_hash": ""
+  },
+  "packages/formula-engine/package.json": {
+    "mtime": 1798604018.2323873,
+    "seen": 1798605770.8041024,
+    "ast_hash": "1cc10aeddf39b9292f178ba9458d063d",
+    "semantic_hash": ""
+  },
+  "packages/formula-engine/src/catalog.ts": {
+    "mtime": 1798604745.5825162,
+    "seen": 1798605770.8041034,
+    "ast_hash": "3f96ab4ebd55904feb39a7c31b3ced91",
+    "semantic_hash": ""
+  },
+  "packages/formula-engine/src/index.ts": {
+    "mtime": 1798604745.5676646,
+    "seen": 1798605770.8041048,
+    "ast_hash": "a42fc1a0a57c092f8b0c99a5afc9eca6",
+    "semantic_hash": ""
+  },
+  "packages/mathematics-engine/package.json": {
+    "mtime": 1798604018.1764145,
+    "seen": 1798605770.804106,
+    "ast_hash": "a7d5667f5c817471304c027f5ae57804",
+    "semantic_hash": ""
+  },
+  "packages/mathematics-engine/src/index.ts": {
+    "mtime": 1798604448.232911,
+    "seen": 1798605770.804107,
+    "ast_hash": "a3e4f97bcd84d12d8a1f564f2e3780b2",
+    "semantic_hash": ""
+  },
+  "packages/physics-engine/package.json": {
+    "mtime": 1798604018.1568196,
+    "seen": 1798605770.8041084,
+    "ast_hash": "b79601812f1042dd029d1ad549162665",
+    "semantic_hash": ""
+  },
+  "packages/physics-engine/src/index.ts": {
+    "mtime": 1798604313.7185423,
+    "seen": 1798605770.8041096,
+    "ast_hash": "d0d8347582f1cbd8ca80137796a8af1c",
+    "semantic_hash": ""
+  },
+  "packages/physics-engine/src/parametric.ts": {
+    "mtime": 1798616524.4972646,
+    "seen": 1798616631.6605566,
+    "ast_hash": "f91f6d8d24ce48a45d052a595bde5482",
+    "semantic_hash": ""
+  },
+  "packages/shared-types/package.json": {
+    "mtime": 1798604018.1306593,
+    "seen": 1798605770.8041177,
+    "ast_hash": "6fc09d5cf0f203efa3d406b7a1070601",
+    "semantic_hash": ""
+  },
+  "packages/shared-types/src/index.ts": {
+    "mtime": 1798604153.708384,
+    "seen": 1798605770.804119,
+    "ast_hash": "b6833e43330d94aaf1d99144d6be91a8",
+    "semantic_hash": ""
+  },
+  "packages/simulation-core/package.json": {
+    "mtime": 1798604018.1470993,
+    "seen": 1798605770.8041203,
+    "ast_hash": "1c379caf24d5f96e545e0251703e7f78",
+    "semantic_hash": ""
+  },
+  "packages/simulation-core/src/catalog.ts": {
+    "mtime": 1798604313.7060077,
+    "seen": 1798605770.8041215,
+    "ast_hash": "53e2746f38490db6ebfb5b9ee3e9552e",
+    "semantic_hash": ""
+  },
+  "packages/simulation-core/src/index.ts": {
+    "mtime": 1798604153.7612565,
+    "seen": 1798605770.8041227,
+    "ast_hash": "0ef93a4986e0b98d2e6a179f3399fe1e",
+    "semantic_hash": ""
+  },
+  "packages/ui/package.json": {
+    "mtime": 1798604018.3823726,
+    "seen": 1798605770.8041239,
+    "ast_hash": "26831373e6d409bf708fc63396c934d2",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/Characters.tsx": {
+    "mtime": 1798604869.166862,
+    "seen": 1798605770.804125,
+    "ast_hash": "f24ce7c03edcbac2559dca9da7ff1c87",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/Components.tsx": {
+    "mtime": 1798604869.218294,
+    "seen": 1798605770.8041263,
+    "ast_hash": "f1ab1fee634e2a59a1e2654e9de579a6",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/MathFormula.tsx": {
+    "mtime": 1798604869.1982336,
+    "seen": 1798605770.8041275,
+    "ast_hash": "fa109b2ae485aabe63804f6612346301",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/index.ts": {
+    "mtime": 1798604869.2328415,
+    "seen": 1798605770.804129,
+    "ast_hash": "b77b6a60c98e56396711a465b45a0d4e",
+    "semantic_hash": ""
+  },
+  "packages/validation/package.json": {
+    "mtime": 1798604018.3729956,
+    "seen": 1798605770.80413,
+    "ast_hash": "5bca194a7fd51993b67aad97c88e4899",
+    "semantic_hash": ""
+  },
+  "packages/validation/src/index.ts": {
+    "mtime": 1798604153.734884,
+    "seen": 1798605770.8041313,
+    "ast_hash": "1653e2837b7bdc67ed11269220254dee",
+    "semantic_hash": ""
+  },
+  "playwright.config.ts": {
+    "mtime": 1798605825.1876707,
+    "seen": 1798606046.4632952,
+    "ast_hash": "1fb4d8c05cc498b6f635046d90be8ef2",
+    "semantic_hash": ""
+  },
+  "tests/e2e/aetheria.spec.ts": {
+    "mtime": 1798616554.676285,
+    "seen": 1798616631.6616468,
+    "ast_hash": "87ed4dc8b945cc10d6b93dcbdc420169",
+    "semantic_hash": ""
+  },
+  "tests/scientific/acceptance.test.ts": {
+    "mtime": 1798615969.789433,
+    "seen": 1798616224.7334397,
+    "ast_hash": "40159766206be0497ecfba238d3b0a40",
+    "semantic_hash": ""
+  },
+  "tests/unit/engines.test.ts": {
+    "mtime": 1798615861.7864025,
+    "seen": 1798616224.7334414,
+    "ast_hash": "7fea21ff2f529c11ac7dd328d9856944",
+    "semantic_hash": ""
+  },
+  "tsconfig.base.json": {
+    "mtime": 1798603980.0940638,
+    "seen": 1798605770.8041372,
+    "ast_hash": "763dbaa7f00f1f3c6c63485f8af2fcc1",
+    "semantic_hash": ""
+  },
+  "vitest.config.ts": {
+    "mtime": 1798603980.1422105,
+    "seen": 1798605770.8041384,
+    "ast_hash": "bea707d8e1b3060d4b1a9eaf23c6503c",
+    "semantic_hash": ""
+  },
+  ".serena/memories/animation_system.md": {
+    "mtime": 1798603980.243086,
+    "seen": 1798605770.8041399,
+    "ast_hash": "ccfd8238e2aa461fb4bd5ec205a790e8",
+    "semantic_hash": ""
+  },
+  ".serena/memories/architecture.md": {
+    "mtime": 1798603980.2333004,
+    "seen": 1798605770.8041413,
+    "ast_hash": "e913eed34bcf9cb236dab54ed5c30b8d",
+    "semantic_hash": ""
+  },
+  ".serena/memories/authentication.md": {
+    "mtime": 1798603980.2363,
+    "seen": 1798605770.8041422,
+    "ast_hash": "06fbc6cbb1832e1756f7db6211f4ce9c",
+    "semantic_hash": ""
+  },
+  ".serena/memories/chemistry_engine.md": {
+    "mtime": 1798603980.2377996,
+    "seen": 1798605770.8041437,
+    "ast_hash": "8675cb61404cdf31f5fb9230db16b0db",
+    "semantic_hash": ""
+  },
+  ".serena/memories/coding_conventions.md": {
+    "mtime": 1798603980.231917,
+    "seen": 1798605770.8041449,
+    "ast_hash": "57fba9a4820e70691777500aeb5173a6",
+    "semantic_hash": ""
+  },
+  ".serena/memories/current_phase.md": {
+    "mtime": 1798616253.01714,
+    "seen": 1798616631.6623955,
+    "ast_hash": "72a98fa72d9be8eff0a7891c0540ab12",
+    "semantic_hash": ""
+  },
+  ".serena/memories/curriculum_mapping.md": {
+    "mtime": 1798603980.2420776,
+    "seen": 1798605770.8041472,
+    "ast_hash": "50f0452413d023d0a728348a92e9bdc5",
+    "semantic_hash": ""
+  },
+  ".serena/memories/database_schema.md": {
+    "mtime": 1798603980.2352984,
+    "seen": 1798605770.8041487,
+    "ast_hash": "c9c56e678091628e09f344def726e3e8",
+    "semantic_hash": ""
+  },
+  ".serena/memories/deployment.md": {
+    "mtime": 1798603980.2450843,
+    "seen": 1798605770.80415,
+    "ast_hash": "50e74ce77442e3d63820c4291cb40bef",
+    "semantic_hash": ""
+  },
+  ".serena/memories/design_system.md": {
+    "mtime": 1798603980.2343004,
+    "seen": 1798605770.804151,
+    "ast_hash": "455cf7ea47d554ba98ddc5b0b03b4248",
+    "semantic_hash": ""
+  },
+  ".serena/memories/educational_content.md": {
+    "mtime": 1798603980.241446,
+    "seen": 1798605770.8041523,
+    "ast_hash": "18876512ae9341670d52a702ee3e45ad",
+    "semantic_hash": ""
+  },
+  ".serena/memories/gamification.md": {
+    "mtime": 1798603980.2440917,
+    "seen": 1798605770.8041534,
+    "ast_hash": "31196d3e5079ab497d195cba78f93ec2",
+    "semantic_hash": ""
+  },
+  ".serena/memories/known_issues.md": {
+    "mtime": 1798605909.026115,
+    "seen": 1798606046.4645832,
+    "ast_hash": "0ccc48cf26b6d57ea2705654311ff4a0",
+    "semantic_hash": ""
+  },
+  ".serena/memories/mathematics_engine.md": {
+    "mtime": 1798603980.2392993,
+    "seen": 1798605770.8041558,
+    "ast_hash": "869ecc1a70f5ac8286f7c2dbb00f7e14",
+    "semantic_hash": ""
+  },
+  ".serena/memories/physics_engine.md": {
+    "mtime": 1798603980.237299,
+    "seen": 1798605770.8041573,
+    "ast_hash": "bfdca73f36b9eb0a407cbb9ac9cbc48c",
+    "semantic_hash": ""
+  },
+  ".serena/memories/project_overview.md": {
+    "mtime": 1798603980.231389,
+    "seen": 1798605770.8041584,
+    "ast_hash": "aa8543f2e7f87edc8e9c540a2f5c4983",
+    "semantic_hash": ""
+  },
+  ".serena/memories/simulation_registry.md": {
+    "mtime": 1798603980.2403538,
+    "seen": 1798605770.8041594,
+    "ast_hash": "10dcebb254a0d84048e34d84f1e4089d",
+    "semantic_hash": ""
+  },
+  ".serena/memories/testing_strategy.md": {
+    "mtime": 1798603980.2440917,
+    "seen": 1798605770.8041608,
+    "ast_hash": "d223fb157f7f3939bff977fcb66e6aa4",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1798603980.1338158,
+    "seen": 1798605770.804162,
+    "ast_hash": "e8cd688d18ab34f6ad69c7c43fd9ae45",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1798604000.3760636,
+    "seen": 1798605770.8041632,
+    "ast_hash": "d5b763deba9b7530e5f712a5f9d92b81",
+    "semantic_hash": ""
+  },
+  "apps/scientific-api/requirements.txt": {
+    "mtime": 1798604805.8260367,
+    "seen": 1798605770.8041646,
+    "ast_hash": "4187a4c36ee741437ca0a9d53d04cac3",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/00-Project/72-Step-Checklist.md": {
+    "mtime": 1798605908.932715,
+    "seen": 1798606046.4652662,
+    "ast_hash": "307fb32645cf8d4f71180211f3c041c6",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/01-Architecture/System-Architecture.md": {
+    "mtime": 1798604058.9192095,
+    "seen": 1798605770.8041673,
+    "ast_hash": "283e4c619df5c6a03a50c87fb68c6ee3",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/02-Design-System/Design-Tokens.md": {
+    "mtime": 1798604091.6869204,
+    "seen": 1798605770.8041685,
+    "ast_hash": "f52419edc4df15460733fc4e37e396ca",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/03-Database/Database-Schema.md": {
+    "mtime": 1798604091.7506459,
+    "seen": 1798605770.8041697,
+    "ast_hash": "ff88767ad34bdedbcbe0d0140ee04224",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/04-API/API-Contracts.md": {
+    "mtime": 1798604091.7764933,
+    "seen": 1798605770.804171,
+    "ast_hash": "cd1258832c0aaff87a7c7ff017533564",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/05-Physics/Con l\u1eafc \u0111\u01a1n.md": {
+    "mtime": 1798604059.052975,
+    "seen": 1798605770.8041742,
+    "ast_hash": "193697770d7fdabcc8da207573c1c8f2",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/05-Physics/R\u01a1i t\u1ef1 do.md": {
+    "mtime": 1798604059.0224946,
+    "seen": 1798605770.8041756,
+    "ast_hash": "bffb249ead817c40f7fd053f5bd2f931",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/05-Physics/\u0110\u1ecbnh lu\u1eadt I Newton.md": {
+    "mtime": 1798604058.9946218,
+    "seen": 1798605770.804177,
+    "ast_hash": "a0e714b0dff947b1b4da791895a40f70",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/05-Physics/\u0110\u1ecbnh lu\u1eadt II Newton.md": {
+    "mtime": 1798604058.9582114,
+    "seen": 1798605770.8041787,
+    "ast_hash": "776cbbe1e16082db9984b3e99e89ea73",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/06-Chemistry/B\u1ea3ng tu\u1ea7n ho\u00e0n nguy\u00ean t\u1ed1.md": {
+    "mtime": 1798604091.8088639,
+    "seen": 1798605770.8041804,
+    "ast_hash": "479f7df9ac1a7a5b1e114949b19fd614",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/06-Chemistry/C\u00e2n b\u1eb1ng ph\u01b0\u01a1ng tr\u00ecnh h\u00f3a h\u1ecdc.md": {
+    "mtime": 1798604059.114127,
+    "seen": 1798605770.804182,
+    "ast_hash": "5caf048f12895ef76586960f8d726a9e",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/06-Chemistry/Thang pH.md": {
+    "mtime": 1798604059.0841117,
+    "seen": 1798605770.8041832,
+    "ast_hash": "ae73551e0f8f09e514efa2b1b9908d62",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/07-Mathematics/H\u00e0m s\u1ed1 b\u1eadc hai.md": {
+    "mtime": 1798604059.1488352,
+    "seen": 1798605770.8041847,
+    "ast_hash": "c77f814cfe8ac492432a0721bcbffd24",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/07-Mathematics/\u0110\u1ecbnh l\u00fd Pythagoras.md": {
+    "mtime": 1798604059.1790998,
+    "seen": 1798605770.804186,
+    "ast_hash": "2455e0e094ac480f98ead75cd322bb3c",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/08-Biology/C\u1ea5u t\u1ea1o t\u1ebf b\u00e0o.md": {
+    "mtime": 1798604091.8369398,
+    "seen": 1798605770.8041875,
+    "ast_hash": "71d69bb3d08a9ed47e5056ba8c45be0a",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/09-Simulation-Engine/Universal-Simulation-Architecture.md": {
+    "mtime": 1798604091.8545954,
+    "seen": 1798605770.804189,
+    "ast_hash": "37f13a18c9b4df77ce37b0b69bb6d68f",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/10-Animation/Character-Animation-System.md": {
+    "mtime": 1798604091.9457133,
+    "seen": 1798605770.8041902,
+    "ast_hash": "018390c131a9bc52993356a5c75de2f7",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/11-Curriculum/GDPT-2018-Mapping.md": {
+    "mtime": 1798604091.9781578,
+    "seen": 1798605770.8041916,
+    "ast_hash": "6123ecc3d58face3ff172c51826016a2",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/12-Characters/Academy-Characters.md": {
+    "mtime": 1798604092.032952,
+    "seen": 1798605770.8041925,
+    "ast_hash": "b89be0472b94629644a34a6ed7bbbd28",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/13-Gamification/Gamification-Design.md": {
+    "mtime": 1798604092.0862417,
+    "seen": 1798605770.8041978,
+    "ast_hash": "5d05f325efbd57d88af439eef67eb9f4",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/14-AI-Tutor/Lumi-AI-Architecture.md": {
+    "mtime": 1798604092.1156945,
+    "seen": 1798605770.8041995,
+    "ast_hash": "f6422390ccf76b7bb167fd607ae19049",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/15-Testing/Testing-And-Scientific-Validation.md": {
+    "mtime": 1798604092.2126884,
+    "seen": 1798605770.8042004,
+    "ast_hash": "0db82296db9a2acf4fe4191f15741e29",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/16-Deployment/Deployment-And-Operations.md": {
+    "mtime": 1798604092.2369602,
+    "seen": 1798605770.8042018,
+    "ast_hash": "20cce548cf6d300816e0f9e73aa2be26",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/17-Research/Pedagogy-7-Stage-Cycle.md": {
+    "mtime": 1798604092.253461,
+    "seen": 1798605770.804203,
+    "ast_hash": "5189890050dbcb66fd60b5eff14ae125",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/18-Development-Logs/Phase-01-Foundation.md": {
+    "mtime": 1798604092.2821424,
+    "seen": 1798605770.8042042,
+    "ast_hash": "44182d3d80739d4f3c1361d4cab22205",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/19-Architecture-Decisions/ADR-001-Monorepo-And-Simulation-Core.md": {
+    "mtime": 1798604092.3080103,
+    "seen": 1798605770.8042057,
+    "ast_hash": "e703871f363d65b0719d1185d8e3529e",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/19-Architecture-Decisions/ADR-002-Local-And-Supabase-Persistence.md": {
+    "mtime": 1798604092.3507822,
+    "seen": 1798605770.8042068,
+    "ast_hash": "43a4f19d8e798d6d5cb6c01c6c039591",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/20-Assets/Asset-Inventory.md": {
+    "mtime": 1798604092.4468029,
+    "seen": 1798605770.804208,
+    "ast_hash": "37975ffb999e043a140a9de7c709c6f3",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/Home.md": {
+    "mtime": 1798604058.8660352,
+    "seen": 1798605770.8042095,
+    "ast_hash": "f81307a1f0bf831fa7344d3a85ed28c1",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/18-Development-Logs/Phase-01-to-12-Completion-Report.md": {
+    "mtime": 1798616253.036579,
+    "seen": 1798616631.6657653,
+    "ast_hash": "1ed67fad31e13a4db9e06a78c0ddfaf2",
+    "semantic_hash": ""
+  },
+  "packages/assessment-engine/src/question-bank.ts": {
+    "mtime": 1798615794.4067438,
+    "seen": 1798616224.7309103,
+    "ast_hash": "52608fef122eb9deee43a1a7c0201078",
+    "semantic_hash": ""
+  },
+  "packages/chemistry-engine/src/parametric.ts": {
+    "mtime": 1798615939.337913,
+    "seen": 1798616224.7314377,
+    "ast_hash": "e93e92892a4be035517b7ec39afd4d58",
+    "semantic_hash": ""
+  },
+  "packages/educational-content/src/curriculum-lessons.ts": {
+    "mtime": 1798615939.3207293,
+    "seen": 1798616224.7317052,
+    "ast_hash": "2d610c256bbc8cbb19b0ed61b6c69c56",
+    "semantic_hash": ""
+  }
+}

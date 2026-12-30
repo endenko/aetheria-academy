@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+coverage
+playwright-report
+test-results
+.aetheria-data
+__pycache__
+.venv
+graphify-out
+package-lock.json

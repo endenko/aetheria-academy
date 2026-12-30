@@ -1,0 +1,322 @@
+import { test, expect } from "@playwright/test";
+import { SIMULATION_CATALOG } from "@aetheria/simulation-core";
+
+const VIEWPORTS = [
+  { name: "360x800", width: 360, height: 800 },
+  { name: "390x844", width: 390, height: 844 },
+  { name: "768x1024", width: 768, height: 1024 },
+  { name: "1024x768", width: 1024, height: 768 },
+  { name: "1366x768", width: 1366, height: 768 },
+  { name: "1440x900", width: 1440, height: 900 },
+  { name: "1920x1080", width: 1920, height: 1080 },
+];
+
+test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & Accessibility Tests", () => {
+  test("Landing page loads with Vietnamese hero, live pendulum interaction, and zero errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /chạm vào những định luật của vũ trụ/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Khám phá học viện/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Thử thí nghiệm ngay/i })).toBeVisible();
+
+    await page.getByRole("button", { name: /Mặt Trăng/i }).click();
+    await expect(page.getByText(/4\.9\d\d s/).first()).toBeVisible();
+
+    await page.screenshot({ path: "test-results/landing-desktop-1440.png", fullPage: false });
+    expect(errors).toEqual([]);
+  });
+
+  test("Upgraded Formula to World renders distinct live worlds per formula archetype", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/explore/formula-to-world");
+    await expect(page.getByRole("heading", { name: /Biến Công Thức Thành Thế Giới/i })).toBeVisible();
+
+    // Switch to Pendulum world
+    await page.getByRole("button", { name: "T = 2*pi*sqrt(l/g)" }).click();
+    await expect(page.getByText(/Phòng Đồng hồ Con lắc Đơn/i)).toBeVisible();
+    await expect(page.getByText(/Động năng Wđ/i)).toBeVisible();
+    await page.screenshot({ path: "test-results/formula-to-world-pendulum.png", fullPage: false });
+
+    // Switch to Ohm Circuit world
+    await page.getByRole("button", { name: "U = I * R" }).click();
+    await expect(page.getByText(/Phòng Điện học Định luật Ohm/i)).toBeVisible();
+    await expect(page.getByText(/Độ sáng đèn/i)).toBeVisible();
+
+    // Switch to Parabola world
+    await page.getByRole("button", { name: "y = a*x^2 + b*x + c" }).click();
+    await expect(page.getByText(/Thư viện Đồ thị Parabol/i)).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Upgraded Formula Playground: unit conversion, variable locks, sensitivity curve & practice generator", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/formulas/newton-second-law");
+    await expect(page.getByRole("heading", { level: 1, name: /Định luật II Newton/i })).toBeVisible();
+
+    // Switch mass unit from kg -> g and verify live SI->g conversion (default m = 5 kg => 5000 g)
+    const unitSelect = page.getByLabel(/Đổi đơn vị cho Khối lượng/i);
+    await unitSelect.selectOption("g");
+    await expect(page.getByText(/= 5000 g/)).toBeVisible();
+
+    // Lock variable m
+    await page.getByRole("button", { name: /Khóa biến m/i }).click();
+    await expect(page.getByRole("button", { name: /Đang khóa m/i })).toBeVisible();
+
+    // Generate deterministic practice problem
+    await page.getByRole("button", { name: /Tạo bài tập mới/i }).click();
+    await expect(page.getByPlaceholder(/Nhập giá trị/i)).toBeVisible();
+
+    await page.screenshot({ path: "test-results/formula-playground-upgraded.png", fullPage: false });
+    expect(errors).toEqual([]);
+  });
+
+  test("Upgraded Simulations: Molecular Sandbox, 3D Geometry Three.js/Net, Pythagoras Proof, Parametric Phy/Che/Mat", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    // Molecular Builder Custom Atom & Valence Sandbox
+    await page.goto("/molecules");
+    await page.getByRole("button", { name: /Xưởng Tự Lắp Ghép Nguyên Tử/i }).click();
+    await page.getByRole("button", { name: /Thêm C/i }).click();
+    await expect(page.getByText(/Kiểm định Cấu trúc & Hóa trị/i)).toBeVisible();
+    await expect(page.getByText(/CH2O/)).toBeVisible();
+    await page.screenshot({ path: "test-results/molecules-sandbox.png", fullPage: false });
+
+    // Geometry 3D (Three.js viewport + Net unfolding)
+    await page.goto("/geometry");
+    await expect(page.getByRole("heading", { name: /Hình học Không gian 3D/i })).toBeVisible();
+    await page.getByRole("button", { name: "Hình trụ" }).click();
+    await page.screenshot({ path: "test-results/geometry-3d.png", fullPage: false });
+    await page.getByRole("button", { name: /Trải hình phẳng/i }).click();
+    await expect(page.getByRole("img", { name: /Lưới trải phẳng/i })).toBeVisible();
+
+    // Pythagoras animated dissection proof
+    await page.goto("/simulations/pythagorean-theorem");
+    await page.getByRole("button", { name: /Hoạt ảnh chứng minh ghép hình/i }).click();
+    await expect(page.getByText(/Chạy chứng minh tự động/i)).toBeVisible();
+
+    // Upgraded Parametric Physics (Hooke's Spring SVG), Chemistry (Galvanic Cell), Math (Unit Circle)
+    await page.goto("/simulations/hookes-law-spring");
+    await expect(page.getByRole("img", { name: /Mô hình lò xo đàn hồi/i })).toBeVisible();
+
+    await page.goto("/simulations/galvanic-cell");
+    await expect(page.getByText("Sức điện động chuẩn E°_pin")).toBeVisible();
+    await expect(page.getByText("1.1 V")).toBeVisible();
+
+    await page.goto("/simulations/unit-circle");
+    await expect(page.getByRole("img", { name: /Đường tròn lượng giác tương tác/i })).toBeVisible();
+
+    // Verify Archimedes Buoyancy, Inclined Plane, Formula Battle arena & Science Detective repair
+    await page.goto("/simulations/archimedes-buoyancy");
+    await expect(page.getByRole("img", { name: /Bể thí nghiệm lực đẩy Archimedes/i })).toBeVisible();
+
+    await page.goto("/explore/formula-battle");
+    await page.getByRole("button", { name: /Bắn đồng thời/i }).click();
+    await expect(page.getByText(/Tầm xa/i).first()).toBeVisible();
+
+    await page.goto("/explore/science-detective");
+    await expect(page.getByRole("heading", { name: /Thám Tử Khoa Học/i })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("ALL 135 Simulation routes return HTTP 200 without errors", async ({ request }) => {
+    expect(SIMULATION_CATALOG).toHaveLength(135);
+    for (const sim of SIMULATION_CATALOG) {
+      const res = await request.get(`/simulations/${sim.slug}`);
+      expect(res.status(), `Simulation /simulations/${sim.slug} must return HTTP 200`).toBe(200);
+    }
+  });
+
+  test("Expanded 213 Lessons Library & 1,050+ Instant Practice Bank work live", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/library");
+    await expect(page.getByRole("heading", { name: /Bài học tương tác \(21\d\)/i })).toBeVisible();
+
+    await page.goto("/practice");
+    await expect(page.getByText(/1\.05\d câu hỏi chuẩn xác/i)).toBeVisible();
+    // Filter to Physics and verify interactive instant check works
+    await page.getByLabel("Lọc theo môn học").selectOption("physics");
+    const firstInput = page.getByPlaceholder("Nhập đáp số...").first();
+    await firstInput.fill("2");
+    await page.getByRole("button", { name: /^Kiểm tra$/i }).first().click();
+    await expect(page.getByText(/Chính xác|Chưa chính xác/i).first()).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Responsive layout check across all 7 required viewports (360x800 to 1920x1080) with no horizontal overflow", async ({ page }) => {
+    for (const vp of VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/");
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `No horizontal overflow at ${vp.name}`).toBeLessThanOrEqual(4);
+      if (vp.name === "390x844") {
+        await page.screenshot({ path: "test-results/landing-mobile-390.png", fullPage: false });
+      }
+    }
+  });
+
+  test("Accessibility & Landmark audit across flagship routes", async ({ page }) => {
+    const auditRoutes = ["/", "/simulations/newton-second-law", "/formulas/newton-second-law", "/periodic-table", "/practice", "/academy"];
+    for (const r of auditRoutes) {
+      await page.goto(r);
+      const h1Count = await page.locator("h1").count();
+      expect(h1Count, `Route ${r} must have exactly 1 <h1>`).toBe(1);
+      const mainCount = await page.locator("main").count();
+      expect(mainCount, `Route ${r} must have a <main> landmark`).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  test("All 51 routes respond HTTP 200 + Full-Stack API Persistence, Anti-Farming XP, Quiz, Classroom & Admin Audit", async ({ request }) => {
+    const routes = [
+      "/", "/login", "/register", "/forgot-password", "/onboarding",
+      "/dashboard", "/academy", "/library", "/subjects", "/physics",
+      "/chemistry", "/mathematics", "/biology", "/astronomy",
+      "/chapters/dong-luc-hoc-newton", "/lessons/dinh-luat-ii-newton",
+      "/laboratory", "/simulations/newton-second-law", "/formulas",
+      "/formulas/newton-second-law", "/periodic-table", "/molecules",
+      "/graphing", "/geometry", "/history", "/scientists/isaac-newton",
+      "/knowledge-map", "/practice", "/quiz/quiz-newton-laws",
+      "/exam-preparation", "/notebook", "/experiments", "/achievements",
+      "/tutor", "/progress", "/profile", "/classrooms", "/teacher",
+      "/teacher/assignments", "/teacher/students", "/presentation",
+      "/admin", "/admin/content", "/admin/simulations", "/settings",
+      "/explore/formula-to-world", "/explore/what-if", "/explore/time-machine",
+      "/explore/formula-battle", "/explore/science-detective", "/explore/reverse-simulation",
+      "/api/health",
+    ];
+    for (const r of routes) {
+      const res = await request.get(r);
+      expect(res.status(), `Route ${r} must return HTTP 200`).toBe(200);
+    }
+
+    // 1. Register unique user + verify authenticated /api/auth/me
+    const uniqueEmail = `test-${Date.now()}@aetheria.edu.vn`;
+    const reg = await request.post("/api/auth/register", {
+      data: {
+        email: uniqueEmail,
+        password: "Password123!",
+        displayName: "Học sinh Kiểm thử",
+        role: "student",
+        grade: 10,
+      },
+    });
+    expect(reg.status()).toBe(201);
+    const me = await request.get("/api/auth/me");
+    const meJson = await me.json();
+    expect(meJson.user.email).toBe(uniqueEmail);
+
+    // 2. Save Experiment + Verify XP Anti-Farming Deduplication
+    const expPayload = {
+      name: "Kiểm thử Định luật Hooke",
+      simulationId: "hookes-law-spring",
+      subject: "physics",
+      hypothesis: "F tỉ lệ thuận Δl",
+      initialParameters: { k: 100, dx: 0.2 },
+      finalParameters: { k: 100, dx: 0.2 },
+      results: { force: 20 },
+      relatedFormulas: ["hookes-law"],
+    };
+    const save1 = await request.post("/api/experiments", { data: expPayload });
+    expect(save1.status()).toBe(201);
+    const save1Json = await save1.json();
+    expect(save1Json.xp.awarded).toBe(true);
+    expect(save1Json.xp.newXp).toBeGreaterThanOrEqual(15);
+
+    const save2 = await request.post("/api/experiments", { data: expPayload });
+    expect(save2.status()).toBe(201);
+    const save2Json = await save2.json();
+    expect(save2Json.xp.awarded).toBe(false); // Anti-farming confirmed!
+    expect(save2Json.xp.newXp).toBe(save1Json.xp.newXp);
+
+    // Clean up saved test experiments
+    await request.delete(`/api/experiments?id=${save1Json.experiment.id}`);
+    await request.delete(`/api/experiments?id=${save2Json.experiment.id}`);
+
+    // 3. Notebook Create + Delete
+    const noteRes = await request.post("/api/notebooks", {
+      data: {
+        title: "Ghi chú Kiểm thử",
+        folder: "Vật lý 10",
+        subject: "physics",
+        content: "F = m * a",
+        formulas: ["newton-second-law"],
+        tags: ["test"],
+      },
+    });
+    expect(noteRes.status()).toBe(201);
+    const noteJson = await noteRes.json();
+    const delNote = await request.delete(`/api/notebooks?id=${noteJson.note.id}`);
+    expect(delNote.status()).toBe(200);
+
+    // 4. Quiz Submission & Misconception Detection
+    const quizRes = await request.post("/api/quizzes", {
+      data: {
+        quizId: "quiz-newton-laws",
+        answers: [
+          { questionId: "q-n1-mc", selectedIndex: 2 },
+          { questionId: "q-n2-num", numericAnswer: 4 },
+          { questionId: "q-n3-tf", booleanAnswer: true }, // intentional misconception
+        ],
+      },
+    });
+    expect(quizRes.status()).toBe(200);
+    const quizJson = await quizRes.json();
+    expect(quizJson.report.correctCount).toBe(2);
+    expect(quizJson.report.detectedMisconceptions).toContain("action-reaction-cancel");
+
+    // 5. Classroom Create -> Join -> Assignment -> Poll -> Vote -> Reveal
+    const clsRes = await request.post("/api/classrooms", {
+      data: { name: "Lớp Kiểm thử 10A9", grade: 10, subject: "physics", description: "Lớp kiểm thử tự động" },
+    });
+    expect(clsRes.status()).toBe(201);
+    const cls = (await clsRes.json()).classroom;
+    const joinRes = await request.post("/api/classrooms", { data: { action: "join", inviteCode: cls.inviteCode } });
+    expect(joinRes.status()).toBe(200);
+
+    const pollRes = await request.post("/api/classrooms", {
+      data: { action: "create_poll", classroomId: cls.id, questionVi: "Dự đoán rơi tự do?", options: ["Cùng lúc", "Nặng trước"] },
+    });
+    expect(pollRes.status()).toBe(201);
+    const poll = (await pollRes.json()).poll;
+    const voteRes = await request.post("/api/classrooms", { data: { action: "vote_poll", pollId: poll.id, optionIndex: 0 } });
+    expect(voteRes.status()).toBe(200);
+    const revRes = await request.post("/api/classrooms", { data: { action: "reveal_poll", pollId: poll.id } });
+    expect((await revRes.json()).poll.revealed).toBe(true);
+
+    // 6. Admin Content Publish & Audit Log Verification
+    const admRes = await request.post("/api/admin/content", {
+      data: {
+        slug: "test-verified-entry",
+        titleVi: "Bài học Kiểm thử Tự động",
+        subject: "physics",
+        grade: 10,
+        status: "implemented",
+        summaryVi: "Kiểm tra ghi nhật ký kiểm toán quản trị.",
+      },
+    });
+    expect(admRes.status()).toBe(201);
+    const admList = await (await request.get("/api/admin/content")).json();
+    expect(admList.auditLogs.some((a: { targetRef: string }) => a.targetRef === "test-verified-entry")).toBe(true);
+
+    // 7. Lumi AI Deterministic Calculation Check
+    const tutorRes = await request.post("/api/tutor", {
+      data: {
+        message: "Tại sao tăng khối lượng xe lại chạy chậm hơn?",
+        context: { grade: 10, subject: "physics", lesson: "newton-second-law", parameters: { mass: 10, netForce: 20 } },
+      },
+    });
+    expect(tutorRes.status()).toBe(200);
+    expect((await tutorRes.json()).message.content).toContain("2 m/s²");
+  });
+});
