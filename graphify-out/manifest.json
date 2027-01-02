@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/InteractiveFormulaPlayground.tsx": {
-    "mtime": 1798870112.7711704,
-    "seen": 1798870425.8768752,
-    "ast_hash": "02cf51d8d8e8e98283e7efcdc5e7c670",
+    "mtime": 1798872900.6071436,
+    "seen": 1798873047.492405,
+    "ast_hash": "53842d24ad2b2f6c7748c497f213a249",
     "semantic_hash": ""
   },
   "apps/web/src/components/SubjectCatalogView.tsx": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/MathBioAstroSimulations.tsx": {
-    "mtime": 1798870087.9663835,
-    "seen": 1798870425.877142,
-    "ast_hash": "3049dc9b8adfa5d37bd1a441c2a07e28",
+    "mtime": 1798872942.3652406,
+    "seen": 1798873047.492887,
+    "ast_hash": "4b98d2cc99fd728d2abc5343bb313338",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/PhysicsSimulations.tsx": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/UniversalSimulationWorkspace.tsx": {
-    "mtime": 1798870146.0273254,
-    "seen": 1798870425.8771455,
-    "ast_hash": "b747c4bd016db3c524d973e3995036fd",
+    "mtime": 1798872900.5762188,
+    "seen": 1798873047.4929845,
+    "ast_hash": "1011bd1b072f374b237c12226f38b626",
     "semantic_hash": ""
   },
   "apps/web/src/lib/auth.ts": {
@@ -750,9 +750,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/aetheria.spec.ts": {
-    "mtime": 1798872294.6877403,
-    "seen": 1798872392.4008517,
-    "ast_hash": "b95847eba19693274bffd85cbdd788ca",
+    "mtime": 1798872918.6954887,
+    "seen": 1798873047.4973464,
+    "ast_hash": "68dee7c62490095f1263f1b7588b8ee9",
     "semantic_hash": ""
   },
   "tests/scientific/acceptance.test.ts": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   ".serena/memories/current_phase.md": {
-    "mtime": 1798872388.960618,
-    "seen": 1798872392.4017317,
-    "ast_hash": "ec5d1469c0d8fe875da36c98769970ab",
+    "mtime": 1798873043.8656454,
+    "seen": 1798873047.4982674,
+    "ast_hash": "698fb96364c721fd5a7b9d6e391387b9",
     "semantic_hash": ""
   },
   ".serena/memories/curriculum_mapping.md": {
@@ -1185,6 +1185,12 @@
     "mtime": 1798872388.9287074,
     "seen": 1798872392.4058595,
     "ast_hash": "d49603a900767640d7000eba101f4f93",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/18-Development-Logs/Phase-17-Deep-Educational-Breakdowns.md": {
+    "mtime": 1798873043.8250854,
+    "seen": 1798873047.5025845,
+    "ast_hash": "99f694da575455de449df379f17c9186",
     "semantic_hash": ""
   }
 }

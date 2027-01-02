@@ -369,11 +369,31 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
 
       {/* Mode-specific Prompt / Prediction / Challenge Banner */}
       {mode === "guided" && (
-        <CharacterDialogue
-          character={entry.guideCharacter}
-          state="Explaining"
-          message={`Chào mừng em đến với thí nghiệm "${entry.shortTitleVi}"! Hãy thử thay đổi từng thanh trượt và quan sát công thức cùng đồ thị biến đổi đồng thời nhé.`}
-        />
+        <div className="space-y-3">
+          <CharacterDialogue
+            character={entry.guideCharacter}
+            state="Explaining"
+            message={`Chào mừng em đến với thí nghiệm "${entry.shortTitleVi}"! Hãy thử thay đổi từng thanh trượt và quan sát công thức cùng đồ thị biến đổi đồng thời nhé.`}
+          />
+          <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 p-4 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+            <div className="rounded-xl bg-[#F4E4C1]/45 p-2.5">
+              <div className="font-bold text-[#243447]">Bước 1 · Quan sát</div>
+              <p className="text-[#4A433B] mt-0.5">Nhận diện các đại lượng đầu vào &amp; giá trị ban đầu trong khung mô phỏng bên dưới.</p>
+            </div>
+            <div className="rounded-xl bg-[#F4E4C1]/45 p-2.5">
+              <div className="font-bold text-[#243447]">Bước 2 · Dự đoán</div>
+              <p className="text-[#4A433B] mt-0.5">Thử đoán xem kết quả đầu ra sẽ tăng hay giảm khi tăng gấp đôi một biến số.</p>
+            </div>
+            <div className="rounded-xl bg-[#F4E4C1]/45 p-2.5">
+              <div className="font-bold text-[#243447]">Bước 3 · Thay 1 biến</div>
+              <p className="text-[#4A433B] mt-0.5">Chỉ kéo 1 thanh trượt tại một thời điểm để thấy rõ quan hệ nhân – quả trực tiếp.</p>
+            </div>
+            <div className="rounded-xl bg-[#F4E4C1]/45 p-2.5">
+              <div className="font-bold text-[#243447]">Bước 4 · Kết luận</div>
+              <p className="text-[#4A433B] mt-0.5">Đối chiếu số liệu đo được với công thức chuẩn ở Phiếu Tóm Tắt và lưu Sổ tay.</p>
+            </div>
+          </div>
+        </div>
       )}
 
       {mode === "sandbox" && (
@@ -508,6 +528,39 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
               )}
             </div>
           </div>
+          {snapshotA && snapshotB && (
+            <div className="mt-4 overflow-x-auto rounded-xl border border-[#C99A43]/60 bg-[#FFFDF7]">
+              <table className="w-full text-xs font-mono">
+                <thead className="bg-[#243447] text-[#FFF8E7]">
+                  <tr>
+                    <th className="p-2 text-left">Đại lượng / Chỉ số</th>
+                    <th className="p-2 text-right">Kịch bản A</th>
+                    <th className="p-2 text-right">Kịch bản B</th>
+                    <th className="p-2 text-right">Chênh lệch (Δ = B − A)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.keys({ ...snapshotA.params, ...snapshotA.results }).slice(0, 8).map((k) => {
+                    const aVal = snapshotA.params[k] ?? snapshotA.results[k];
+                    const bVal = snapshotB.params[k] ?? snapshotB.results[k];
+                    const isNum = typeof aVal === "number" && typeof bVal === "number";
+                    const delta = isNum ? Number((bVal - aVal).toFixed(3)) : null;
+                    const pct = isNum && aVal !== 0 ? Math.round(((bVal - aVal) / Math.abs(aVal)) * 100) : null;
+                    return (
+                      <tr key={k} className="border-t border-[#C99A43]/25">
+                        <td className="p-2 font-bold text-[#243447]">{k}</td>
+                        <td className="p-2 text-right">{String(aVal ?? "—")}</td>
+                        <td className="p-2 text-right">{String(bVal ?? "—")}</td>
+                        <td className={`p-2 text-right font-bold ${delta && delta > 0 ? "text-[#426B57]" : delta && delta < 0 ? "text-[#8C3B47]" : "text-[#74513C]"}`}>
+                          {delta !== null ? `${delta > 0 ? "+" : ""}${delta}${pct !== null ? ` (${pct > 0 ? "+" : ""}${pct}%)` : ""}` : "Đổi trạng thái"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </ParchmentPanel>
       )}
 
@@ -616,6 +669,25 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
                     ))}
                   </div>
                 )}
+                {(Object.keys(latestParams).length > 0 || Object.keys(latestResults).length > 0) && (
+                  <div className="rounded-xl bg-[#FFFDF7] border border-[#C99A43]/50 p-3 space-y-1.5">
+                    <div className="text-[11px] font-bold text-[#243447]">Bảng Thông Số Đầu Vào &amp; Kết Quả Đang Đo Trực Tiếp:</div>
+                    <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+                      {Object.entries(latestParams).slice(0, 4).map(([k, v]) => (
+                        <div key={`p-${k}`} className="rounded bg-[#F4E4C1]/50 px-2 py-1 flex justify-between">
+                          <span className="text-[#74513C]">{k}:</span>
+                          <strong>{String(v)}</strong>
+                        </div>
+                      ))}
+                      {Object.entries(latestResults).slice(0, 4).map(([k, v]) => (
+                        <div key={`r-${k}`} className="rounded bg-[#426B57]/12 px-2 py-1 flex justify-between">
+                          <span className="text-[#2E5240]">{k}:</span>
+                          <strong className="text-[#426B57]">{String(v)}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Quick Note-to-Notebook Composer */}
@@ -717,6 +789,22 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
         title="Hỏi Trợ lý Lumi AI về thí nghiệm đang chạy"
         subtitle="Lumi đọc trực tiếp các thông số hiện tại và dùng bộ tính xác định để giải thích."
       >
+        <div className="flex flex-wrap gap-1.5 mb-3">
+          {[
+            `Tại sao khi thay đổi biến đầu vào trong ${entry.shortTitleVi} thì kết quả lại biến đổi?`,
+            `Nêu 2 ứng dụng thực tế và 1 sai lầm hay gặp của ${entry.shortTitleVi}?`,
+            "Phân tích ý nghĩa các thông số em đang đo ở thí nghiệm này giúp em!",
+          ].map((prompt) => (
+            <button
+              key={prompt}
+              type="button"
+              onClick={() => setLumiInput(prompt)}
+              className="px-2.5 py-1 rounded-xl bg-[#C9B6E4]/25 border border-[#C9B6E4] text-xs font-medium text-[#243447] hover:bg-[#C9B6E4]/45 cursor-pointer"
+            >
+              ✦ {prompt}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-col sm:flex-row gap-2">
           <input
             value={lumiInput}

@@ -348,6 +348,51 @@ export function InteractiveFormulaPlayground({ formula }: { formula: FormulaDefi
             <CheckCircle2 className="w-4 h-4" /> {toast}
           </div>
         )}
+
+        {/* Complete Variable Definitions & SI Units Reference Table */}
+        <div className="mt-4 overflow-x-auto rounded-2xl border border-[#C99A43]/50 bg-[#FFFDF7]">
+          <table className="w-full text-xs">
+            <thead className="bg-[#243447] text-[#FFF8E7]">
+              <tr>
+                <th className="p-2.5 text-left">Ký hiệu</th>
+                <th className="p-2.5 text-left">Tên đại lượng</th>
+                <th className="p-2.5 text-center">Đơn vị SI</th>
+                <th className="p-2.5 text-left">Ý nghĩa &amp; Điều kiện</th>
+                <th className="p-2.5 text-right">Giá trị hiện tại</th>
+              </tr>
+            </thead>
+            <tbody>
+              {formula.variables.map((v) => {
+                const curVal =
+                  v.symbol === solveFor
+                    ? evalResult.valid
+                      ? evalResult.value
+                      : "Lỗi"
+                    : values[v.symbol];
+                return (
+                  <tr
+                    key={v.symbol}
+                    onClick={() => setSelectedSymbol(v.symbol)}
+                    className={`border-t border-[#C99A43]/25 cursor-pointer transition-colors ${
+                      selectedSymbol === v.symbol ? "bg-[#F4E4C1]/65" : "hover:bg-[#FFF8E7]"
+                    }`}
+                  >
+                    <td className="p-2.5 font-mono font-bold text-[#8C3B47]">{v.symbol}</td>
+                    <td className="p-2.5 font-semibold text-[#243447]">{v.nameVi}</td>
+                    <td className="p-2.5 text-center font-mono text-[#426B57]">{v.unit || "—"}</td>
+                    <td className="p-2.5 text-[#4A433B]">
+                      {v.descriptionVi}
+                      {v.mustBePositive ? " (Phải > 0)" : v.nonZero ? " (Phải ≠ 0)" : ""}
+                    </td>
+                    <td className="p-2.5 text-right font-mono font-bold text-[#243447]">
+                      {curVal} {v.unit}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </AcademyCard>
 
       {/* Sliders with Unit Conversion & Locks + Live Result & Sensitivity Graph */}
@@ -519,9 +564,38 @@ export function InteractiveFormulaPlayground({ formula }: { formula: FormulaDefi
             )}
 
             {showCompare && (
-              <div className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/60 p-3.5 text-sm text-[#243447]">
-                <div className="font-serif font-bold mb-1">Phân tích so sánh hai kịch bản</div>
-                <p>{comparisonText}</p>
+              <div className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/60 p-3.5 text-sm text-[#243447] space-y-2.5">
+                <div className="font-serif font-bold">Phân tích so sánh hai kịch bản (Ban đầu vs Thay đổi)</div>
+                <p className="text-xs leading-relaxed">{comparisonText}</p>
+                <div className="overflow-x-auto rounded-lg border border-[#C99A43]/40 bg-[#FFFDF7]">
+                  <table className="w-full text-[11px] font-mono">
+                    <thead className="bg-[#243447] text-[#FFF8E7]">
+                      <tr>
+                        <th className="p-1.5 text-left">Đại lượng</th>
+                        <th className="p-1.5 text-right">Ban đầu</th>
+                        <th className="p-1.5 text-right">Thay đổi</th>
+                        <th className="p-1.5 text-right">Tỉ lệ</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {formula.variables
+                        .filter((v) => v.symbol !== solveFor)
+                        .map((v) => {
+                          const b = baseline[v.symbol] ?? v.defaultValue;
+                          const c = values[v.symbol] ?? v.defaultValue;
+                          const ratio = b !== 0 ? (c / b).toFixed(2) : "—";
+                          return (
+                            <tr key={v.symbol} className="border-t border-[#C99A43]/25">
+                              <td className="p-1.5 font-bold">{v.symbol}</td>
+                              <td className="p-1.5 text-right">{b} {v.unit}</td>
+                              <td className="p-1.5 text-right text-[#426B57] font-bold">{c} {v.unit}</td>
+                              <td className="p-1.5 text-right">{ratio}×</td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
 

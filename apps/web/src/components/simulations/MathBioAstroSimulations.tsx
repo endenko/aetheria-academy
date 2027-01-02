@@ -836,6 +836,18 @@ export function Geometry3DSim() {
               <div className="rounded-lg bg-[#FFF8E7] p-2.5 border border-[#C99A43]/35">Thiết diện cắt: <strong>{m.crossSectionArea} cm²</strong></div>
             </div>
             <p className="text-xs text-[#5A4636]">{m.crossSectionShapeVi}</p>
+            <div className="rounded-xl bg-[#F4E4C1]/50 border border-[#C99A43]/45 p-2.5 text-xs text-[#243447] space-y-1">
+              <div className="font-bold">Kiểm chứng Chi tiết Hình học:</div>
+              <div>
+                • <strong>Trải hình (Net):</strong> {m.netDescriptionVi}
+              </div>
+              {typeof m.vertices === "number" && typeof m.edges === "number" && typeof m.faces === "number" && m.edges > 0 && (
+                <div className="font-mono">
+                  • Công thức Euler đa diện lồi: Đỉnh ({m.vertices}) − Cạnh ({m.edges}) + Mặt ({m.faces}) ={" "}
+                  <strong className="text-[#426B57]">{m.vertices - m.edges + m.faces}</strong>
+                </div>
+              )}
+            </div>
           </AcademyCard>
         </div>
       </div>
@@ -2475,6 +2487,23 @@ export function BiologyModelSim({ slug }: { slug: string }) {
             </div>
           </div>
         )}
+        <div className="rounded-2xl bg-[#FFFDF7] border border-[#426B57]/40 p-3.5 space-y-2">
+          <div className="text-xs font-bold text-[#243447]">Danh sách {model.hotspots.length} thành phần trong {model.titleVi}:</div>
+          <div className="flex flex-wrap gap-1.5">
+            {model.hotspots.map((h) => (
+              <button
+                key={`pill-${h.id}`}
+                type="button"
+                onClick={() => setSelectedSpotId(h.id)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+                  spot?.id === h.id ? "bg-[#426B57] text-[#FFF8E7] border-[#2E5240]" : "bg-[#F1F8EF] text-[#243447] border-[#426B57]/30"
+                }`}
+              >
+                {h.nameVi}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -3159,6 +3188,19 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
                   className="h-full rounded-full transition-all duration-300"
                   style={{ width: `${Math.min(100, (selectedPlanet.radiusEarth / 11.2) * 100)}%`, backgroundColor: selectedPlanet.colorHex }}
                 />
+              </div>
+            </div>
+            <div className="rounded-xl bg-[#F4E4C1]/55 border border-[#C99A43]/45 p-2.5 font-mono text-xs text-[#243447] space-y-1">
+              <div>
+                <strong>Kiểm chứng Định luật III Kepler (T² / a³):</strong>{" "}
+                <span className="text-[#426B57] font-bold">
+                  {((Math.pow(selectedPlanet.orbitalPeriodDays / 365.25, 2)) / Math.pow(selectedPlanet.distanceAU, 3)).toFixed(3)}
+                </span>{" "}
+                năm²/AU³
+              </div>
+              <div>
+                <strong>Tự quay 1 vòng:</strong> {Math.abs(selectedPlanet.rotationHours)} giờ{" "}
+                {selectedPlanet.rotationHours < 0 ? "(Quay ngược chiều!)" : "(Chiều thuận)"}
               </div>
             </div>
             <p className="text-[11px] text-[#74513C]">

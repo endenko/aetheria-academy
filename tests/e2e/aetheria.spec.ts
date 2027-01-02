@@ -781,4 +781,35 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
 
     expect(errors).toEqual([]);
   });
+
+  test("Deep Detailed Educational Guides: Formula SI Table, Simulation Comparison Delta, 3D Euler Check & Kepler Verification", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    // Formula Playground: Full SI Variable Table & Before/After Ratio Comparison
+    await page.goto("/formulas/newton-second-law");
+    await expect(page.getByText(/Ý nghĩa & Điều kiện/i)).toBeVisible();
+    await page.getByRole("button", { name: /So sánh/i }).click();
+    await expect(page.getByText(/Phân tích so sánh hai kịch bản/i)).toBeVisible();
+
+    // Simulation Workspace: 4-Step Concrete Guide + Comparison A/B Delta Table + Quick Lumi Prompts
+    await page.goto("/simulations/newton-second-law");
+    await expect(page.getByText(/Bước 1 · Quan sát/i)).toBeVisible();
+    await page.getByRole("tab", { name: /So sánh/i }).click();
+    await page.getByRole("button", { name: /Chụp Kịch bản A/i }).click();
+    await page.getByRole("button", { name: /Chụp Kịch bản B/i }).click();
+    await expect(page.getByText(/Chênh lệch \(Δ = B − A\)/i)).toBeVisible();
+
+    // 3D Geometry Euler Check & Biology Component Checklist & Astronomy Kepler III
+    await page.goto("/simulations/geometry-3d-solids");
+    await expect(page.getByText(/Công thức Euler đa diện lồi/i)).toBeVisible();
+
+    await page.goto("/simulations/animal-cell");
+    await expect(page.getByText(/Danh sách 6 thành phần/i)).toBeVisible();
+
+    await page.goto("/simulations/solar-system-observatory");
+    await expect(page.getByText(/Kiểm chứng Định luật III Kepler/i)).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
 });
