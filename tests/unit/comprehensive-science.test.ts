@@ -1,10 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { evaluateParametricChemistry, PARAMETRIC_CHEMISTRY_MODELS, PERIODIC_ELEMENTS } from "@aetheria/chemistry-engine";
 import {
+  evaluateElasticRacer,
+  evaluateOpticalInstrument,
   evaluateParametricPhysics,
+  evaluateSmartGreenhouse,
   evaluateSolarWindTurbine,
   evaluateStemBridge,
   evaluateStemFiltration,
+  evaluateThermistorAlarm,
   evaluateWaterRocket,
 } from "@aetheria/physics-engine";
 import { evaluateFormula, FORMULA_LIBRARY } from "@aetheria/formula-engine";
@@ -311,5 +315,35 @@ describe("Comprehensive Scientific Invariants — All 5 Subjects, 321 Formulas &
     expect(windOpt.cpEfficiencyPct).toBeGreaterThan(windStall.cpEfficiencyPct);
     expect(windOpt.bulbsLitCount).toBeGreaterThanOrEqual(10);
     expect(windOpt.challengePassed).toBe(true);
+
+    // 5. Elastic Racer: low-friction slick ramp slips while 1.2kg gripped car climbs 12 deg cleanly
+    const racerSlip = evaluateElasticRacer({ springK: 160, stretchCm: 60, massKg: 0.4, rampDeg: 15, frictionCoeff: 0.04 });
+    const racerPass = evaluateElasticRacer({ springK: 140, stretchCm: 50, massKg: 1.2, rampDeg: 12, frictionCoeff: 0.30 });
+    expect(racerSlip.wheelSlipped).toBe(true);
+    expect(racerPass.wheelSlipped).toBe(false);
+    expect(racerPass.challengePassed).toBe(true);
+
+    // 6. Smart Greenhouse: green-only light gets reflected by chlorophyll vs purple red+blue grow peak
+    const ghGreen = evaluateSmartGreenhouse({ lightPct: 90, spectrumMode: "green-only", co2Ppm: 800, tempC: 26 });
+    const ghOpt = evaluateSmartGreenhouse({ lightPct: 95, spectrumMode: "purple-grow", co2Ppm: 1100, tempC: 27 });
+    expect(ghGreen.greenReflected).toBe(true);
+    expect(ghOpt.efficiencyPct).toBeGreaterThan(ghGreen.efficiencyPct * 3);
+    expect(ghOpt.challengePassed).toBe(true);
+
+    // 7. Optical Instruments: telescope magnification = f1/f2 and periscope off-angle causes beam error
+    const periErr = evaluateOpticalInstrument({ mode: "periscope", fObjCm: 90, fEyeCm: 5, mirrorDeg: 38 });
+    const telOpt = evaluateOpticalInstrument({ mode: "telescope", fObjCm: 100, fEyeCm: 5, mirrorDeg: 45 });
+    expect(periErr.beamDeflectionErrorDeg).toBe(14);
+    expect(periErr.challengePassed).toBe(false);
+    expect(telOpt.magnification).toBe(20);
+    expect(telOpt.challengePassed).toBe(true);
+
+    // 8. NTC Thermistor Fire Alarm: decreases resistance with temperature and calibrates trip point
+    const alarmRoom = evaluateThermistorAlarm({ tempC: 28, supplyV: 9, rRefKOhm: 3.6, betaK: 3450 });
+    const alarmFire = evaluateThermistorAlarm({ tempC: 76, supplyV: 9, rRefKOhm: 3.6, betaK: 3450 });
+    expect(alarmRoom.alarmActive).toBe(false);
+    expect(alarmFire.rNtcKOhm).toBeLessThan(alarmRoom.rNtcKOhm);
+    expect(alarmFire.alarmActive).toBe(true);
+    expect(alarmFire.challengePassed).toBe(true);
   });
 });

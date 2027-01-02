@@ -3,31 +3,41 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   BRIDGE_MATERIALS,
   FILTER_LAYERS,
+  evaluateElasticRacer,
+  evaluateOpticalInstrument,
+  evaluateSmartGreenhouse,
   evaluateSolarWindTurbine,
   evaluateStemBridge,
   evaluateStemFiltration,
+  evaluateThermistorAlarm,
   evaluateWaterRocket,
   type BridgeMaterialKey,
   type FilterLayerId,
   type NoseConeShape,
+  type OpticalMode,
+  type SpectrumMode,
 } from "@aetheria/physics-engine";
 import { AcademyButton, CharacterDialogue, MathFormula, ParameterSlider, ParchmentPanel } from "@aetheria/ui";
 import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
+  BellRing,
   BookmarkPlus,
+  Car,
   CheckCircle2,
   Droplets,
+  Eye,
   Fan,
   Hammer,
   Rocket,
   RotateCcw,
   Sparkles,
+  Sprout,
   Wrench,
 } from "lucide-react";
 
-type KitId = "bridge" | "rocket" | "filtration" | "wind";
+type KitId = "bridge" | "rocket" | "filtration" | "wind" | "racer" | "greenhouse" | "optics" | "alarm";
 
 const DEFAULT_FILTER_ORDER: FilterLayerId[] = [
   "gravel",
@@ -42,6 +52,10 @@ const KIT_TABS: Array<{ id: KitId; title: string; subtitle: string; icon: React.
   { id: "rocket", title: "2. Tên Lửa Nước Áp Suất", subtitle: "Phản lực Newton III & Khí động", icon: Rocket },
   { id: "filtration", title: "3. Cột Lọc Nước 5 Tầng", subtitle: "Hóa học dung dịch & Độ đục pH", icon: Droplets },
   { id: "wind", title: "4. Tuabin Gió Phát Điện", subtitle: "Chuyển hóa cơ năng → Điện năng", icon: Fan },
+  { id: "racer", title: "5. Xe Dây Cót & Đường Dốc", subtitle: "Thế năng đàn hồi & Ma sát bám", icon: Car },
+  { id: "greenhouse", title: "6. Nhà Kính Quang Hợp", subtitle: "Phổ ánh sáng, CO₂ & Nhiệt độ", icon: Sprout },
+  { id: "optics", title: "7. Kính Thiên Văn & Tiềm Vọng", subtitle: "Quang hình học & Phản xạ 45°", icon: Eye },
+  { id: "alarm", title: "8. Mạch Báo Cháy Nhiệt NTC", subtitle: "Cầu phân áp & Cuộn Rơ-le tự động", icon: BellRing },
 ];
 
 export function StemWorkshopStudio() {
@@ -75,6 +89,31 @@ export function StemWorkshopStudio() {
   const [gearRatio, setGearRatio] = useState(5);
   const [rotorAngle, setRotorAngle] = useState(0);
 
+  // Kit 5 — Elastic Racer state
+  const [springK, setSpringK] = useState(120);
+  const [stretchCm, setStretchCm] = useState(44);
+  const [racerMassKg, setRacerMassKg] = useState(1.0);
+  const [rampDeg, setRampDeg] = useState(12);
+  const [racerMu, setRacerMu] = useState(0.28);
+
+  // Kit 6 — Smart Greenhouse state
+  const [lightPct, setLightPct] = useState(85);
+  const [spectrumMode, setSpectrumMode] = useState<SpectrumMode>("purple-grow");
+  const [co2Ppm, setCo2Ppm] = useState(900);
+  const [greenhouseTempC, setGreenhouseTempC] = useState(27);
+
+  // Kit 7 — Optical Bench (Telescope & Periscope) state
+  const [opticalMode, setOpticalMode] = useState<OpticalMode>("telescope");
+  const [fObjCm, setFObjCm] = useState(90);
+  const [fEyeCm, setFEyeCm] = useState(5);
+  const [mirrorDeg, setMirrorDeg] = useState(45);
+
+  // Kit 8 — NTC Thermistor Fire Alarm state
+  const [alarmTempC, setAlarmTempC] = useState(76);
+  const [supplyV, setSupplyV] = useState(9);
+  const [rRefKOhm, setRRefKOhm] = useState(3.6);
+  const [betaK, setBetaK] = useState(3450);
+
   const bridgeRes = useMemo(
     () => evaluateStemBridge({ spanM, thicknessCm, material, trussTriangles, truckMassKg }),
     [spanM, thicknessCm, material, trussTriangles, truckMassKg]
@@ -93,6 +132,26 @@ export function StemWorkshopStudio() {
   const windRes = useMemo(
     () => evaluateSolarWindTurbine({ bladeCount, bladePitchDeg, windSpeedMs, gearRatio }),
     [bladeCount, bladePitchDeg, windSpeedMs, gearRatio]
+  );
+
+  const racerRes = useMemo(
+    () => evaluateElasticRacer({ springK, stretchCm, massKg: racerMassKg, rampDeg, frictionCoeff: racerMu }),
+    [springK, stretchCm, racerMassKg, rampDeg, racerMu]
+  );
+
+  const greenhouseRes = useMemo(
+    () => evaluateSmartGreenhouse({ lightPct, spectrumMode, co2Ppm, tempC: greenhouseTempC }),
+    [lightPct, spectrumMode, co2Ppm, greenhouseTempC]
+  );
+
+  const opticalRes = useMemo(
+    () => evaluateOpticalInstrument({ mode: opticalMode, fObjCm, fEyeCm, mirrorDeg }),
+    [opticalMode, fObjCm, fEyeCm, mirrorDeg]
+  );
+
+  const alarmRes = useMemo(
+    () => evaluateThermistorAlarm({ tempC: alarmTempC, supplyV, rRefKOhm, betaK }),
+    [alarmTempC, supplyV, rRefKOhm, betaK]
   );
 
   // Continuous rotation for Wind Turbine rotor proportional to RPM
@@ -169,6 +228,22 @@ export function StemWorkshopStudio() {
         title: "Báo cáo STEM Tuabin Gió Phát Điện",
         content: `${bladeCount} cánh, Góc nghiêng ${bladePitchDeg}°, Gió ${windSpeedMs} m/s, Hộp số 1:${gearRatio} -> Công suất ${windRes.electricalPowerW} W (Cp=${windRes.cpEfficiencyPct}%), Sáng ${windRes.bulbsLitCount}/12 LED. ${windRes.statusVi}`,
       },
+      racer: {
+        title: "Báo cáo STEM Xe Thế Năng Dây Cót",
+        content: `Độ cứng k=${springK}N/m, Giãn ${stretchCm}cm, Xe=${racerMassKg}kg, Dốc ${rampDeg}°, μ=${racerMu} -> Năng lượng ${racerRes.storedElasticEnergyJ}J, Quãng đường ${racerRes.travelDistanceM}m. ${racerRes.diagnosisVi}`,
+      },
+      greenhouse: {
+        title: "Báo cáo STEM Nhà Kính Quang Hợp",
+        content: `Đèn ${lightPct}% (${spectrumMode}), CO₂=${co2Ppm}ppm, T=${greenhouseTempC}°C -> Tốc độ quang hợp ${greenhouseRes.photosynthesisRate} mg CO₂/dm²·h (Hiệu suất ${greenhouseRes.efficiencyPct}%). ${greenhouseRes.diagnosisVi}`,
+      },
+      optics: {
+        title: `Báo cáo STEM ${opticalMode === "telescope" ? "Kính Thiên Văn" : "Kính Tiềm Vọng"}`,
+        content: `f₁=${fObjCm}cm, f₂=${fEyeCm}cm, Góc gương ${mirrorDeg}° -> Độ bội giác G=${opticalRes.magnification}×, Độ thẳng tia ${opticalRes.alignmentPct}%. ${opticalRes.diagnosisVi}`,
+      },
+      alarm: {
+        title: "Báo cáo STEM Mạch Báo Cháy Nhiệt NTC",
+        content: `T=${alarmTempC}°C, R_ntc=${alarmRes.rNtcKOhm}kΩ, R_ref=${rRefKOhm}kΩ -> V_out=${alarmRes.vOutV}/${supplyV}V, Ngưỡng kích hoạt ${alarmRes.tripTempC}°C. ${alarmRes.diagnosisVi}`,
+      },
     };
     const report = summaries[activeKit];
     try {
@@ -178,7 +253,7 @@ export function StemWorkshopStudio() {
         body: JSON.stringify({
           title: report.title,
           folder: "Xưởng Thực hành STEM",
-          subject: activeKit === "filtration" ? "chemistry" : "physics",
+          subject: activeKit === "filtration" ? "chemistry" : activeKit === "greenhouse" ? "biology" : "physics",
           content: report.content,
           tags: ["STEM", activeKit],
         }),
@@ -932,6 +1007,519 @@ export function StemWorkshopStudio() {
                   <div>Công suất điện: <strong className="text-[#F6CD91]">{windRes.electricalPowerW} W</strong></div>
                   <div>Điện áp phát: <strong>{windRes.generatorVoltageV} V</strong></div>
                   <div>Đèn sáng: <strong>{windRes.bulbsLitCount}/12 LED</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ParchmentPanel>
+      )}
+
+      {/* =====================================================================
+       * KIT 5: XE DÂY CÓT ĐÀN HỒI & ĐƯỜNG DỐC
+       * ===================================================================== */}
+      {activeKit === "racer" && (
+        <ParchmentPanel
+          title="Kit 5: Xe Thế Năng Dây Cót & Bài Toán Bám Đường"
+          subtitle="Khám phá sự chuyển hóa Thế năng đàn hồi → Động năng → Thế năng hấp dẫn và điều kiện tránh trượt bánh."
+          action={
+            <div className="flex flex-wrap gap-2">
+              <AcademyButton
+                variant="secondary"
+                onClick={() => {
+                  setSpringK(160);
+                  setStretchCm(60);
+                  setRacerMassKg(0.4);
+                  setRampDeg(15);
+                  setRacerMu(0.04);
+                }}
+              >
+                <AlertTriangle className="w-3.5 h-3.5" /> Thử lỗi: Bánh trượt trên dốc
+              </AcademyButton>
+              <AcademyButton
+                variant="gold"
+                onClick={() => {
+                  setSpringK(140);
+                  setStretchCm(50);
+                  setRacerMassKg(1.2);
+                  setRampDeg(12);
+                  setRacerMu(0.30);
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5" /> Cấu hình Leo dốc Khỏe
+              </AcademyButton>
+              <AcademyButton variant="primary" onClick={saveReport}>
+                <BookmarkPlus className="w-3.5 h-3.5" /> Lưu Báo cáo
+              </AcademyButton>
+            </div>
+          }
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="rounded-2xl border-2 border-[#C99A43]/70 bg-gradient-to-b from-[#FAF2E0] to-[#FFFDF7] p-3">
+                <svg viewBox="0 0 600 250" className="w-full h-auto block" role="img" aria-label="Mô hình xe thế năng dây cót leo dốc">
+                  {/* Ground & Angled Wooden Ramp */}
+                  <rect x="0" y="218" width="600" height="32" fill="#74513C" />
+                  <polygon
+                    points={`60,218 560,218 560,${218 - Math.tan((rampDeg * Math.PI) / 180) * 500}`}
+                    fill="#D8BC8E"
+                    stroke="#243447"
+                    strokeWidth="2"
+                  />
+                  {/* Distance markers up the ramp */}
+                  {[0, 2, 4, 6, 8].map((m) => {
+                    const frac = Math.min(1, m / 9);
+                    const px = 70 + frac * 470;
+                    const py = 218 - frac * Math.tan((rampDeg * Math.PI) / 180) * 470;
+                    return (
+                      <g key={m} transform={`translate(${px}, ${py})`}>
+                        <line x1="0" y1="0" x2="0" y2="8" stroke="#243447" strokeWidth="1.5" />
+                        <text x="0" y="20" textAnchor="middle" fontSize="9.5" fill="#243447" fontFamily="monospace">{m}m</text>
+                      </g>
+                    );
+                  })}
+
+                  {/* Rubber band anchor at ramp foot */}
+                  <line
+                    x1="46"
+                    y1="200"
+                    x2={70 + Math.min(1, racerRes.travelDistanceM / 9) * 430}
+                    y2={206 - Math.min(1, racerRes.travelDistanceM / 9) * Math.tan((rampDeg * Math.PI) / 180) * 430}
+                    stroke="#8C3B47"
+                    strokeWidth="2"
+                    strokeDasharray="4 3"
+                  />
+
+                  {/* STEM Racer Car at final climb distance */}
+                  <g
+                    transform={`translate(${76 + Math.min(1, racerRes.travelDistanceM / 9) * 440}, ${
+                      202 - Math.min(1, racerRes.travelDistanceM / 9) * Math.tan((rampDeg * Math.PI) / 180) * 440
+                    }) rotate(${-rampDeg})`}
+                  >
+                    <rect x="-26" y="-14" width="56" height="16" rx="4" fill="#426B57" stroke="#243447" strokeWidth="2" />
+                    <rect x="-12" y="-24" width="26" height="12" rx="3" fill="#C99A43" stroke="#243447" strokeWidth="1.5" />
+                    <circle cx="-14" cy="4" r="7" fill={racerRes.wheelSlipped ? "#B91C1C" : "#243447"} stroke="#FFF8E7" strokeWidth="1.5" />
+                    <circle cx="16" cy="4" r="7" fill={racerRes.wheelSlipped ? "#B91C1C" : "#243447"} stroke="#FFF8E7" strokeWidth="1.5" />
+                    {racerRes.wheelSlipped && (
+                      <text x="-20" y="-30" fill="#B91C1C" fontSize="10" fontWeight="bold">TRƯỢT BÁNH!</text>
+                    )}
+                  </g>
+
+                  <text x="16" y="26" fontSize="12" fontWeight="bold" fill="#243447" fontFamily="monospace">
+                    E_đàn hồi = {racerRes.storedElasticEnergyJ} J · Vận tốc đỉnh = {racerRes.peakSpeedMs} m/s · Leo xa S = {racerRes.travelDistanceM} m
+                  </text>
+                </svg>
+              </div>
+
+              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-serif font-bold text-[#243447]">Phân tích Bảo toàn Năng lượng &amp; Lực bám:</span>
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                      racerRes.challengePassed ? "bg-[#426B57] text-[#FFF8E7]" : "bg-[#F4E4C1] text-[#74513C]"
+                    }`}
+                  >
+                    {racerRes.challengePassed ? "✓ Vượt Thử thách: ≥ 0.8kg leo dốc ≥ 10° xa ≥ 4.5m!" : "Thử thách: Xe ≥ 0.8kg, dốc ≥ 10° leo ≥ 4.5m"}
+                  </span>
+                </div>
+                <p className="text-sm text-[#3B2D1F]">{racerRes.diagnosisVi}</p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-3">
+              <ParameterSlider label="Độ cứng dây cót" symbol="k" value={springK} min={20} max={180} step={5} unit="N/m" onChange={setSpringK} />
+              <ParameterSlider label="Độ kéo giãn dây" symbol="x" value={stretchCm} min={5} max={60} step={1} unit="cm" onChange={setStretchCm} />
+              <ParameterSlider label="Khối lượng xe + tải" symbol="m" value={racerMassKg} min={0.3} max={2.5} step={0.1} unit="kg" onChange={setRacerMassKg} />
+              <ParameterSlider label="Góc nghiêng mặt dốc" symbol="θ" value={rampDeg} min={0} max={25} step={1} unit="°" onChange={setRampDeg} />
+              <ParameterSlider label="Độ nhám bám bánh" symbol="μ" value={racerMu} min={0.02} max={0.45} step={0.02} unit="" onChange={setRacerMu} />
+
+              <div className="rounded-2xl bg-[#243447] text-[#FFF8E7] p-4 space-y-2">
+                <MathFormula latex="E_{\text{el}} = \frac{1}{2}k x^2 = m g S \sin\theta + Q_{\text{ms}}" displayMode />
+                <div className="text-xs font-mono space-y-1">
+                  <div className="flex justify-between"><span>Thế năng cao ({racerRes.potentialSharePct}%) vs Ma sát ({racerRes.frictionHeatPct}%)</span></div>
+                  <div className="h-2.5 rounded-full bg-[#8C3B47] overflow-hidden">
+                    <div className="h-full bg-[#B8D8B2]" style={{ width: `${racerRes.potentialSharePct}%` }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ParchmentPanel>
+      )}
+
+      {/* =====================================================================
+       * KIT 6: NHÀ KÍNH THÔNG MINH QUANG HỢP
+       * ===================================================================== */}
+      {activeKit === "greenhouse" && (
+        <ParchmentPanel
+          title="Kit 6: Nhà Kính Thông Minh — Phổ Ánh Sáng, CO₂ & Quang Hợp"
+          subtitle="Điều khiển đèn LED nông nghiệp, nồng độ CO₂ và nhiệt độ để quan sát quá trình tạo O₂ trong lục lạp."
+          action={
+            <div className="flex flex-wrap gap-2">
+              <AcademyButton
+                variant="secondary"
+                onClick={() => {
+                  setLightPct(90);
+                  setSpectrumMode("green-only");
+                  setCo2Ppm(800);
+                  setGreenhouseTempC(26);
+                }}
+              >
+                <AlertTriangle className="w-3.5 h-3.5" /> Thử lỗi: Chỉ chiếu ánh sáng Lục
+              </AcademyButton>
+              <AcademyButton
+                variant="gold"
+                onClick={() => {
+                  setLightPct(95);
+                  setSpectrumMode("purple-grow");
+                  setCo2Ppm(1100);
+                  setGreenhouseTempC(27);
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5" /> Điều kiện Nhà kính Vàng
+              </AcademyButton>
+              <AcademyButton variant="primary" onClick={saveReport}>
+                <BookmarkPlus className="w-3.5 h-3.5" /> Lưu Báo cáo
+              </AcademyButton>
+            </div>
+          }
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="rounded-2xl border-2 border-[#C99A43]/70 bg-[#1B2D26] p-3">
+                <svg viewBox="0 0 600 250" className="w-full h-auto block" role="img" aria-label="Mô hình nhà kính quang hợp thông minh">
+                  {/* Victorian Glass Greenhouse Frame */}
+                  <polygon points="80,95 300,20 520,95 520,232 80,232" fill="#FFF8E7" fillOpacity="0.06" stroke="#C99A43" strokeWidth="2.5" />
+                  {/* Grow Light Overhead Spectrum Beam */}
+                  <polygon
+                    points="160,65 440,65 505,215 95,215"
+                    fill={spectrumMode === "purple-grow" ? "#D882E6" : spectrumMode === "green-only" ? "#4ADE80" : "#FFF8E7"}
+                    fillOpacity={(lightPct / 100) * 0.25}
+                  />
+                  <rect x="160" y="54" width="280" height="12" rx="4" fill={spectrumMode === "purple-grow" ? "#B042FF" : spectrumMode === "green-only" ? "#22C55E" : "#FFFDF7"} />
+
+                  {/* Thriving Plant Leaf Canopy */}
+                  <ellipse cx="300" cy="198" rx="75" ry="18" fill="#4E3828" />
+                  <path d="M 300 198 L 300 132" stroke="#426B57" strokeWidth="6" />
+                  <ellipse cx="265" cy="158" rx="42" ry="18" transform="rotate(-22 265 158)" fill={greenhouseRes.heatStress ? "#A69B56" : "#5CA678"} stroke="#FFF8E7" strokeWidth="1.5" />
+                  <ellipse cx="335" cy="158" rx="42" ry="18" transform="rotate(22 335 158)" fill={greenhouseRes.heatStress ? "#A69B56" : "#5CA678"} stroke="#FFF8E7" strokeWidth="1.5" />
+                  <ellipse cx="300" cy="126" rx="28" ry="20" fill={greenhouseRes.heatStress ? "#B59C52" : "#74C69D"} stroke="#FFF8E7" strokeWidth="1.5" />
+
+                  {/* Rising Oxygen Bubbles */}
+                  {Array.from({ length: Math.min(12, Math.max(1, Math.round(greenhouseRes.o2BubblesPerMin / 6))) }).map((_, i) => (
+                    <g key={i} transform={`translate(${242 + (i * 11) % 116}, ${145 - (i * 15) % 62})`}>
+                      <circle cx="0" cy="0" r="6" fill="#A9D9EE" fillOpacity="0.85" stroke="#FFF8E7" strokeWidth="1" />
+                      <text x="0" y="2.5" textAnchor="middle" fontSize="6.5" fill="#1B2D26" fontWeight="bold">O₂</text>
+                    </g>
+                  ))}
+
+                  <text x="20" y="34" fill="#F6CD91" fontSize="11.5" fontFamily="monospace">
+                    Quang hợp = {greenhouseRes.photosynthesisRate} mg CO₂/dm²·h
+                  </text>
+                  <text x="20" y="50" fill="#A9D9EE" fontSize="10.5" fontFamily="monospace">
+                    Hiệu suất = {greenhouseRes.efficiencyPct}% · {greenhouseRes.o2BubblesPerMin} bọt O₂/phút
+                  </text>
+                </svg>
+              </div>
+
+              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-serif font-bold text-[#243447]">Giải thích Sinh lý Thực vật:</span>
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                      greenhouseRes.challengePassed ? "bg-[#426B57] text-[#FFF8E7]" : "bg-[#F4E4C1] text-[#74513C]"
+                    }`}
+                  >
+                    {greenhouseRes.challengePassed ? "✓ Vượt Thử thách: Hiệu suất ≥ 82%!" : "Thử thách: Đạt hiệu suất quang hợp ≥ 82%"}
+                  </span>
+                </div>
+                <p className="text-sm text-[#3B2D1F]">{greenhouseRes.diagnosisVi}</p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-3">
+              <div>
+                <div className="text-xs font-semibold text-[#74513C] mb-1.5">Phổ đèn LED chiếu cây</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {([
+                    ["purple-grow", "Tím (Đỏ+Xanh)"],
+                    ["full-white", "Trắng toàn phổ"],
+                    ["green-only", "Chỉ ánh sáng Lục"],
+                  ] as Array<[SpectrumMode, string]>).map(([mode, lbl]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setSpectrumMode(mode)}
+                      className={`px-2 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+                        spectrumMode === mode ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFFDF7] text-[#243447] border-[#C99A43]/45"
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <ParameterSlider label="Cường độ ánh sáng LED" symbol="I" value={lightPct} min={10} max={100} step={5} unit="%" onChange={setLightPct} />
+              <ParameterSlider label="Nồng độ khí CO₂" symbol="CO₂" value={co2Ppm} min={200} max={1400} step={50} unit="ppm" onChange={setCo2Ppm} />
+              <ParameterSlider label="Nhiệt độ nhà kính" symbol="T" value={greenhouseTempC} min={10} max={45} step={1} unit="°C" onChange={setGreenhouseTempC} />
+
+              <div className="rounded-2xl bg-[#243447] text-[#FFF8E7] p-3.5 text-center">
+                <MathFormula latex="6\,\text{CO}_2 + 6\,\text{H}_2\text{O} \xrightarrow{\text{hv, chlorophyll}} \text{C}_6\text{H}_{12}\text{O}_6 + 6\,\text{O}_2" />
+              </div>
+            </div>
+          </div>
+        </ParchmentPanel>
+      )}
+
+      {/* =====================================================================
+       * KIT 7: KÍNH THIÊN VĂN & KÍNH TIỀM VỌNG
+       * ===================================================================== */}
+      {activeKit === "optics" && (
+        <ParchmentPanel
+          title="Kit 7: Bàn Quang Học — Kính Thiên Văn Khúc Xạ & Kính Tiềm Vọng"
+          subtitle="Căn chỉnh tiêu cự vật kính – thị kính và góc phản xạ 45° để dẫn truyền tia sáng sắc nét tới mắt."
+          action={
+            <div className="flex flex-wrap gap-2">
+              <AcademyButton
+                variant="secondary"
+                onClick={() => {
+                  setOpticalMode("periscope");
+                  setMirrorDeg(38);
+                }}
+              >
+                <AlertTriangle className="w-3.5 h-3.5" /> Thử lỗi: Lệch gương 38°
+              </AcademyButton>
+              <AcademyButton
+                variant="gold"
+                onClick={() => {
+                  setOpticalMode("telescope");
+                  setFObjCm(100);
+                  setFEyeCm(5);
+                  setMirrorDeg(45);
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5" /> Tiêu chuẩn G = 20×
+              </AcademyButton>
+              <AcademyButton variant="primary" onClick={saveReport}>
+                <BookmarkPlus className="w-3.5 h-3.5" /> Lưu Báo cáo
+              </AcademyButton>
+            </div>
+          }
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="rounded-2xl border-2 border-[#C99A43]/70 stem-blueprint-grid p-3">
+                <svg viewBox="0 0 600 245" className="w-full h-auto block" role="img" aria-label="Sơ đồ truyền tia sáng trong bàn quang học">
+                  {opticalMode === "telescope" ? (
+                    <>
+                      {/* Optical Axis */}
+                      <line x1="20" y1="125" x2="565" y2="125" stroke="#A9D9EE" strokeOpacity="0.4" strokeDasharray="5 5" />
+                      {/* Objective Lens (f1) & Eyepiece Lens (f2) */}
+                      <ellipse cx="145" cy="125" rx="10" ry="74" fill="#A9D9EE" fillOpacity="0.45" stroke="#FFF8E7" strokeWidth="2" />
+                      <text x="145" y="218" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace">Vật kính f₁={fObjCm}cm</text>
+                      <ellipse cx="465" cy="125" rx="7" ry="38" fill="#A9D9EE" fillOpacity="0.55" stroke="#FFF8E7" strokeWidth="2" />
+                      <text x="465" y="182" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace">Thị kính f₂={fEyeCm}cm</text>
+                      {/* Light rays crossing at shared focal point */}
+                      {(() => {
+                        const focalX = 145 + (fObjCm / (fObjCm + fEyeCm)) * 320;
+                        return (
+                          <g stroke="#FFE27A" strokeWidth="2.2" fill="none">
+                            <polyline points={`20,82 145,82 ${focalX},125 465,146 565,146`} />
+                            <polyline points={`20,168 145,168 ${focalX},125 465,104 565,104`} />
+                            <circle cx={focalX} cy="125" r="4.5" fill="#F3B8B8" stroke="none" />
+                            <text x={focalX} y="114" textAnchor="middle" fill="#F3B8B8" fontSize="9.5" fontFamily="monospace">Tiêu điểm chung F</text>
+                          </g>
+                        );
+                      })()}
+                      <text x="20" y="26" fill="#FFF8E7" fontSize="12" fontWeight="bold" fontFamily="monospace">
+                        Độ bội giác G = f₁ / f₂ = {opticalRes.magnification}× · Chiều dài ống L = {opticalRes.tubeLengthCm} cm
+                      </text>
+                    </>
+                  ) : (
+                    <>
+                      {/* Periscope Z-tube */}
+                      <path d="M 110 42 L 260 42 L 260 198 L 470 198 L 470 162 L 298 162 L 298 12 L 110 12 Z" fill="#FFF8E7" fillOpacity="0.1" stroke="#C99A43" strokeWidth="2" />
+                      {/* Top 45-deg mirror (tilt depends on mirrorDeg) & Bottom mirror */}
+                      <line x1="254" y1="20" x2="296" y2="56" stroke="#A9D9EE" strokeWidth="5" transform={`rotate(${mirrorDeg - 45} 275 38)`} />
+                      <line x1="254" y1="164" x2="296" y2="200" stroke="#A9D9EE" strokeWidth="5" />
+                      {/* Light ray shifting when mirror != 45° */}
+                      <polyline
+                        points={`40,38 275,38 ${275 + (mirrorDeg - 45) * 8},182 545,${182 + (mirrorDeg - 45) * 4}`}
+                        fill="none"
+                        stroke={opticalRes.alignmentPct >= 95 ? "#FFE27A" : "#F3B8B8"}
+                        strokeWidth="2.8"
+                      />
+                      <text x="20" y="232" fill="#F6CD91" fontSize="11.5" fontFamily="monospace">
+                        {opticalRes.imageQualityVi} · Độ thẳng tia = {opticalRes.alignmentPct}%
+                      </text>
+                    </>
+                  )}
+                </svg>
+              </div>
+
+              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-serif font-bold text-[#243447]">Chẩn đoán Quang học:</span>
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                      opticalRes.challengePassed ? "bg-[#426B57] text-[#FFF8E7]" : "bg-[#F4E4C1] text-[#74513C]"
+                    }`}
+                  >
+                    {opticalRes.challengePassed ? "✓ Vượt Thử thách Quang học!" : opticalMode === "telescope" ? "Thử thách: Đạt G ≥ 15×" : "Thử thách: Căn chuẩn góc 45°"}
+                  </span>
+                </div>
+                <p className="text-sm text-[#3B2D1F]">{opticalRes.diagnosisVi}</p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setOpticalMode("telescope")}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
+                    opticalMode === "telescope" ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFFDF7] text-[#243447] border-[#C99A43]/45"
+                  }`}
+                >
+                  Kính Thiên văn Kepler
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpticalMode("periscope")}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
+                    opticalMode === "periscope" ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFFDF7] text-[#243447] border-[#C99A43]/45"
+                  }`}
+                >
+                  Kính Tiềm vọng 2 Gương
+                </button>
+              </div>
+
+              {opticalMode === "telescope" ? (
+                <>
+                  <ParameterSlider label="Tiêu cự vật kính" symbol="f₁" value={fObjCm} min={20} max={120} step={5} unit="cm" onChange={setFObjCm} />
+                  <ParameterSlider label="Tiêu cự thị kính" symbol="f₂" value={fEyeCm} min={2} max={15} step={0.5} unit="cm" onChange={setFEyeCm} />
+                </>
+              ) : (
+                <ParameterSlider label="Góc nghiêng gương trên" symbol="θ" value={mirrorDeg} min={35} max={55} step={1} unit="°" onChange={setMirrorDeg} />
+              )}
+
+              <div className="rounded-2xl bg-[#243447] text-[#FFF8E7] p-4 space-y-2">
+                <MathFormula latex={opticalMode === "telescope" ? "G_{\\infty} = \\frac{f_1}{f_2}, \\quad L = f_1 + f_2" : "i = i' \\Rightarrow \\theta_{\\text{mirror}} = 45^\\circ"} displayMode />
+              </div>
+            </div>
+          </div>
+        </ParchmentPanel>
+      )}
+
+      {/* =====================================================================
+       * KIT 8: MẠCH BÁO CHÁY NHIỆT ĐIỆN TRỞ NTC & RƠ-LE
+       * ===================================================================== */}
+      {activeKit === "alarm" && (
+        <ParchmentPanel
+          title="Kit 8: Mạch Báo Cháy Nhiệt Điện Trở NTC & Cuộn Rơ-le Tự Động"
+          subtitle="Thiết kế cầu phân áp V_out sao cho còi báo động im lặng ở 28°C và tự hú báo cháy ở 60–75°C."
+          action={
+            <div className="flex flex-wrap gap-2">
+              <AcademyButton
+                variant="secondary"
+                onClick={() => {
+                  setAlarmTempC(32);
+                  setRRefKOhm(10);
+                }}
+              >
+                <AlertTriangle className="w-3.5 h-3.5" /> Thử lỗi: Báo cháy giả ở 32°C
+              </AcademyButton>
+              <AcademyButton
+                variant="gold"
+                onClick={() => {
+                  setAlarmTempC(76);
+                  setSupplyV(9);
+                  setRRefKOhm(3.6);
+                  setBetaK(3450);
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5" /> Chuẩn Kích Hoạt ~64°C
+              </AcademyButton>
+              <AcademyButton variant="primary" onClick={saveReport}>
+                <BookmarkPlus className="w-3.5 h-3.5" /> Lưu Báo cáo
+              </AcademyButton>
+            </div>
+          }
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="rounded-2xl border-2 border-[#C99A43]/70 bg-[#1D2836] p-3">
+                <svg viewBox="0 0 600 250" className="w-full h-auto block" role="img" aria-label="Sơ đồ mạch báo cháy nhiệt điện trở NTC">
+                  {/* Main Power Rail */}
+                  <rect x="35" y="34" width="530" height="176" rx="14" fill="none" stroke="#C99A43" strokeWidth="3.5" />
+                  {/* Supply Battery on Left */}
+                  <rect x="18" y="94" width="44" height="52" rx="6" fill="#74513C" stroke="#FFF8E7" strokeWidth="2" />
+                  <text x="40" y="124" textAnchor="middle" fill="#F6CD91" fontSize="13" fontWeight="bold" fontFamily="monospace">{supplyV}V</text>
+
+                  {/* Voltage Divider Branch (NTC + R_ref) */}
+                  <line x1="210" y1="34" x2="210" y2="210" stroke="#A9D9EE" strokeWidth="3" />
+                  {/* Heated NTC Thermistor + Flame glow */}
+                  <circle cx="172" cy="84" r={10 + Math.max(0, (alarmTempC - 25) * 0.18)} fill="#F97316" opacity={Math.min(0.8, Math.max(0.15, (alarmTempC - 20) / 90))} />
+                  <rect x="182" y="64" width="56" height="40" rx="8" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
+                  <text x="210" y="82" textAnchor="middle" fill="#FFF8E7" fontSize="10" fontWeight="bold">NTC ({alarmTempC}°C)</text>
+                  <text x="210" y="96" textAnchor="middle" fill="#F6CD91" fontSize="9.5" fontFamily="monospace">{alarmRes.rNtcKOhm} kΩ</text>
+
+                  {/* R_ref Fixed Resistor */}
+                  <rect x="182" y="142" width="56" height="38" rx="8" fill="#426B57" stroke="#FFF8E7" strokeWidth="2" />
+                  <text x="210" y="160" textAnchor="middle" fill="#FFF8E7" fontSize="10" fontWeight="bold">R_ref</text>
+                  <text x="210" y="173" textAnchor="middle" fill="#F6CD91" fontSize="9.5" fontFamily="monospace">{rRefKOhm} kΩ</text>
+
+                  {/* Midpoint V_out wire to Comparator/Relay */}
+                  <line x1="210" y1="122" x2="365" y2="122" stroke="#F6CD91" strokeWidth="3" />
+                  <rect x="255" y="106" width="92" height="32" rx="6" fill="#243447" stroke="#F6CD91" strokeWidth="1.5" />
+                  <text x="301" y="126" textAnchor="middle" fill="#F6CD91" fontSize="11" fontWeight="bold" fontFamily="monospace">
+                    V_out = {alarmRes.vOutV}V
+                  </text>
+
+                  {/* Relay & Flashing Fire Beacon on Right */}
+                  <rect x="365" y="72" width="178" height="102" rx="12" fill="#273647" stroke={alarmRes.alarmActive ? "#EF4444" : "#C99A43"} strokeWidth="2.5" />
+                  <circle cx="454" cy="112" r="24" fill={alarmRes.alarmActive ? "#EF4444" : "#475569"} stroke="#FFF8E7" strokeWidth="2.5" />
+                  {alarmRes.alarmActive && (
+                    <>
+                      <circle cx="454" cy="112" r="34" fill="none" stroke="#FCA5A5" strokeWidth="2" strokeDasharray="5 4" />
+                      <circle cx="454" cy="112" r="44" fill="none" stroke="#FCA5A5" strokeWidth="1.5" strokeDasharray="4 6" />
+                    </>
+                  )}
+                  <text x="454" y="158" textAnchor="middle" fill={alarmRes.alarmActive ? "#FCA5A5" : "#F4E4C1"} fontSize="11" fontWeight="bold" fontFamily="monospace">
+                    {alarmRes.alarmActive ? "CÒI & ĐÈN: ĐANG BÁO!" : "RƠ-LE: ĐANG CHỜ"}
+                  </text>
+
+                  <text x="300" y="236" textAnchor="middle" fill="#A9D9EE" fontSize="11" fontFamily="monospace">
+                    Ngưỡng đóng rơ-le V ≥ {alarmRes.thresholdV}V · Tự kích hoạt ở T = {alarmRes.tripTempC}°C
+                  </text>
+                </svg>
+              </div>
+
+              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-serif font-bold text-[#243447]">Nguyên lý Cầu Phân Áp &amp; Cảm Biến Nhiệt:</span>
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                      alarmRes.challengePassed ? "bg-[#426B57] text-[#FFF8E7]" : "bg-[#F4E4C1] text-[#74513C]"
+                    }`}
+                  >
+                    {alarmRes.challengePassed ? "✓ Vượt Thử thách: Báo cháy chuẩn 58–75°C!" : "Thử thách: Hiệu chỉnh T_kích ∈ [58–75°C] & Bật còi"}
+                  </span>
+                </div>
+                <p className="text-sm text-[#3B2D1F]">{alarmRes.diagnosisVi}</p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-3">
+              <ParameterSlider label="Nhiệt độ môi trường" symbol="T" value={alarmTempC} min={20} max={110} step={2} unit="°C" onChange={setAlarmTempC} />
+              <ParameterSlider label="Điện trở chia áp" symbol="R_ref" value={rRefKOhm} min={1} max={12} step={0.2} unit="kΩ" onChange={setRRefKOhm} />
+              <ParameterSlider label="Điện áp nguồn" symbol="U" value={supplyV} min={5} max={12} step={1} unit="V" onChange={setSupplyV} />
+              <ParameterSlider label="Hệ số nhiệt NTC" symbol="β" value={betaK} min={2800} max={4200} step={50} unit="K" onChange={setBetaK} />
+
+              <div className="rounded-2xl bg-[#243447] text-[#FFF8E7] p-4 space-y-1">
+                <MathFormula latex="V_{\text{out}} = U \cdot \frac{R_{\text{ref}}}{R_{\text{NTC}}(T) + R_{\text{ref}}}" displayMode />
+                <div className="text-xs font-mono text-center text-[#F6CD91]">
+                  Khi T tăng ⇒ R_NTC giảm mạnh ⇒ V_out tăng vọt đóng Rơ-le!
                 </div>
               </div>
             </div>

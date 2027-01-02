@@ -446,9 +446,20 @@ export function PhScaleSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#F4E4C1]/50 border border-[#C99A43]/50 p-3.5 text-sm space-y-1">
+          <div className="rounded-xl bg-[#F4E4C1]/50 border border-[#C99A43]/50 p-3.5 text-sm space-y-2">
             <div className="font-mono text-xs text-[#243447]">
               [H⁺] = <strong>{state.hConc.toExponential(1)} M</strong> · [OH⁻] = <strong>{state.ohConc.toExponential(1)} M</strong> · pOH = <strong>{state.pOH}</strong>
+            </div>
+            <div className="space-y-1">
+              <div className="flex justify-between text-[11px] font-mono text-[#74513C]">
+                <span>Tỉ lệ ion H⁺ (Axit)</span>
+                <span>Cân bằng pH 7</span>
+                <span>Ion OH⁻ (Kiềm)</span>
+              </div>
+              <div className="h-2.5 rounded-full bg-[#243447] overflow-hidden flex">
+                <div className="h-full bg-[#8C3B47] transition-all" style={{ width: `${Math.max(4, Math.min(96, ((14 - state.ph) / 14) * 100))}%` }} />
+                <div className="h-full bg-[#4A90B8] flex-1" />
+              </div>
             </div>
             <p className="text-[#4A433B]">{state.transitionNoteVi}</p>
           </div>
@@ -550,19 +561,29 @@ export function EquationBalancerSim({ onTelemetry }: SimCallbacks) {
 
         {/* Visual Molecular Count Spheres */}
         <div className="flex flex-wrap items-center justify-center gap-6 pt-2 text-xs font-mono">
-          <div className="flex flex-wrap items-center gap-1.5 bg-[#FFF8E7] px-3 py-2 rounded-xl border border-[#C99A43]/40">
-            <span className="text-[#74513C] font-bold mr-1">Vế trái:</span>
+          <div className="flex flex-wrap items-center gap-2 bg-[#FFF8E7] px-3 py-2 rounded-xl border border-[#C99A43]/40">
+            <span className="text-[#74513C] font-bold mr-1">Vế trái (Nguyên tử):</span>
             {result.rows.map((r) => (
-              <span key={`l-${r.symbol}`} className="px-2 py-0.5 rounded bg-[#243447] text-[#FFF8E7]">
-                {r.symbol} × {r.left}
+              <span key={`l-${r.symbol}`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#243447] text-[#FFF8E7]">
+                <span>{r.symbol}×{r.left}</span>
+                <span className="inline-flex gap-0.5">
+                  {Array.from({ length: Math.min(8, r.left) }).map((_, i) => (
+                    <span key={i} className="w-2 h-2 rounded-full inline-block bg-[#F6CD91]" />
+                  ))}
+                </span>
               </span>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 bg-[#FFF8E7] px-3 py-2 rounded-xl border border-[#C99A43]/40">
-            <span className="text-[#74513C] font-bold mr-1">Vế phải:</span>
+          <div className="flex flex-wrap items-center gap-2 bg-[#FFF8E7] px-3 py-2 rounded-xl border border-[#C99A43]/40">
+            <span className="text-[#74513C] font-bold mr-1">Vế phải (Nguyên tử):</span>
             {result.rows.map((r) => (
-              <span key={`r-${r.symbol}`} className={`px-2 py-0.5 rounded ${r.balanced ? "bg-[#426B57] text-[#FFF8E7]" : "bg-[#8C3B47] text-[#FFF8E7]"}`}>
-                {r.symbol} × {r.right}
+              <span key={`r-${r.symbol}`} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded ${r.balanced ? "bg-[#426B57] text-[#FFF8E7]" : "bg-[#8C3B47] text-[#FFF8E7]"}`}>
+                <span>{r.symbol}×{r.right}</span>
+                <span className="inline-flex gap-0.5">
+                  {Array.from({ length: Math.min(8, r.right) }).map((_, i) => (
+                    <span key={i} className="w-2 h-2 rounded-full inline-block bg-[#A9D9EE]" />
+                  ))}
+                </span>
               </span>
             ))}
           </div>

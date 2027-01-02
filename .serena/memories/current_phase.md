@@ -1,18 +1,7 @@
 # Current Phase
-- ALL 14 PHASES COMPLETED & VERIFIED (2027-01-02): Core Platform + Study Support + Hands-On STEM Practical Studio + Cutaway Physics SVG Upgrades.
-- New Pure STEM Engineering Models (`packages/physics-engine/src/stem-kits.ts`):
-  - `evaluateStemBridge` (Euler-Bernoulli beam bending, Warren truss moment reduction, yield stress & safety factor, collapse detection).
-  - `evaluateWaterRocket` (Adiabatic compressed-air + reaction mass optimization peaking ~33-40% fill, cone vs blunt Cd drag & trajectory).
-  - `evaluateStemFiltration` (5-layer coarse-to-fine purification, clogging detection on inverted order, turbidity NTU reduction & activated-charcoal pH buffering).
-  - `evaluateSolarWindTurbine` (Swept wind power, Betz-bounded pitch/blade efficiency Cp, gearbox RPM -> DC voltage & 0-12 STEM LEDs).
-- New UI Route & Navigation (`/explore/stem-workshop` via `StemWorkshopStudio.tsx`): Linked from Landing banner, `EXPLORE_LINKS` in `AppShell.tsx`, and `/laboratory`.
-- Visual Surface & Cutaway Illustration Upgrades:
-  - Tactile `.academy-folio`, `.brass-frame`, `.stem-workbench-surface`, `.stem-blueprint-grid`, and `.academy-interactive-card` styling in `globals.css` & `Components.tsx`.
-  - Flagship physics SVG cutaways & `"Tại sao lại xảy ra?"` conceptual explainers in `PhysicsSimulations.tsx` (`Newton2Sim`, `FreeFallSim`, `PendulumSim`, `ProjectileSim`, `OhmLawSim`).
-- Verification Counts:
-  - ESLint (`npm run lint`): 0 errors, 0 warnings.
-  - TypeScript (`npm run typecheck`): 0 errors.
-  - Vitest (`npm test`): 37/37 PASSED.
-  - Pytest (`pytest apps/scientific-api/tests -v`): 5/5 PASSED.
-  - Next.js 15 Production Build (`npm run build`): 235/235 routes built cleanly.
-  - Playwright E2E (`npm run test:e2e`): 20/20 PASSED (all 52 route checks HTTP 200, 7 viewports `<= 4px` overflow).
+- ALL 15 PHASES COMPLETED & VERIFIED (2027-01-02): Full Platform + 8-Kit Hands-On STEM Practical Studio + Cross-Subject Visual Cutaways.
+- Pure STEM Engineering Evaluators (`packages/physics-engine/src/stem-kits.ts`, 8 deterministic kits):
+  - `evaluateStemBridge`, `evaluateWaterRocket`, `evaluateStemFiltration`, `evaluateSolarWindTurbine` (Kits 1–4)
+  - `evaluateElasticRacer` (with 7.5:1 axle-wheel leverage & tire-traction slip physics), `evaluateSmartGreenhouse` (chlorophyll spectrum reflectance, CO2 & thermal RuBisCO response), `evaluateOpticalInstrument` (Keplerian magnification + periscope 45° beam alignment), `evaluateThermistorAlarm` (Steinhart-Hart NTC bridge divider & relay trip solver) (Kits 5–8).
+- Visual Cutaways & Concept Explainers: `Newton1Sim` (N/P balance + inertia cause), `Newton2Sim` (meter ticks + a_A/a_B bars), `Newton3Sim` (non-canceling explanation + inverse-mass ratio), `FreeFallSim`, `PendulumSim`, `ProjectileSim`, `OhmLawSim`, `PhScaleSim` ([H+]/[OH-] strip), `EquationBalancerSim` (atomic spheres), `Dashboard` STEM card.
+- Verified Checks: `npm run lint` (0 errors), `npm run typecheck` (0 errors), `npm test` (37/37 PASSED), `pytest` (5/5 PASSED), `npm run build` (235/235 routes), `npm run test:e2e` (20/20 PASSED).

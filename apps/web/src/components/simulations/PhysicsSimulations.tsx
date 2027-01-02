@@ -179,6 +179,12 @@ export function Newton1Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
             <marker id="n1ArrowRed" markerWidth="12" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
               <polygon points="0 0, 12 5, 0 10" fill="#8C3B47" />
             </marker>
+            <marker id="n1ArrowBlue" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+              <polygon points="0 0, 9 4.5, 0 9" fill="#2B6CB0" />
+            </marker>
+            <marker id="n1ArrowGold" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+              <polygon points="0 0, 9 4.5, 0 9" fill="#D97706" />
+            </marker>
           </defs>
           <rect x="0" y="162" width="640" height="53" fill={frictionCoeff > 0 ? "#8C674E" : "#B8D8E8"} />
           <line x1="0" y1="162" x2="640" y2="162" stroke="#243447" strokeWidth="2.5" />
@@ -205,6 +211,14 @@ export function Newton1Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
                 {mass}kg
               </text>
             </g>
+            {showVectors && (
+              <g>
+                <line x1="48" y1="24" x2="48" y2="-16" stroke="#2B6CB0" strokeWidth="2.5" markerEnd="url(#n1ArrowBlue)" />
+                <text x="53" y="-8" fontSize="9.5" fill="#2B6CB0" fontWeight="bold">N</text>
+                <line x1="48" y1="40" x2="48" y2="74" stroke="#D97706" strokeWidth="2.5" markerEnd="url(#n1ArrowGold)" />
+                <text x="53" y="72" fontSize="9.5" fill="#D97706" fontWeight="bold">P=mg</text>
+              </g>
+            )}
             {showVectors && Math.abs(appliedForce) > 0.2 && (
               <g>
                 <line
@@ -295,6 +309,14 @@ export function Newton1Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
               </LineChart>
             </ResponsiveContainer>
           </div>
+          <p className="text-xs sm:text-sm text-[#3B2D1F] mt-2 bg-[#F4E4C1]/50 rounded-xl p-2.5 leading-relaxed">
+            <strong>Giải thích Định luật I Newton:</strong> Phản lực <span className="text-[#2B6CB0] font-semibold">N</span> cân bằng với Trọng lực <span className="text-[#D97706] font-semibold">P</span> theo phương đứng.{" "}
+            {frictionCoeff === 0 && Math.abs(appliedForce) === 0
+              ? "Khi hợp lực phương ngang = 0, xe bảo toàn trạng thái đứng yên hoặc chuyển động thẳng đều mãi mãi!"
+              : scenario === "sudden-stop"
+              ? "Khi xe phanh đột ngột, hộp gỗ bên trên tiếp tục giữ vận tốc cũ do quán tính nên bị xô trượt về phía trước!"
+              : "Lực ma sát cản ngược chiều chuyển động làm gia tốc âm nên xe giảm tốc dần tới khi dừng hẳn."}
+          </p>
         </div>
       </div>
     </div>
@@ -778,10 +800,31 @@ export function Newton3Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
         <ParameterSlider label="Độ lớn lực tương tác" symbol="F" value={pushForce} min={10} max={160} step={5} unit="N" onChange={setPushForce} />
       </div>
 
-      <div className="rounded-xl bg-[#F4E4C1]/55 border border-[#C99A43]/50 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-sm">
-        <div>Gia tốc vật A: <strong className="text-[#426B57]">{res.accelerationA} m/s²</strong></div>
-        <div>Gia tốc vật B: <strong className="text-[#243447]">{res.accelerationB} m/s²</strong></div>
-        <div>Tổng động lượng hệ: <strong className="text-[#8C3B47]">{res.totalMomentum} kg·m/s</strong></div>
+      <div className="rounded-xl bg-[#F4E4C1]/55 border border-[#C99A43]/50 p-4 space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-sm">
+          <div>Gia tốc vật A: <strong className="text-[#426B57]">{res.accelerationA} m/s²</strong></div>
+          <div>Gia tốc vật B: <strong className="text-[#243447]">{res.accelerationB} m/s²</strong></div>
+          <div>Tổng động lượng hệ: <strong className="text-[#8C3B47]">{res.totalMomentum} kg·m/s</strong></div>
+        </div>
+        <div className="space-y-1 text-xs font-mono pt-1 border-t border-[#C99A43]/35">
+          <div className="flex items-center gap-2">
+            <span className="w-16 text-[#426B57] font-bold">|a_A| ({massA}kg)</span>
+            <div className="flex-1 h-2.5 rounded-full bg-[#FFFDF7] border border-[#C99A43]/40 overflow-hidden">
+              <div className="h-full bg-[#426B57]" style={{ width: `${Math.min(100, Math.abs(res.accelerationA) * 18)}%` }} />
+            </div>
+            <span className="w-16 text-right">{Math.abs(res.accelerationA)} m/s²</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-16 text-[#243447] font-bold">|a_B| ({massB}kg)</span>
+            <div className="flex-1 h-2.5 rounded-full bg-[#FFFDF7] border border-[#C99A43]/40 overflow-hidden">
+              <div className="h-full bg-[#243447]" style={{ width: `${Math.min(100, Math.abs(res.accelerationB) * 18)}%` }} />
+            </div>
+            <span className="w-16 text-right">{Math.abs(res.accelerationB)} m/s²</span>
+          </div>
+        </div>
+        <p className="text-xs sm:text-sm text-[#3B2D1F] leading-relaxed">
+          <strong>Vì sao cặp lực Trực đối F_AB và F_BA KHÔNG tự triệt tiêu?</strong> Vì hai lực này tác dụng vào <strong>HAI vật khác nhau</strong> (một lực đẩy vật A, một lực đẩy vật B). Vật nào nhẹ hơn sẽ có độ lớn gia tốc lớn hơn theo tỉ lệ nghịch khối lượng (<span className="font-mono">|a_A| / |a_B| = m_B / m_A</span>)!
+        </p>
       </div>
     </div>
   );

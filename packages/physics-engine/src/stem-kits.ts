@@ -406,3 +406,289 @@ export function evaluateSolarWindTurbine(params: StemWindTurbineParams): StemWin
     challengePassed,
   };
 }
+
+/* ============================================================================
+ * STEM PRACTICAL KIT 05 — Xe Thế Năng Dây Cót & Đường Dốc (Elastic Racer Kit)
+ * ==========================================================================*/
+export interface ElasticRacerParams {
+  springK: number; // 20 - 140 N/m (twisted rubber band stiffness)
+  stretchCm: number; // 5 - 35 cm wind-up deflection
+  massKg: number; // 0.3 - 2.5 kg chassis + payload
+  rampDeg: number; // 0 - 25 degrees incline
+  frictionCoeff: number; // 0.02 - 0.45 wheel/surface rolling & tire grip
+}
+
+export interface ElasticRacerResult {
+  storedElasticEnergyJ: number;
+  maxDriveForceN: number;
+  tractionLimitN: number;
+  wheelSlipped: boolean;
+  effectiveEnergyJ: number;
+  travelDistanceM: number;
+  peakSpeedMs: number;
+  potentialSharePct: number;
+  frictionHeatPct: number;
+  diagnosisVi: string;
+  challengePassed: boolean;
+}
+
+export function evaluateElasticRacer(params: ElasticRacerParams): ElasticRacerResult {
+  const k = Math.max(10, Math.min(200, params.springK));
+  const xM = Math.max(0.02, Math.min(0.65, params.stretchCm / 100));
+  const m = Math.max(0.2, Math.min(4, params.massKg));
+  const rad = (Math.max(0, Math.min(30, params.rampDeg)) * Math.PI) / 180;
+  const mu = Math.max(0.01, Math.min(0.6, params.frictionCoeff));
+
+  const storedElasticEnergyJ = 0.5 * k * xM * xM;
+  // Mechanical wheel-to-axle gear ratio (7.5:1) converts spring tension into ground traction force
+  const maxDriveForceN = (k * xM) / 7.5;
+  const normalForceN = m * STANDARD_GRAVITY * Math.cos(rad);
+  // Rubber wheel static grip against ramp surface
+  const tireGripMu = Math.max(0.16, Math.min(0.85, mu * 2.2 + 0.14));
+  const tractionLimitN = tireGripMu * normalForceN;
+
+  const wheelSlipped = maxDriveForceN > tractionLimitN * 1.25;
+  const slipRetention = wheelSlipped ? Math.max(0.42, (tractionLimitN * 1.25) / maxDriveForceN) : 0.94;
+  const effectiveEnergyJ = storedElasticEnergyJ * slipRetention;
+
+  const rollingLossN = mu * normalForceN * 0.22;
+  const gravityClimbN = m * STANDARD_GRAVITY * Math.sin(rad);
+  const resistingForceN = Math.max(0.25, rollingLossN + gravityClimbN);
+
+  const travelDistanceM = effectiveEnergyJ / resistingForceN;
+  const peakSpeedMs = Math.sqrt((2 * effectiveEnergyJ) / m);
+
+  const climbedHeight = travelDistanceM * Math.sin(rad);
+  const climbedPotentialJ = m * STANDARD_GRAVITY * climbedHeight;
+  const potentialSharePct = Math.round(Math.min(100, (climbedPotentialJ / Math.max(0.01, storedElasticEnergyJ)) * 100));
+  const frictionHeatPct = Math.max(0, 100 - potentialSharePct);
+
+  let diagnosisVi = "";
+  if (wheelSlipped) {
+    diagnosisVi = `Bánh xe bị trượt tại chỗ! Lực kéo tiếp xúc tại bánh (${maxDriveForceN.toFixed(1)} N) lớn hơn độ bám tối đa (${tractionLimitN.toFixed(1)} N). Hãy tăng nhẹ khối lượng đè trục hoặc chọn mặt đường nhám hơn.`;
+  } else if (params.rampDeg >= 15 && travelDistanceM < 4) {
+    diagnosisVi = `Dốc ${params.rampDeg}° khá cao khiến phần lớn thế năng đàn hồi (${storedElasticEnergyJ.toFixed(2)} J) phải thắng trọng lực m·g·sinθ. Hãy tăng độ giãn dây chun để leo xa hơn!`;
+  } else {
+    diagnosisVi = `Thế năng đàn hồi ${storedElasticEnergyJ.toFixed(2)} J chuyển hóa mượt thành động năng giúp xe đạt ${peakSpeedMs.toFixed(2)} m/s và đi được ${travelDistanceM.toFixed(2)} m.`;
+  }
+
+  // Challenge target: carry >= 0.8 kg up >= 10 deg ramp at least 4.5 m without wheel slip
+  const challengePassed =
+    !wheelSlipped && params.massKg >= 0.8 && params.rampDeg >= 10 && travelDistanceM >= 4.5;
+
+  return {
+    storedElasticEnergyJ: Number(storedElasticEnergyJ.toFixed(3)),
+    maxDriveForceN: Number(maxDriveForceN.toFixed(2)),
+    tractionLimitN: Number(tractionLimitN.toFixed(2)),
+    wheelSlipped,
+    effectiveEnergyJ: Number(effectiveEnergyJ.toFixed(3)),
+    travelDistanceM: Number(travelDistanceM.toFixed(2)),
+    peakSpeedMs: Number(peakSpeedMs.toFixed(2)),
+    potentialSharePct,
+    frictionHeatPct,
+    diagnosisVi,
+    challengePassed,
+  };
+}
+
+/* ============================================================================
+ * STEM PRACTICAL KIT 06 — Nhà Kính Thông Minh Quang Hợp (Smart Greenhouse)
+ * ==========================================================================*/
+export type SpectrumMode = "full-white" | "purple-grow" | "green-only";
+
+export interface SmartGreenhouseParams {
+  lightPct: number; // 10 - 100 % LED brightness
+  spectrumMode: SpectrumMode;
+  co2Ppm: number; // 200 - 1400 ppm
+  tempC: number; // 10 - 46 °C
+}
+
+export interface SmartGreenhouseResult {
+  photosynthesisRate: number; // mg CO2 / dm^2*h
+  efficiencyPct: number; // 0 - 100 %
+  o2BubblesPerMin: number;
+  heatStress: boolean;
+  greenReflected: boolean;
+  diagnosisVi: string;
+  challengePassed: boolean;
+}
+
+export function evaluateSmartGreenhouse(params: SmartGreenhouseParams): SmartGreenhouseResult {
+  const lightFactor = Math.min(1.0, Math.sqrt(Math.max(0, params.lightPct) / 100));
+  const spectrumGain =
+    params.spectrumMode === "purple-grow"
+      ? 1.0
+      : params.spectrumMode === "full-white"
+      ? 0.86
+      : 0.14; // Chlorophyll a & b reflect green wavelengths (~520-560nm)!
+
+  // Enzymatic temperature curve peaks near 27°C; shuts stomata above 37°C
+  const tempOpt = Math.exp(-Math.pow((params.tempC - 27) / 10.5, 2));
+  const heatPenalty = params.tempC > 37 ? Math.max(0.15, 1 - (params.tempC - 37) * 0.1) : 1.0;
+
+  // CO2 Michaelis-Menten response above compensation threshold (~100 ppm)
+  const effectiveCo2 = Math.max(0, params.co2Ppm - 100);
+  const co2Factor = effectiveCo2 / (effectiveCo2 + 280);
+
+  const normalizedRate = lightFactor * spectrumGain * tempOpt * heatPenalty * co2Factor;
+  const maxTheoreticalRef = 1.0 * 1.0 * 1.0 * (1300 / 1580);
+  const efficiencyPct = Math.min(100, (normalizedRate / maxTheoreticalRef) * 100);
+  const photosynthesisRate = normalizedRate * 32; // up to ~28 mg CO2 / dm^2*h
+  const o2BubblesPerMin = Math.round(photosynthesisRate * 2.4);
+
+  const heatStress = params.tempC > 36;
+  const greenReflected = params.spectrumMode === "green-only";
+
+  let diagnosisVi = "";
+  if (greenReflected) {
+    diagnosisVi =
+      "Ánh sáng lục bị diệp lục phản xạ gần như hoàn toàn (đó là lý do lá cây có màu xanh lục)! Đổi sang phổ Tím/Đỏ-Xanh hoặc Trắng toàn phổ để diệp lục hấp thụ mạnh.";
+  } else if (heatStress) {
+    diagnosisVi = `Nhiệt độ ${params.tempC}°C quá cao gây stress nhiệt: khí khổng lá đóng lại để tránh mất nước và enzyme RuBisCO suy giảm mạnh!`;
+  } else if (params.co2Ppm < 320) {
+    diagnosisVi =
+      "Nồng độ CO₂ thấp đang trở thành nhân tố giới hạn pha tối chu trình Calvin dù đèn đã sáng mạnh.";
+  } else {
+    diagnosisVi = `Quang hợp cân bằng tối ưu! Lá hấp thụ phổ Đỏ–Xanh cùng ${params.co2Ppm} ppm CO₂ tạo tốc độ ${photosynthesisRate.toFixed(1)} mg CO₂/dm²·h (${o2BubblesPerMin} bọt O₂/phút).`;
+  }
+
+  const challengePassed = !heatStress && !greenReflected && efficiencyPct >= 82;
+
+  return {
+    photosynthesisRate: Number(photosynthesisRate.toFixed(2)),
+    efficiencyPct: Number(efficiencyPct.toFixed(1)),
+    o2BubblesPerMin,
+    heatStress,
+    greenReflected,
+    diagnosisVi,
+    challengePassed,
+  };
+}
+
+/* ============================================================================
+ * STEM PRACTICAL KIT 07 — Kính Tiềm Vọng & Thiên Văn Khúc Xạ (Optical Bench)
+ * ==========================================================================*/
+export type OpticalMode = "telescope" | "periscope";
+
+export interface OpticalInstrumentParams {
+  mode: OpticalMode;
+  fObjCm: number; // 20 - 120 cm
+  fEyeCm: number; // 2 - 15 cm
+  mirrorDeg: number; // 35 - 55 degrees (45° ideal for 90° reflection)
+}
+
+export interface OpticalInstrumentResult {
+  magnification: number;
+  tubeLengthCm: number;
+  beamDeflectionErrorDeg: number;
+  alignmentPct: number;
+  imageQualityVi: string;
+  diagnosisVi: string;
+  challengePassed: boolean;
+}
+
+export function evaluateOpticalInstrument(params: OpticalInstrumentParams): OpticalInstrumentResult {
+  const f1 = Math.max(15, params.fObjCm);
+  const f2 = Math.max(2, params.fEyeCm);
+  const mirrorError = Math.abs(params.mirrorDeg - 45);
+  const beamDeflectionErrorDeg = mirrorError * 2; // Reflected ray shifts by 2*deltaTheta
+
+  const magnification = params.mode === "telescope" ? f1 / f2 : 1.0;
+  const tubeLengthCm = params.mode === "telescope" ? f1 + f2 : 48;
+  const alignmentPct = Math.max(10, Math.min(100, 100 - beamDeflectionErrorDeg * 4.5));
+
+  const imageQualityVi =
+    alignmentPct >= 95
+      ? params.mode === "telescope"
+        ? `Ảnh sắc nét · Độ bội giác G = ${magnification.toFixed(1)}×`
+        : "Ảnh thẳng chiều rõ nét qua cặp gương 45°"
+      : "Tia sáng lệch khỏi thị kính!";
+
+  let diagnosisVi = "";
+  if (params.mode === "periscope" && mirrorError > 1) {
+    diagnosisVi = `Khi nghiêng gương ${params.mirrorDeg}° (lệch ${mirrorError}° khỏi chuẩn 45°), định luật phản xạ i = i' làm tia ló bị lệch ${beamDeflectionErrorDeg}° không đi song song vào mắt người quan sát!`;
+  } else if (params.mode === "telescope" && magnification < 10) {
+    diagnosisVi = `Độ bội giác G = f₁/f₂ = ${magnification.toFixed(1)}× còn nhỏ. Hãy tăng tiêu cự vật kính f₁ hoặc chọn thị kính f₂ ngắn hơn để phóng đại vật ở xa!`;
+  } else {
+    diagnosisVi =
+      params.mode === "telescope"
+        ? `Hệ kính Kepler hội tụ chuẩn: tiêu điểm vật kính trùng tiêu điểm thị kính (L = ${tubeLengthCm} cm) cho G = ${magnification.toFixed(1)}×.`
+        : "Hai gương phẳng song song đặt đúng góc 45° phản xạ toàn phần ánh sáng qua hai góc vuông 90° giúp nhìn vượt vật cản.";
+  }
+
+  const challengePassed =
+    params.mode === "telescope"
+      ? magnification >= 15 && alignmentPct >= 95
+      : alignmentPct >= 98;
+
+  return {
+    magnification: Number(magnification.toFixed(1)),
+    tubeLengthCm: Number(tubeLengthCm.toFixed(1)),
+    beamDeflectionErrorDeg: Number(beamDeflectionErrorDeg.toFixed(1)),
+    alignmentPct: Number(alignmentPct.toFixed(0)),
+    imageQualityVi,
+    diagnosisVi,
+    challengePassed,
+  };
+}
+
+/* ============================================================================
+ * STEM PRACTICAL KIT 08 — Mạch Báo Cháy Nhiệt Điện Trở NTC & Rơ-le Tự Động
+ * ==========================================================================*/
+export interface ThermistorAlarmParams {
+  tempC: number; // 20 - 110 °C
+  supplyV: number; // 5 - 12 V
+  rRefKOhm: number; // 1 - 12 kOhm fixed divider resistor
+  betaK: number; // 2800 - 4200 K NTC Beta constant
+}
+
+export interface ThermistorAlarmResult {
+  rNtcKOhm: number;
+  vOutV: number;
+  thresholdV: number;
+  tripTempC: number;
+  alarmActive: boolean;
+  diagnosisVi: string;
+  challengePassed: boolean;
+}
+
+export function evaluateThermistorAlarm(params: ThermistorAlarmParams): ThermistorAlarmResult {
+  const Tkelvin = params.tempC + 273.15;
+  const T0 = 298.15; // 25°C reference
+  const R0 = 10; // 10 kOhm @ 25°C
+  const beta = Math.max(2000, Math.min(5000, params.betaK));
+  const rRef = Math.max(0.5, params.rRefKOhm);
+
+  const rNtcKOhm = R0 * Math.exp(beta * (1 / Tkelvin - 1 / T0));
+  const vOutV = params.supplyV * (rRef / (rNtcKOhm + rRef));
+  const thresholdV = params.supplyV * 0.6;
+  const alarmActive = vOutV >= thresholdV;
+
+  // Solve trip temperature where Vout = 0.6*U => Rntc(T_trip) = (2/3)*Rref
+  const rTarget = ((1 - 0.6) / 0.6) * rRef; // (0.4/0.6)*Rref = 0.667*Rref
+  const invTtrip = 1 / T0 + Math.log(rTarget / R0) / beta;
+  const tripTempC = 1 / invTtrip - 273.15;
+
+  let diagnosisVi = "";
+  if (tripTempC < 45) {
+    diagnosisVi = `Ngưỡng kích hoạt chỉ ở ${tripTempC.toFixed(1)}°C — quá nhạy! Vào ngày nắng nóng chuông sẽ báo cháy giả. Hãy giảm giá trị điện trở chia áp R_ref!`;
+  } else if (tripTempC > 85) {
+    diagnosisVi = `Ngưỡng kích hoạt tận ${tripTempC.toFixed(1)}°C — quá trễ! Hãy tăng R_ref để điện áp V_out vượt ngưỡng 60%·U sớm hơn trong khoảng an toàn 58–75°C.`;
+  } else {
+    diagnosisVi = alarmActive
+      ? `CHUÔNG BÁO ĐANG KÊU! Nhiệt độ ${params.tempC}°C làm NTC giảm còn ${rNtcKOhm.toFixed(2)} kΩ ⇒ V_out = ${vOutV.toFixed(2)} V ≥ ${thresholdV.toFixed(2)} V hút cuộn Rơ-le!`
+      : `Mạch canh gác ổn định (ngưỡng kích hoạt ${tripTempC.toFixed(1)}°C). Tăng nhiệt độ thử vượt ngưỡng để kiểm tra rơ-le hú còi!`;
+  }
+
+  const challengePassed = tripTempC >= 58 && tripTempC <= 75 && alarmActive;
+
+  return {
+    rNtcKOhm: Number(rNtcKOhm.toFixed(2)),
+    vOutV: Number(vOutV.toFixed(2)),
+    thresholdV: Number(thresholdV.toFixed(2)),
+    tripTempC: Number(tripTempC.toFixed(1)),
+    alarmActive,
+    diagnosisVi,
+    challengePassed,
+  };
+}

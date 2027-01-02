@@ -1026,6 +1026,10 @@ export {
   evaluateWaterRocket,
   evaluateStemFiltration,
   evaluateSolarWindTurbine,
+  evaluateElasticRacer,
+  evaluateSmartGreenhouse,
+  evaluateOpticalInstrument,
+  evaluateThermistorAlarm,
 } from "./stem-kits";
 export type {
   BridgeMaterialKey,
@@ -1039,4 +1043,14 @@ export type {
   StemFiltrationResult,
   StemWindTurbineParams,
   StemWindTurbineResult,
+  ElasticRacerParams,
+  ElasticRacerResult,
+  SpectrumMode,
+  SmartGreenhouseParams,
+  SmartGreenhouseResult,
+  OpticalMode,
+  OpticalInstrumentParams,
+  OpticalInstrumentResult,
+  ThermistorAlarmParams,
+  ThermistorAlarmResult,
 } from "./stem-kits";

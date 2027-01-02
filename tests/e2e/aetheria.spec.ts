@@ -662,7 +662,41 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
     await page.getByRole("button", { name: /Cấu hình Hiệu suất cao/i }).click();
     await expect(page.getByText(/✓ Vượt Thử thách: ≥ 10 LED/i)).toBeVisible();
 
-    // Upgraded Flagship Physics Cutaway & Why-It-Happens Guides
+    // Kit 5: Elastic Racer — slip fault vs ramp climb
+    await page.getByRole("button", { name: /5\. Xe Dây Cót & Đường Dốc/i }).click();
+    await page.getByRole("button", { name: /Thử lỗi: Bánh trượt trên dốc/i }).click();
+    await expect(page.getByText(/TRƯỢT BÁNH!/i)).toBeVisible();
+    await page.getByRole("button", { name: /Cấu hình Leo dốc Khỏe/i }).click();
+    await expect(page.getByText(/✓ Vượt Thử thách: ≥ 0\.8kg/i)).toBeVisible();
+
+    // Kit 6: Smart Greenhouse — chlorophyll green reflection vs purple grow
+    await page.getByRole("button", { name: /6\. Nhà Kính Quang Hợp/i }).click();
+    await page.getByRole("button", { name: /Thử lỗi: Chỉ chiếu ánh sáng Lục/i }).click();
+    await expect(page.getByText(/di?ệp lục phản xạ/i)).toBeVisible();
+    await page.getByRole("button", { name: /Điều kiện Nhà kính Vàng/i }).click();
+    await expect(page.getByText(/✓ Vượt Thử thách: Hiệu suất ≥ 82%/i)).toBeVisible();
+
+    // Kit 7: Optical Instruments — Periscope off-45 angle vs Telescope 20x
+    await page.getByRole("button", { name: /7\. Kính Thiên Văn & Tiềm Vọng/i }).click();
+    await page.getByRole("button", { name: /Thử lỗi: Lệch gương 38°/i }).click();
+    await expect(page.getByText(/Tia sáng lệch khỏi thị kính!/i)).toBeVisible();
+    await page.getByRole("button", { name: /Tiêu chuẩn G = 20×/i }).click();
+    await expect(page.getByText(/✓ Vượt Thử thách Quang học!/i)).toBeVisible();
+
+    // Kit 8: NTC Thermistor Alarm — False alarm 32C vs Calibrated Fire Alarm ~64C
+    await page.getByRole("button", { name: /8\. Mạch Báo Cháy Nhiệt NTC/i }).click();
+    await page.getByRole("button", { name: /Thử lỗi: Báo cháy giả ở 32°C/i }).click();
+    await expect(page.getByText(/quá nhạy/i)).toBeVisible();
+    await page.getByRole("button", { name: /Chuẩn Kích Hoạt ~64°C/i }).click();
+    await expect(page.getByText(/✓ Vượt Thử thách: Báo cháy chuẩn 58–75°C!/i)).toBeVisible();
+
+    // Upgraded Flagship Physics & Chemistry Cutaways
+    await page.goto("/simulations/newton-first-law");
+    await expect(page.getByText(/Giải thích Định luật I Newton/i)).toBeVisible();
+
+    await page.goto("/simulations/newton-third-law");
+    await expect(page.getByText(/Vì sao cặp lực Trực đối/i)).toBeVisible();
+
     await page.goto("/simulations/free-fall");
     await expect(page.getByRole("img", { name: /Ống rơi tự do có vector trọng lực và lực cản/i })).toBeVisible();
     await expect(page.getByText(/VAN HÚT CHÂN KHÔNG/i)).toBeVisible();
@@ -677,6 +711,9 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
 
     await page.goto("/simulations/ohm-law");
     await expect(page.getByText(/Mô hình Hạt Tải Điện/i)).toBeVisible();
+
+    await page.goto("/simulations/ph-scale");
+    await expect(page.getByText(/Tỉ lệ ion H⁺ \(Axit\)/i)).toBeVisible();
 
     // Clean up STEM-saved note via API
     const notesJson = await (await request.get("/api/notebooks")).json();

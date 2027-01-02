@@ -157,10 +157,10 @@ export default function LandingPage() {
                 </div>
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#8C3B47] bg-[#F3B8B8]/40 px-2.5 py-0.5 rounded-full border border-[#8C3B47]/25">
-                    MỚI · XƯỞNG KỸ THUẬT THỰC HÀNH STEM (4 BỘ KIT CHẾ TẠO)
+                    MỚI · XƯỞNG KỸ THUẬT THỰC HÀNH STEM (8 BỘ KIT CHẾ TẠO)
                   </div>
                   <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#243447] group-hover:text-[#8C3B47] transition-colors">
-                    Tự tay thiết kế Cầu giàn chịu lực, Tên lửa nước, Cột lọc nước pH &amp; Tuabin gió
+                    Tự tay thiết kế Cầu giàn, Tên lửa nước, Cột lọc pH, Tuabin gió, Xe dây cót, Nhà kính, Kính thiên văn &amp; Báo cháy NTC
                   </h3>
                   <p className="text-sm text-[#4A433B] max-w-3xl leading-relaxed">
                     Thay đổi vật liệu, ghép từng tầng lọc, cân chỉnh góc cánh quạt — quan sát độ võng, quỹ đạo bay, dòng chảy và bảng chẩn đoán kỹ sư ngay trước mắt.
