@@ -1,8 +1,11 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import type { LearningMode, SimulationCatalogEntry, TutorMessage } from "@aetheria/shared-types";
-import { AcademyButton, AcademyCard, CharacterDialogue, ParchmentPanel, StatusBadge } from "@aetheria/ui";
+import type { LearningMode, QuizQuestion, SimulationCatalogEntry, TutorMessage } from "@aetheria/shared-types";
+import { getFormulaBySlug } from "@aetheria/formula-engine";
+import { LESSONS } from "@aetheria/educational-content";
+import { filterPracticeQuestions, gradeQuestion } from "@aetheria/assessment-engine";
+import { AcademyButton, AcademyCard, CharacterDialogue, MathFormula, ParchmentPanel, StatusBadge } from "@aetheria/ui";
 import {
   FreeFallSim,
   Newton1Sim,
@@ -29,7 +32,7 @@ import {
   PythagorasSim,
   QuadraticGraphSim,
 } from "./MathBioAstroSimulations";
-import { CheckCircle2, MessageCircle, Save, Send, Trophy } from "lucide-react";
+import { BookmarkPlus, BookOpen, CheckCircle2, HelpCircle, MessageCircle, Save, Send, Trophy, XCircle } from "lucide-react";
 
 const LEARNING_MODES: Array<{ id: LearningMode; labelVi: string; descVi: string }> = [
   { id: "guided", labelVi: "Hướng dẫn", descVi: "Giáo sư hướng dẫn từng bước" },
@@ -56,8 +59,78 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
   const [snapshotB, setSnapshotB] = useState<{ params: Record<string, number | string | boolean>; results: Record<string, number | string | boolean> } | null>(null);
   const [examVerified, setExamVerified] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
+  const [quickNoteText, setQuickNoteText] = useState("");
+  const [quickNoteSaved, setQuickNoteSaved] = useState(false);
+  const [studyOpen, setStudyOpen] = useState(true);
+  const [miniNumAns, setMiniNumAns] = useState<Record<string, string>>({});
+  const [miniChoiceAns, setMiniChoiceAns] = useState<Record<string, number>>({});
+  const [miniFeedback, setMiniFeedback] = useState<Record<string, { ok: boolean; msg: string }>>({});
   const initialParamSigRef = useRef<string | null>(null);
   const awardedKeysRef = useRef<Set<string>>(new Set());
+
+  const linkedFormulas = useMemo(
+    () => entry.formulaSlugs.map((s) => getFormulaBySlug(s)).filter((x): x is NonNullable<typeof x> => Boolean(x)),
+    [entry.formulaSlugs]
+  );
+
+  const linkedLessons = useMemo(() => {
+    const exact = LESSONS.filter((l) => l.simulationSlug === entry.slug);
+    return exact.length > 0 ? exact.slice(0, 2) : LESSONS.filter((l) => l.subject === entry.subject).slice(0, 2);
+  }, [entry.slug, entry.subject]);
+
+  const miniQuestions: QuizQuestion[] = useMemo(() => {
+    const seed = entry.id.split("").reduce((s, ch) => s + ch.charCodeAt(0), 0);
+    const pool = filterPracticeQuestions({ subject: entry.subject, limit: 60 }).items;
+    if (pool.length === 0) return [];
+    const q1 = pool[seed % pool.length];
+    const q2 = pool[(seed + 7) % pool.length];
+    return q1.id === q2.id ? [q1] : [q1, q2];
+  }, [entry.id, entry.subject]);
+
+  const saveQuickNote = async () => {
+    const body = quickNoteText.trim();
+    if (!body) return;
+    const paramLine = Object.entries(latestParams).slice(0, 4).map(([k, v]) => `${k}=${v}`).join(", ");
+    const resLine = Object.entries(latestResults).slice(0, 3).map(([k, v]) => `${k}=${v}`).join(", ");
+    const res = await fetch("/api/notebooks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: `Ghi chú ${entry.shortTitleVi}`,
+        folder: `Mô phỏng Lớp ${entry.grades[0] ?? 10}`,
+        subject: entry.subject,
+        content: `${body}${paramLine ? `\n\n[Thông số đo: ${paramLine}${resLine ? ` → ${resLine}` : ""}]` : ""}`,
+        formulas: linkedFormulas.map((f) => f.latex).slice(0, 2),
+        tags: [entry.slug, "mo-phong"],
+      }),
+    });
+    if (res.ok) {
+      setQuickNoteSaved(true);
+      setQuickNoteText("");
+      setTimeout(() => setQuickNoteSaved(false), 3000);
+    }
+  };
+
+  const checkMiniQuestion = (q: QuizQuestion) => {
+    if (q.type === "numeric_input") {
+      const parsed = Number((miniNumAns[q.id] ?? "").replace(",", "."));
+      if (!miniNumAns[q.id]?.trim() || !Number.isFinite(parsed)) {
+        setMiniFeedback((prev) => ({ ...prev, [q.id]: { ok: false, msg: "Nhập một đáp số hợp lệ trước khi kiểm tra." } }));
+        return;
+      }
+      const r = gradeQuestion(q, { questionId: q.id, numericAnswer: parsed });
+      setMiniFeedback((prev) => ({ ...prev, [q.id]: { ok: r.correct, msg: r.feedbackVi } }));
+      if (r.correct) awardXp(`sim-mini:${q.id}`, q.xpValue, `Chính xác câu hỏi vận dụng (+${q.xpValue} XP)!`);
+      return;
+    }
+    if (miniChoiceAns[q.id] === undefined) {
+      setMiniFeedback((prev) => ({ ...prev, [q.id]: { ok: false, msg: "Hãy chọn một đáp án trước." } }));
+      return;
+    }
+    const r = gradeQuestion(q, { questionId: q.id, selectedIndex: miniChoiceAns[q.id] });
+    setMiniFeedback((prev) => ({ ...prev, [q.id]: { ok: r.correct, msg: r.feedbackVi } }));
+    if (r.correct) awardXp(`sim-mini:${q.id}`, q.xpValue, `Chính xác câu hỏi vận dụng (+${q.xpValue} XP)!`);
+  };
 
   const awardXp = async (activityKey: string, xpAmount: number, toastMsg: string) => {
     if (awardedKeysRef.current.has(activityKey)) return;
@@ -496,6 +569,148 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
 
       {/* Main Live Simulation Engine */}
       <AcademyCard className="p-4 sm:p-6">{renderEngine()}</AcademyCard>
+
+      {/* Study Support Deck: Key Formulas, Quick Note to Notebook & Instant Check */}
+      <ParchmentPanel
+        title="Phiếu Tóm Tắt Lý Thuyết, Ghi Chép Nhanh & Kiểm Tra Vận Dụng"
+        subtitle="Tra cứu công thức liên quan, lưu kết quả thí nghiệm vào Sổ tay và tự kiểm tra ngay trên trang."
+        action={
+          <button
+            type="button"
+            onClick={() => setStudyOpen((o) => !o)}
+            className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#FFFDF7] border border-[#C99A43]/60 text-[#243447] cursor-pointer"
+          >
+            {studyOpen ? "Thu gọn" : "Mở rộng"}
+          </button>
+        }
+      >
+        {studyOpen && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              {/* Linked Formulas & Lessons Cheat-Sheet */}
+              <div className="lg:col-span-6 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#74513C]">
+                  <BookOpen className="w-4 h-4" /> Công thức & Bài học cốt lõi liên quan
+                </div>
+                {linkedFormulas.map((f) => (
+                  <div key={f.id} className="rounded-xl bg-[#FFFDF7] border border-[#C99A43]/50 p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-serif font-bold text-sm text-[#243447]">{f.nameVi}</div>
+                      <div className="mt-1"><MathFormula latex={f.latex} /></div>
+                    </div>
+                    <Link href={`/formulas/${f.slug}`} className="text-xs font-semibold text-[#426B57] underline">
+                      Thử đổi biến →
+                    </Link>
+                  </div>
+                ))}
+                {linkedLessons.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {linkedLessons.map((ls) => (
+                      <Link
+                        key={ls.slug}
+                        href={`/lessons/${ls.slug}`}
+                        className="px-3 py-1.5 rounded-xl bg-[#FFF8E7] border border-[#C99A43]/60 text-xs font-semibold text-[#243447] hover:bg-[#F4E4C1]"
+                      >
+                        Bài học: {ls.titleVi} →
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Quick Note-to-Notebook Composer */}
+              <div className="lg:col-span-6 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#74513C]">
+                    <BookmarkPlus className="w-4 h-4" /> Ghi nhanh kết luận thực nghiệm
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const paramStr = Object.entries(latestParams).slice(0, 4).map(([k, v]) => `${k} = ${v}`).join(", ");
+                      const resStr = Object.entries(latestResults).slice(0, 3).map(([k, v]) => `${k} = ${v}`).join(", ");
+                      setQuickNoteText(`Quan sát ${entry.shortTitleVi}: Với (${paramStr || "thông số mặc định"}) thu được (${resStr || "kết quả chuẩn"}). Nhận xét: `);
+                    }}
+                    className="text-[11px] font-semibold text-[#8C3B47] underline cursor-pointer"
+                  >
+                    Điền tự động thông số đang đo
+                  </button>
+                </div>
+                <textarea
+                  rows={3}
+                  value={quickNoteText}
+                  onChange={(e) => setQuickNoteText(e.target.value)}
+                  placeholder="Viết ngắn gọn nhận xét hoặc kết luận em vừa khám phá từ thí nghiệm..."
+                  className="w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-3 text-sm"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <AcademyButton variant="primary" onClick={saveQuickNote}>
+                    <BookmarkPlus className="w-4 h-4" /> {quickNoteSaved ? "✓ Đã lưu vào Sổ tay!" : "Lưu ghi chú nhanh"}
+                  </AcademyButton>
+                  <Link href="/notebook" className="text-xs font-semibold text-[#243447] underline">
+                    Mở Sổ tay cá nhân →
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Instant Practice Verification Questions */}
+            {miniQuestions.length > 0 && (
+              <div className="border-t border-[#C99A43]/35 pt-4 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#74513C]">
+                  <HelpCircle className="w-4 h-4" /> Câu hỏi Vận dụng nhanh ngay tại thí nghiệm
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {miniQuestions.map((mq) => {
+                    const fb = miniFeedback[mq.id];
+                    return (
+                      <div key={mq.id} className="rounded-xl bg-[#FFFDF7] border border-[#C99A43]/50 p-3.5 space-y-2">
+                        <p className="text-xs sm:text-sm font-semibold text-[#243447]">{mq.promptVi}</p>
+                        {mq.type === "numeric_input" ? (
+                          <div className="flex gap-2 items-center">
+                            <input
+                              type="number"
+                              step="any"
+                              value={miniNumAns[mq.id] ?? ""}
+                              onChange={(e) => setMiniNumAns((prev) => ({ ...prev, [mq.id]: e.target.value }))}
+                              placeholder="Đáp số..."
+                              className="flex-1 rounded-lg border border-[#C99A43] bg-[#FFF8E7] px-2.5 py-1.5 font-mono text-xs"
+                            />
+                            {mq.numericUnit && <span className="font-mono text-xs text-[#74513C]">{mq.numericUnit}</span>}
+                            <AcademyButton variant="secondary" onClick={() => checkMiniQuestion(mq)}>Kiểm tra</AcademyButton>
+                          </div>
+                        ) : (
+                          <div className="space-y-1">
+                            {mq.options?.map((opt, oi) => (
+                              <button
+                                key={oi}
+                                type="button"
+                                onClick={() => setMiniChoiceAns((prev) => ({ ...prev, [mq.id]: oi }))}
+                                className={`w-full text-left px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer ${
+                                  miniChoiceAns[mq.id] === oi ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/40"
+                                }`}
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                            <AcademyButton variant="secondary" onClick={() => checkMiniQuestion(mq)}>Kiểm tra</AcademyButton>
+                          </div>
+                        )}
+                        {fb && (
+                          <div className={`rounded-lg p-2 text-xs flex items-start gap-1.5 ${fb.ok ? "bg-[#426B57]/15 text-[#2E5240]" : "bg-[#8C3B47]/15 text-[#8C3B47]"}`}>
+                            {fb.ok ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" /> : <XCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />}
+                            <span>{fb.msg}</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </ParchmentPanel>
 
       {/* Inline Context-Aware Lumi AI Helper */}
       <ParchmentPanel

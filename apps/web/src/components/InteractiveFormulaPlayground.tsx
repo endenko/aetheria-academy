@@ -577,6 +577,14 @@ export function InteractiveFormulaPlayground({ formula }: { formula: FormulaDefi
           </div>
 
           <div className="space-y-2 pt-3 border-t border-[#C99A43]/30">
+            <Link
+              href={`/tutor?subject=${encodeURIComponent(formula.subject)}&q=${encodeURIComponent(`Giải thích giúp em ý nghĩa và cách vận dụng công thức "${formula.nameVi}"`)}`}
+              className="block"
+            >
+              <AcademyButton variant="secondary" className="w-full">
+                Hỏi Lumi AI giải thích công thức này
+              </AcademyButton>
+            </Link>
             {formula.linkedSimulationSlug && (
               <Link href={`/simulations/${formula.linkedSimulationSlug}`} className="block">
                 <AcademyButton variant="primary" className="w-full">

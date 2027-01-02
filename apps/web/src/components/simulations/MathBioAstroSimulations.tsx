@@ -2244,15 +2244,15 @@ export function BiologyModelSim({ slug }: { slug: string }) {
     if (slug === "human-digestive") {
       return (
         <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
-          {/* Mouth & Esophagus */}
           <ellipse cx="200" cy="40" rx="28" ry="12" fill="#F3B8B8" stroke="#8C3B47" strokeWidth="2.5" />
           <line x1="200" y1="52" x2="200" y2="96" stroke="#C97A7A" strokeWidth="10" strokeLinecap="round" />
-          {/* J-shaped Stomach */}
           <path d="M 196 92 C 155 92, 148 136, 184 142 C 216 146, 224 126, 212 108" fill="#E07A7A" stroke="#8C3B47" strokeWidth="3" />
-          {/* Large Intestine frame */}
           <path d="M 122 222 L 122 152 Q 122 140 138 140 L 266 140 Q 282 140 282 152 L 282 216 Q 282 226 266 226 L 238 226" fill="none" stroke="#8D6E63" strokeWidth="14" strokeLinecap="round" strokeOpacity="0.65" />
-          {/* Coiled Small Intestine */}
           <path d="M 188 146 C 148 156, 252 162, 152 178 C 254 188, 150 202, 246 212" fill="none" stroke="#426B57" strokeWidth="8" strokeLinecap="round" />
+          {/* Enzyme annotations */}
+          <text x="242" y="42" fontSize="9.5" fontFamily="monospace" fontWeight="bold" fill="#74513C">Amylase (Tinh bột)</text>
+          <text x="64" y="114" fontSize="9.5" fontFamily="monospace" fontWeight="bold" fill="#8C3B47">HCl + Pepsin</text>
+          <text x="294" y="182" fontSize="9.5" fontFamily="monospace" fontWeight="bold" fill="#426B57">Lông ruột</text>
         </svg>
       );
     }
@@ -2260,39 +2260,41 @@ export function BiologyModelSim({ slug }: { slug: string }) {
       const expand = Math.max(0, Math.min(1, (controlVal - 10) / 30)) * 7;
       return (
         <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
-          {/* Trachea with cartilage rings */}
           <rect x="191" y="24" width="18" height="66" rx="6" fill="#A9D9EE" stroke="#243447" strokeWidth="2.5" />
           {[36, 48, 60, 72].map((y) => (
             <line key={y} x1="191" y1={y} x2="209" y2={y} stroke="#243447" strokeWidth="2" />
           ))}
-          {/* Bronchi */}
           <line x1="200" y1="88" x2="152" y2="122" stroke="#3B74B8" strokeWidth="7" strokeLinecap="round" />
           <line x1="200" y1="88" x2="248" y2="122" stroke="#3B74B8" strokeWidth="7" strokeLinecap="round" />
-          {/* Left & Right Lungs expanding with breathing rate */}
           <path d={`M 184 94 C ${118 - expand} 94, ${96 - expand} 186, 156 190 L 184 180 Z`} fill="#F3B8B8" fillOpacity="0.72" stroke="#8C3B47" strokeWidth="3" />
           <path d={`M 216 94 C ${282 + expand} 94, ${304 + expand} 186, 244 190 L 216 180 Z`} fill="#F3B8B8" fillOpacity="0.72" stroke="#8C3B47" strokeWidth="3" />
-          {/* Alveoli cluster dots */}
           {[132, 144, 156, 244, 256, 268].map((ax, i) => (
             <circle key={ax} cx={ax} cy={142 + (i % 2) * 16} r="7" fill="#FFF8E7" stroke="#D96B43" strokeWidth="2" />
           ))}
-          {/* Diaphragm dome */}
+          {/* O2 in & CO2 out diffusion markers */}
+          <text x="58" y="88" fontSize="10" fontFamily="monospace" fontWeight="bold" fill="#8C3B47">O₂ → vào máu</text>
+          <text x="292" y="88" fontSize="10" fontFamily="monospace" fontWeight="bold" fill="#3B74B8">CO₂ ← thở ra</text>
           <path d={`M 106 212 Q 200 ${186 + expand * 1.4} 294 212`} fill="none" stroke="#8C3B47" strokeWidth="7" strokeLinecap="round" />
+          <text x="200" y="242" textAnchor="middle" fontSize="10" fontFamily="monospace" fontWeight="bold" fill="#243447">
+            Thông khí phổi: ~{(controlVal * 0.5).toFixed(1)} L/phút ({controlVal} nhịp/phút)
+          </text>
         </svg>
       );
     }
     if (slug === "nervous-system") {
       return (
         <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
-          {/* Brain / CNS */}
           <ellipse cx="200" cy="68" rx="54" ry="34" fill="#C9B6E4" stroke="#6D5694" strokeWidth="3.5" />
           <path d="M 168 62 Q 186 48 200 66 Q 214 48 232 62" fill="none" stroke="#6D5694" strokeWidth="2.5" />
-          {/* Reflex arc paths */}
+          {/* Sensory (ascending) & Motor (descending) reflex arc paths */}
           <path d="M 76 164 Q 88 76 146 68" fill="none" stroke="#C99A43" strokeWidth="4.5" strokeDasharray="7 4" />
           <path d="M 254 68 Q 312 76 324 168" fill="none" stroke="#426B57" strokeWidth="4.5" />
-          {/* Receptor & Effector */}
+          <circle cx="98" cy="112" r="5" fill="#F6CD91" stroke="#74513C" strokeWidth="1.5" />
+          <circle cx="302" cy="112" r="5" fill="#B8D8B2" stroke="#426B57" strokeWidth="1.5" />
+          <text x="58" y="96" fontSize="9.5" fontFamily="monospace" fontWeight="bold" fill="#74513C">Hướng tâm →</text>
+          <text x="278" y="96" fontSize="9.5" fontFamily="monospace" fontWeight="bold" fill="#426B57">→ Ly tâm</text>
           <circle cx="76" cy="172" r="24" fill="#F6CD91" stroke="#74513C" strokeWidth="2.5" />
           <rect x="298" y="156" width="56" height="34" rx="10" fill="#B8D8B2" stroke="#426B57" strokeWidth="2.5" />
-          {/* Synapse gap zoom box */}
           <circle cx="268" cy="136" r="14" fill="#A9D9EE" stroke="#3B74B8" strokeWidth="2.5" />
         </svg>
       );
@@ -2345,11 +2347,30 @@ export function BiologyModelSim({ slug }: { slug: string }) {
       );
     }
     if (slug === "food-chains") {
+      const e0 = controlVal || 10000;
+      const e1 = Math.round(e0 * 0.1);
+      const e2 = Math.round(e0 * 0.01);
+      const e3 = Math.round(e0 * 0.001);
       return (
-        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
-          <polygon points="200,26 55,228 345,228" fill="#B8D8B2" fillOpacity="0.4" stroke="#426B57" strokeWidth="3" />
-          <line x1="152" y1="94" x2="248" y2="94" stroke="#243447" strokeWidth="2" />
-          <line x1="104" y1="162" x2="296" y2="162" stroke="#243447" strokeWidth="2" />
+        <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label="Tháp năng lượng sinh thái và quy tắc truyền 10%">
+          {/* Sun Rays feeding Base */}
+          <circle cx="42" cy="40" r="16" fill="#F6CD91" stroke="#C99A43" strokeWidth="2" />
+          <line x1="56" y1="54" x2="88" y2="178" stroke="#C99A43" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="4 4" />
+          {/* 4 Lindeman Energy Pyramid Tiers */}
+          <polygon points="200,26 160,72 240,72" fill="#8C3B47" fillOpacity="0.82" stroke="#FFF8E7" strokeWidth="2" />
+          <polygon points="160,72 126,120 274,120 240,72" fill="#C99A43" fillOpacity="0.85" stroke="#FFF8E7" strokeWidth="2" />
+          <polygon points="126,120 90,170 310,170 274,120" fill="#749C6F" fillOpacity="0.88" stroke="#FFF8E7" strokeWidth="2" />
+          <polygon points="90,170 52,224 348,224 310,170" fill="#426B57" fillOpacity="0.92" stroke="#FFF8E7" strokeWidth="2" />
+          {/* Energy Labels */}
+          <text x="200" y="61" textAnchor="middle" fill="#FFF8E7" fontSize="9.5" fontFamily="monospace" fontWeight="bold">{e3} kcal</text>
+          <text x="200" y="102" textAnchor="middle" fill="#243447" fontSize="10.5" fontFamily="monospace" fontWeight="bold">Bậc 3 · {e2} kcal (1%)</text>
+          <text x="200" y="151" textAnchor="middle" fill="#FFF8E7" fontSize="11" fontFamily="monospace" fontWeight="bold">ĐV Ăn cỏ · {e1} kcal (10%)</text>
+          <text x="200" y="203" textAnchor="middle" fill="#FFF8E7" fontSize="11.5" fontFamily="monospace" fontWeight="bold">Thực vật · {e0} kcal (100%)</text>
+          {/* Heat Dissipation & Decomposer Cycle */}
+          <text x="336" y="76" textAnchor="middle" fill="#8C3B47" fontSize="9" fontFamily="monospace" fontWeight="bold">−90% Nhiệt</text>
+          <text x="200" y="248" textAnchor="middle" fill="#74513C" fontSize="10" fontFamily="monospace" fontWeight="bold">
+            Quy tắc Lindeman: ~10% chuyển lên bậc trên · 90% tỏa nhiệt & hô hấp
+          </text>
         </svg>
       );
     }
@@ -3000,25 +3021,63 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
 
   if (isOrbital) {
     const trailStr = orbit.trail.map((p) => `${(180 + p.x * 75).toFixed(1)},${(125 - p.y * 75).toFixed(1)}`).join(" ");
+    const px = 180 + orbit.x * 75;
+    const py = 125 - orbit.y * 75;
+    const speedMag = Math.hypot(orbit.vx, orbit.vy);
+    const velKmS = (speedMag / (2 * Math.PI)) * 29.78;
+    const distAU = Math.hypot(orbit.x, orbit.y);
+    const ux = speedMag > 0 ? orbit.vx / speedMag : 0;
+    const uy = speedMag > 0 ? orbit.vy / speedMag : 0;
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div className="lg:col-span-7 rounded-2xl bg-[#192636] border border-[#C99A43] p-4">
-          <svg viewBox="0 0 360 250" className="w-full h-auto block" role="img" aria-label="Quỹ đạo hấp dẫn 2 vật thể RK4">
-            <circle cx="180" cy="125" r={12 + starMass * 6} fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
-            {trailStr && <polyline points={trailStr} fill="none" stroke="#A9D9EE" strokeWidth="2" strokeOpacity="0.75" />}
-            <circle cx={180 + orbit.x * 75} cy={125 - orbit.y * 75} r="7" fill="#4B9CD3" stroke="#FFF8E7" strokeWidth="1.5" />
-          </svg>
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { s: 0.78, label: "Elip dẹt (0.78×)" },
+            { s: 1.0, label: "Quỹ đạo tròn chuẩn (1.00×)" },
+            { s: 1.24, label: "Elip mở rộng (1.24×)" },
+            { s: 1.44, label: "Vượt tốc độ thoát ly (>√2)" },
+          ].map((pr) => (
+            <button
+              key={pr.s}
+              type="button"
+              onClick={() => setSpeedFactor(pr.s)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                Math.abs(speedFactor - pr.s) < 0.03 ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/45"
+              }`}
+            >
+              {pr.label}
+            </button>
+          ))}
         </div>
-        <div className="lg:col-span-5 space-y-3">
-          <ParameterSlider label="Khối lượng Ngôi sao" symbol="M" value={starMass} min={0.3} max={2.5} step={0.1} unit="M☉" onChange={setStarMass} />
-          <ParameterSlider label="Tỉ số vận tốc tiếp tuyến" symbol="v/v₁" value={speedFactor} min={0.6} max={1.55} step={0.05} onChange={setSpeedFactor} />
-          <AcademyCard className="p-4 text-sm space-y-1.5">
-            <div className="font-serif font-bold text-[#243447]">{classifyOrbitType(1, speedFactor)}</div>
-            <div className="font-mono text-xs text-[#74513C]">Thời gian quỹ đạo: {orbit.timeYears.toFixed(2)} năm Trái Đất</div>
-            <AcademyButton variant="secondary" onClick={() => setOrbit(createInitialOrbit(1.0, speedFactor, starMass))}>
-              Phóng lại hành tinh
-            </AcademyButton>
-          </AcademyCard>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-7 rounded-2xl bg-[#192636] border border-[#C99A43] p-4">
+            <svg viewBox="0 0 360 250" className="w-full h-auto block" role="img" aria-label="Quỹ đạo hấp dẫn 2 vật thể RK4">
+              <defs>
+                <marker id="orbVelArr" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#B8D8B2" /></marker>
+                <marker id="orbGravArr" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#F3B8B8" /></marker>
+              </defs>
+              <circle cx="180" cy="125" r={12 + starMass * 6} fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
+              {trailStr && <polyline points={trailStr} fill="none" stroke="#A9D9EE" strokeWidth="2" strokeOpacity="0.75" />}
+              {/* Gravitational force arrow pointing back to star */}
+              <line x1={px} y1={py} x2={px + (180 - px) * 0.35} y2={py + (125 - py) * 0.35} stroke="#F3B8B8" strokeWidth="2.5" markerEnd="url(#orbGravArr)" />
+              {/* Instantaneous orbital velocity tangent vector */}
+              <line x1={px} y1={py} x2={px + ux * 28} y2={py - uy * 28} stroke="#B8D8B2" strokeWidth="2.5" markerEnd="url(#orbVelArr)" />
+              <circle cx={px} cy={py} r="7" fill="#4B9CD3" stroke="#FFF8E7" strokeWidth="1.5" />
+              <text x="16" y="22" fill="#B8D8B2" fontSize="9.5" fontFamily="monospace">→ v = {velKmS.toFixed(1)} km/s</text>
+              <text x="16" y="36" fill="#F3B8B8" fontSize="9.5" fontFamily="monospace">→ F_hấp dẫn (r = {distAU.toFixed(2)} AU)</text>
+            </svg>
+          </div>
+          <div className="lg:col-span-5 space-y-3">
+            <ParameterSlider label="Khối lượng Ngôi sao" symbol="M" value={starMass} min={0.3} max={2.5} step={0.1} unit="M☉" onChange={setStarMass} />
+            <ParameterSlider label="Tỉ số vận tốc tiếp tuyến" symbol="v/v₁" value={speedFactor} min={0.6} max={1.55} step={0.05} onChange={setSpeedFactor} />
+            <AcademyCard className="p-4 text-sm space-y-1.5">
+              <div className="font-serif font-bold text-[#243447]">{classifyOrbitType(1, speedFactor)}</div>
+              <div className="font-mono text-xs text-[#74513C]">Tốc độ: {velKmS.toFixed(1)} km/s · r = {distAU.toFixed(2)} AU · t = {orbit.timeYears.toFixed(2)} năm</div>
+              <AcademyButton variant="secondary" onClick={() => setOrbit(createInitialOrbit(1.0, speedFactor, starMass))}>
+                Phóng lại hành tinh
+              </AcademyButton>
+            </AcademyCard>
+          </div>
         </div>
       </div>
     );
@@ -3090,6 +3149,18 @@ export function AstronomyObservatorySim({ slug }: { slug: string }) {
               <div className="rounded-lg bg-[#FFF8E7] p-2">Độ nghiêng trục: <strong>{selectedPlanet.axialTiltDeg}°</strong></div>
             </div>
             <p className="text-sm text-[#4A433B]">{selectedPlanet.factVi}</p>
+            <div className="space-y-1 pt-1">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#74513C]">
+                <span>Kích thước so với Trái Đất (1 R⊕)</span>
+                <strong>{selectedPlanet.radiusEarth} R⊕</strong>
+              </div>
+              <div className="h-2 rounded-full bg-[#F4E4C1] overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{ width: `${Math.min(100, (selectedPlanet.radiusEarth / 11.2) * 100)}%`, backgroundColor: selectedPlanet.colorHex }}
+                />
+              </div>
+            </div>
             <p className="text-[11px] text-[#74513C]">
               * Đang hiển thị chế độ: <strong>{scaleMode === "educational" ? "Phóng đại kích thước & khoảng cách để dễ quan sát" : "Tỉ lệ khoảng cách AU trung thực (các hành tinh trong nằm rất sát Mặt Trời)"}</strong>.
             </p>

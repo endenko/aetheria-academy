@@ -1,46 +1,46 @@
-# Graph Report - TruongDoanTruongNhom  (2026-12-31)
+# Graph Report - TruongDoanTruongNhom  (2027-01-02)
 
 ## Corpus Check
-- 191 files · ~177,772 words
+- 193 files · ~184,617 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .example 1)
 
 ## Summary
-- 1351 nodes · 2525 edges · 123 communities (80 shown, 43 thin omitted)
+- 1366 nodes · 2572 edges · 129 communities (82 shown, 47 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 17 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fed46c2e`
+- Built from commit: `1a8c2f1b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
+- content/route.ts
 - validation/src/index.ts
-- shared-types/src/index.ts
 - main.py
 - scripts
 - physics-engine/src/index.ts
 - FixedTimestepRunner
-- astronomy-engine/src/index.ts
+- comprehensive-science.test.ts
 - BaseSimulationEngine
 - compilerOptions
 - notebook/page.tsx
 - packages_ui_src_index_academybutton
 - ValidationResult
-- SubjectId
+- ui/src/index.ts
 - project.yml
-- formula-engine/src/catalog.ts
+- reverse-simulation/page.tsx
 - web/package.json
-- formula-engine/src/index.ts
+- react
 - Home.md
 - dependencies
 - simulation-core/src/index.ts
-- auth.ts
+- CharacterDialogue
 - design-system/src/index.ts
 - ui/package.json
 - Con lắc đơn
-- react
+- content/page.tsx
 - assessment-engine/src/index.ts
 - TeacherDashboardPage
 - Định luật II Newton
@@ -50,7 +50,7 @@
 - UniversalSimulationWorkspace
 - Bảng theo dõi 72 bước — Aetheria Academy
 - mathematics-engine/package.json
-- progress/page.tsx
+- auth.ts
 - Bảng tuần hoàn nguyên tố.md
 - PeriodicTableSim
 - astronomy-engine/package.json
@@ -77,26 +77,31 @@
 - shared-types/package.json
 - Aetheria Academy – Học viện Khoa học Kỳ diệu
 - AGENTS.md — Aetheria Academy
-- packages_ui_src_index_academybutton
+- .recordPoint
 - lessons/[slug]/page.tsx
 - TeacherAssignmentsPage
-- Định luật I Newton – Quán tính
+- ref_lib_auth
+- notebooks/route.ts
 - Định lý Pythagoras
 - Cấu tạo tế bào.md
 - @aetheria/animation-engine@*
-- curriculum-lessons.ts
+- ExperimentRecorder
+- GradeLevel
 - PresentationPage
 - Hệ thống Thiết kế — Aetheria Academy
-- Character-Animation-System.md
+- classrooms/page.tsx
+- onboarding/page.tsx
 - ADR-002: Lớp Lưu trữ Song song Supabase & Cục bộ
 - Database-Schema.md
+- SettingsPage
 - animation-engine/src/index.ts
+- ProjectileMotionEngine
 - @aetheria/formula-engine@*
 - @aetheria/validation@*
 - @aetheria/shared-types@*
-- simulation-core/src/index.ts
 - db.ts
 - lucide-react@^0.487.0
+- tutor/route.ts
 - NewtonThirdLawEngine
 - three@^0.175.0
 - zustand@^5.0.3
@@ -119,30 +124,31 @@
 - project_overview.md
 - simulation_registry.md
 - testing_strategy.md
-- ui/src/index.ts
-- InteractiveFormulaPlayground.tsx
+- AcademyCard
+- shared-types/src/index.ts
+- Rơi tự do
 - vercel.json
 - @aetheria/mathematics-engine@*
 - @aetheria/simulation-core@*
 - Phase 01–12 & Deep Upgrade Pass — Completion Report (Aetheria Academy)
 - acceptance.test.ts
-- UniversalSimulationWorkspace.tsx
+- PhysicsSimulations.tsx
 - ChemistrySimulations.tsx
 - MathBioAstroSimulations.tsx
 - educational-content/src/index.ts
 - EquationBalancerSim
 - clsx@^2.1.1
-- SettingsPage
 - react-dom@^19.0.0
 - recharts
 - tailwind-merge@^3.2.0
+- Aetheria Academy – Kho Tri Thức Obsidian
 
 ## God Nodes (most connected - your core abstractions)
-1. `react` - 66 edges
-2. `next` - 59 edges
+1. `react` - 67 edges
+2. `next` - 60 edges
 3. `AcademyCard()` - 34 edges
-4. `AcademyButton()` - 32 edges
-5. `SubjectId` - 31 edges
+4. `SubjectId` - 32 edges
+5. `AcademyButton()` - 32 edges
 6. `BaseSimulationEngine` - 28 edges
 7. `GradeLevel` - 23 edges
 8. `CharacterDialogue()` - 19 edges
@@ -164,15 +170,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (123 total, 43 thin omitted)
+## Communities (129 total, 47 thin omitted)
 
-### Community 0 - "validation/src/index.ts"
-Cohesion: 0.07
-Nodes (11): TutorContext, assignmentCreateSchema, classroomCreateSchema, contentAdminSchema, experimentSaveSchema, forgotPasswordSchema, loginSchema, noteCreateSchema (+3 more)
+### Community 0 - "content/route.ts"
+Cohesion: 0.15
+Nodes (3): contentAdminSchema, forgotPasswordSchema, registerSchema
 
-### Community 1 - "shared-types/src/index.ts"
-Cohesion: 0.16
-Nodes (11): LEARNING_MODES, ConceptNode, DifficultyLevel, LearningMode, LessonSection, QuestionType, ScientistProfile, SimulationCatalogEntry (+3 more)
+### Community 1 - "validation/src/index.ts"
+Cohesion: 0.24
+Nodes (4): assignmentCreateSchema, classroomCreateSchema, loginSchema, onboardingSchema
 
 ### Community 2 - "main.py"
 Cohesion: 0.11
@@ -180,19 +186,19 @@ Nodes (19): api_free_fall(), api_newton2(), api_pendulum(), api_projectile(), ap
 
 ### Community 3 - "scripts"
 Cohesion: 0.06
-Nodes (31): nextConfig, description, devDependencies, @playwright/test@^1.52.0, @types/node@^22.14.0, typescript@^5.8.2, vitest@^3.1.1, engines (+23 more)
+Nodes (32): nextConfig, description, devDependencies, @playwright/test@^1.52.0, @types/node@^22.14.0, typescript@^5.8.2, vitest@^3.1.1, engines (+24 more)
 
 ### Community 4 - "physics-engine/src/index.ts"
 Cohesion: 0.08
-Nodes (28): CartKinematics, FallBodyState, FreeFallParameters, FreeFallResults, FreeFallState, Newton1Parameters, Newton1Results, Newton1State (+20 more)
+Nodes (26): CartKinematics, FallBodyState, FreeFallParameters, FreeFallResults, FreeFallState, Newton1Parameters, Newton1Results, Newton1State (+18 more)
 
-### Community 6 - "astronomy-engine/src/index.ts"
-Cohesion: 0.14
-Nodes (16): AstronomyObservatorySim(), BiologyModelSim(), Geometry3DSim(), PythagorasSim(), SOLIDS_LIST, ThreeSolidViewport(), classifyOrbitType(), createInitialOrbit() (+8 more)
+### Community 5 - "FixedTimestepRunner"
+Cohesion: 0.17
+Nodes (5): HeroPendulumLab(), PendulumSim(), Phase 05 — Universal Simulation & Formula Engine, PendulumEngine, FixedTimestepRunner
 
-### Community 7 - "BaseSimulationEngine"
-Cohesion: 0.11
-Nodes (4): ExperimentData, ExperimentSnapshot, BaseSimulationEngine, ExperimentRecorder
+### Community 6 - "comprehensive-science.test.ts"
+Cohesion: 0.19
+Nodes (13): AstronomyObservatorySim(), Geometry3DSim(), SOLIDS_LIST, ThreeSolidViewport(), classifyOrbitType(), computeMoonPhase(), createInitialOrbit(), MoonPhaseInfo (+5 more)
 
 ### Community 8 - "compilerOptions"
 Cohesion: 0.07
@@ -203,68 +209,68 @@ Cohesion: 0.47
 Nodes (4): NotebookPage(), createNote(), deleteNote(), load()
 
 ### Community 10 - "packages_ui_src_index_academybutton"
-Cohesion: 0.24
-Nodes (6): ChapterDetailPage(), SubjectArchitecturalMotif(), SubjectCatalogView(), CHAPTERS, getChapterBySlug(), LESSONS
+Cohesion: 0.23
+Nodes (5): ChapterDetailPage(), SubjectArchitecturalMotif(), SubjectCatalogView(), CHAPTERS, getChapterBySlug()
 
 ### Community 11 - "ValidationResult"
-Cohesion: 0.11
-Nodes (3): NewtonFirstLawEngine, ProjectileMotionEngine, ValidationResult
+Cohesion: 0.18
+Nodes (3): Newton1Sim(), NewtonFirstLawEngine, ValidationResult
 
-### Community 12 - "SubjectId"
-Cohesion: 0.24
-Nodes (10): CampusBuilding, StoredClassroom, StoredContentEntry, StoredExperiment, StoredNote, AchievementBadgeSpec, ChapterDefinition, GradeCurriculumSummary (+2 more)
+### Community 12 - "ui/src/index.ts"
+Cohesion: 0.26
+Nodes (11): AcademyButtonProps, AchievementBadge(), BookNavigation(), ExperimentToolbar(), FormulaCard(), ProgressRing(), ScientificInput(), STATUS_BADGE_MAP (+3 more)
 
 ### Community 13 - "project.yml"
 Cohesion: 0.08
 Nodes (25): activation_command, activation_command_timeout, added_modes, agent_interface, default_modes, encoding, excluded_apis, excluded_tools (+17 more)
 
-### Community 14 - "formula-engine/src/catalog.ts"
-Cohesion: 0.22
-Nodes (7): CompactFormulaSpec, CORE_FORMULAS, EXTENDED_BASE, EXTRA_TOPIC_SERIES, generatedApplied, hydratedBase, SPECIALIZED_TEMPLATES
+### Community 14 - "reverse-simulation/page.tsx"
+Cohesion: 0.31
+Nodes (4): buildArcPoints(), FormulaBattlePage(), ReverseSimulationPage(), ParameterSlider()
 
 ### Community 15 - "web/package.json"
 Cohesion: 0.11
 Nodes (24): devDependencies, eslint@^9.24.0, eslint-config-next@^15.2.4, tailwindcss@^4.1.3, @tailwindcss/postcss@^4.1.3, @types/katex@^0.16.7, @types/node@^22.14.0, @types/react@^19.0.12 (+16 more)
 
-### Community 16 - "formula-engine/src/index.ts"
-Cohesion: 0.11
-Nodes (13): FormulasPage(), FAQ_ITEMS, LEARNING_CYCLE, GRADE_LEVELS, FORMULA_LIBRARY, FormulaEvaluationResult, FormulaToWorldMatch, math (+5 more)
+### Community 16 - "react"
+Cohesion: 0.08
+Nodes (17): AcademyMapPage(), BuildingMiniIcon(), BUILDINGS, SavedExp, FormulasPage(), FAQ_ITEMS, LEARNING_CYCLE, Poll (+9 more)
 
 ### Community 17 - "Home.md"
-Cohesion: 0.08
-Nodes (14): Kiến trúc Hệ thống Aetheria Academy, Nguyên tắc thiết kế cốt lõi, Giao diện API & Next.js Route Handlers, Động cơ Mô phỏng Hợp nhất (`@aetheria/simulation-core`), Trò chơi hóa & Phòng học Cá nhân, Kiến trúc Trợ lý Học tập Lumi AI, Chiến lược Kiểm thử & Xác thực Khoa học, Triển khai, CI/CD, Sao lưu & Khôi phục (+6 more)
+Cohesion: 0.09
+Nodes (12): Kiến trúc Hệ thống Aetheria Academy, Nguyên tắc thiết kế cốt lõi, Giao diện API & Next.js Route Handlers, Hệ thống Hoạt ảnh Nhân vật (15 Trạng thái), Hệ thống Nhân vật Học viện Aetheria, Trò chơi hóa & Phòng học Cá nhân, Kiến trúc Trợ lý Học tập Lumi AI, Chiến lược Kiểm thử & Xác thực Khoa học (+4 more)
 
 ### Community 18 - "dependencies"
 Cohesion: 0.09
 Nodes (23): dependencies, @aetheria/assessment-engine@*, @aetheria/astronomy-engine@*, @aetheria/biology-engine@*, @aetheria/chemistry-engine@*, @aetheria/educational-content@*, @aetheria/physics-engine@*, @aetheria/ui@* (+15 more)
 
 ### Community 19 - "simulation-core/src/index.ts"
-Cohesion: 0.15
-Nodes (12): ASTRONOMY_CATALOG, ASTRONOMY_SPECS, BIOLOGY_CATALOG, BIOLOGY_SPECS, CHEMISTRY_CATALOG, EXTRA_CHEMISTRY_SPECS, EXTRA_MATH_SPECS, EXTRA_PHYSICS_SPECS (+4 more)
+Cohesion: 0.12
+Nodes (16): SimulationDetailPage(), SimulationCatalogEntry, ASTRONOMY_CATALOG, ASTRONOMY_SPECS, BIOLOGY_CATALOG, BIOLOGY_SPECS, CHEMISTRY_CATALOG, EXTRA_CHEMISTRY_SPECS (+8 more)
 
-### Community 20 - "auth.ts"
-Cohesion: 0.38
-Nodes (5): getCurrentUser(), GUEST_PROFILE, SESSION_COOKIE, verifySessionToken(), sanitizeUser()
+### Community 20 - "CharacterDialogue"
+Cohesion: 0.19
+Nodes (9): WhatIfPage(), GeometryPage(), GraphingPage(), MoleculesPage(), PeriodicTablePage(), ScientistDetailPage(), getScientistBySlug(), CharacterDialogue() (+1 more)
 
 ### Community 22 - "design-system/src/index.ts"
-Cohesion: 0.12
-Nodes (14): FIELD_FILTERS, KnowledgeMapPage(), SUBJECT_LIST, ClassroomRow, AETHERIA_COLORS, AETHERIA_RADII, AETHERIA_SHADOWS, AETHERIA_TYPOGRAPHY (+6 more)
+Cohesion: 0.10
+Nodes (19): CampusBuilding, FIELD_FILTERS, KnowledgeMapPage(), SUBJECT_LIST, FORMULA_SNIPPETS, NoteItem, SUBJECT_ACCENT, ClassroomRow (+11 more)
 
 ### Community 23 - "ui/package.json"
 Cohesion: 0.13
 Nodes (20): dependencies, @aetheria/animation-engine@*, @aetheria/design-system@*, @aetheria/shared-types@*, clsx@^2.1.1, katex@^0.16.21, lucide-react@^0.487.0, tailwind-merge@^3.2.0 (+12 more)
 
 ### Community 24 - "Con lắc đơn"
-Cohesion: 0.17
-Nodes (10): Con lắc đơn, Công thức (góc nhỏ $\theta_0 \le 10^\circ$), Kiến thức liên quan, Kiểm thử tính đúng đắn, Phương trình phi tuyến cho góc lớn, Công thức (quy ước chiều dương hướng xuống), Kiến thức liên quan, Kiểm thử tính đúng đắn (+2 more)
+Cohesion: 0.15
+Nodes (10): Con lắc đơn, Công thức (góc nhỏ $\theta_0 \le 10^\circ$), Kiến thức liên quan, Kiểm thử tính đúng đắn, Phương trình phi tuyến cho góc lớn, Công thức, Kiến thức liên quan, Mô hình mô phỏng (+2 more)
 
-### Community 25 - "react"
-Cohesion: 0.21
-Nodes (6): AcademyMapPage(), BuildingMiniIcon(), BUILDINGS, QUICK_PROMPTS, TutorPage(), react
+### Community 25 - "content/page.tsx"
+Cohesion: 0.27
+Nodes (9): AdminContentPage(), load(), publish(), AdminSimulationsPage(), LaboratoryPage(), ContentStatus, getCatalogStats(), SimulationCard() (+1 more)
 
 ### Community 26 - "assessment-engine/src/index.ts"
-Cohesion: 0.13
-Nodes (16): POST(), PracticePage(), checkOne(), DIFF_LABELS, QuizDetailPage(), getQuizById(), GradedQuestionResult, gradeQuestion() (+8 more)
+Cohesion: 0.08
+Nodes (22): POST(), DIFF_LABELS, PracticePage(), checkOne(), DIFF_LABELS, QuizDetailPage(), ExamPrepStudio(), submitSprint() (+14 more)
 
 ### Community 27 - "TeacherDashboardPage"
 Cohesion: 0.50
@@ -283,8 +289,12 @@ Cohesion: 0.12
 Nodes (16): jobs, verify, name, on, pull_request, push, branches, branches (+8 more)
 
 ### Community 31 - "comprehensive-science.test.ts"
-Cohesion: 0.13
-Nodes (9): exclude, extends, include, BIOLOGY_MODELS, BiologyHotspot, BiologyModelSpec, PunnettResult, ACADEMY_LEVELS (+1 more)
+Cohesion: 0.17
+Nodes (9): BiologyModelSim(), exclude, extends, include, BIOLOGY_MODELS, BiologyHotspot, BiologyModelSpec, getBiologyModel() (+1 more)
+
+### Community 32 - "UniversalSimulationWorkspace"
+Cohesion: 0.33
+Nodes (3): UniversalSimulationWorkspace(), awardXp(), checkMiniQuestion()
 
 ### Community 33 - "Bảng theo dõi 72 bước — Aetheria Academy"
 Cohesion: 0.15
@@ -294,9 +304,9 @@ Nodes (12): Bảng theo dõi 72 bước — Aetheria Academy (72/72 Đã hoàn t
 Cohesion: 0.19
 Nodes (12): dependencies, @aetheria/shared-types@*, @aetheria/simulation-core@*, mathjs@^14.2.1, @aetheria/shared-types, @aetheria/simulation-core, mathjs, main (+4 more)
 
-### Community 35 - "progress/page.tsx"
-Cohesion: 0.13
-Nodes (9): SUBJECT_META, AppShell(), EXPLORE_LINKS, PRIMARY_NAV, QuickSearchModal(), SearchHit, SearchKind, UserProfile (+1 more)
+### Community 35 - "auth.ts"
+Cohesion: 0.36
+Nodes (6): getCurrentUser(), GUEST_PROFILE, SESSION_COOKIE, verifySessionToken(), readDb(), sanitizeUser()
 
 ### Community 36 - "Bảng tuần hoàn nguyên tố.md"
 Cohesion: 0.18
@@ -359,8 +369,8 @@ Cohesion: 0.25
 Nodes (4): compat, __dirname, eslintConfig, __filename
 
 ### Community 52 - "chemistry-engine/src/index.ts"
-Cohesion: 0.11
-Nodes (23): buildShellsAndConfig(), ChemicalElement, ElementCategory, getElementByNumber(), getElementBySymbol(), MatterState, PERIODIC_ELEMENTS, RAW_ELEMENTS (+15 more)
+Cohesion: 0.09
+Nodes (29): buildShellsAndConfig(), ChemicalElement, ElementCategory, getElementByNumber(), getElementBySymbol(), MatterState, PERIODIC_ELEMENTS, RAW_ELEMENTS (+21 more)
 
 ### Community 54 - "ExperimentsPage"
 Cohesion: 0.67
@@ -386,21 +396,13 @@ Nodes (5): Aetheria Academy – Học viện Khoa học Kỳ diệu, Chạy cụ
 Cohesion: 0.40
 Nodes (4): AGENTS.md — Aetheria Academy, Architectural Rules, Development Tooling, Project Identity
 
-### Community 62 - "packages_ui_src_index_academybutton"
-Cohesion: 0.17
-Nodes (8): FORMULA_SNIPPETS, NoteItem, SUBJECT_ACCENT, DIFF_LABELS, Poll, PRESENTATION_DECKS, QUIZ_BANK, PRACTICE_QUESTION_BANK
-
 ### Community 63 - "lessons/[slug]/page.tsx"
 Cohesion: 0.15
-Nodes (7): ARCHETYPE_HINTS, FormulaToWorldPage(), SAMPLE_FORMULAS, FormulaDetailPage(), VERIFIED_CORE_LESSONS, getFormulaBySlug(), parseFormulaToWorld()
+Nodes (8): ARCHETYPE_HINTS, FormulaToWorldPage(), SAMPLE_FORMULAS, FormulaDetailPage(), LessonDetailPage(), getLessonBySlug(), getFormulaBySlug(), parseFormulaToWorld()
 
 ### Community 64 - "TeacherAssignmentsPage"
 Cohesion: 1.00
 Nodes (3): TeacherAssignmentsPage(), load(), submit()
-
-### Community 66 - "Định luật I Newton – Quán tính"
-Cohesion: 0.33
-Nodes (5): Công thức, Kiến thức liên quan, Mô hình mô phỏng, Mục tiêu học tập, Định luật I Newton – Quán tính
 
 ### Community 67 - "Định lý Pythagoras"
 Cohesion: 0.18
@@ -414,9 +416,13 @@ Nodes (3): Bào quan trọng tâm, Cấu tạo Tế bào Động vật & Thực 
 Cohesion: 0.33
 Nodes (4): @aetheria/animation-engine@*, @aetheria/design-system@*, @aetheria/animation-engine, @aetheria/design-system
 
-### Community 71 - "curriculum-lessons.ts"
-Cohesion: 0.25
-Nodes (8): clampGrade(), CURRICULUM_EXTRA_LESSONS, CurriculumSeed, SEEDS, SUBJECT_GUIDE, SUBJECT_QUIZ, TRACKS, LessonDefinition
+### Community 70 - "ExperimentRecorder"
+Cohesion: 0.27
+Nodes (3): Động cơ Mô phỏng Hợp nhất (`@aetheria/simulation-core`), ExperimentSnapshot, ExperimentRecorder
+
+### Community 71 - "GradeLevel"
+Cohesion: 0.16
+Nodes (13): StoredClassroom, StoredContentEntry, clampGrade(), CURRICULUM_EXTRA_LESSONS, CurriculumSeed, SEEDS, SUBJECT_GUIDE, SUBJECT_QUIZ (+5 more)
 
 ### Community 72 - "PresentationPage"
 Cohesion: 0.47
@@ -426,83 +432,91 @@ Nodes (4): PresentationPage(), createPoll(), load(), toggleReveal()
 Cohesion: 0.50
 Nodes (3): Bảng màu Học viện Cổ điển, Hệ thống Thiết kế — Aetheria Academy, Phông chữ tiếng Việt
 
+### Community 74 - "classrooms/page.tsx"
+Cohesion: 0.32
+Nodes (7): Assignment, Classroom, ClassroomsPage(), joinClass(), load(), vote(), Poll
+
 ### Community 76 - "ADR-002: Lớp Lưu trữ Song song Supabase & Cục bộ"
 Cohesion: 0.50
 Nodes (3): ADR-002: Lớp Lưu trữ Song song Supabase & Cục bộ, Lợi ích, Quyết định
 
-### Community 80 - "animation-engine/src/index.ts"
-Cohesion: 0.21
-Nodes (10): MOOD_STATES, PROFESSOR_CARDS, ACADEMY_CHARACTERS, AcademyCharacterProfile, ALL_CHARACTER_STATES, CHARACTER_STATE_SPECS, CharacterMotionSpec, CharacterAnimationState (+2 more)
+### Community 78 - "SettingsPage"
+Cohesion: 1.00
+Nodes (3): SettingsPage(), applyPrefsToDocument(), save()
 
-### Community 85 - "simulation-core/src/index.ts"
-Cohesion: 0.15
-Nodes (5): SavedExp, LessonDetailPage(), SimulationDetailPage(), getLessonBySlug(), getSimulationBySlug()
+### Community 80 - "animation-engine/src/index.ts"
+Cohesion: 0.31
+Nodes (8): ACADEMY_CHARACTERS, AcademyCharacterProfile, ALL_CHARACTER_STATES, CHARACTER_STATE_SPECS, CharacterMotionSpec, CharacterAnimationState, CharacterId, CharacterAvatarProps
 
 ### Community 86 - "db.ts"
-Cohesion: 0.15
-Nodes (12): AetheriaDatabase, AuditLogEntry, awardXpOnce(), createSeedDatabase(), DB_FILE, hashPassword(), readDb(), StoredAssignment (+4 more)
+Cohesion: 0.13
+Nodes (13): AetheriaDatabase, AuditLogEntry, awardXpOnce(), createSeedDatabase(), DB_FILE, hashPassword(), StoredAssignment, StoredExperiment (+5 more)
 
-### Community 112 - "ui/src/index.ts"
-Cohesion: 0.06
-Nodes (55): AdminContentPage(), load(), publish(), AdminSimulationsPage(), Assignment, Classroom, ClassroomsPage(), joinClass() (+47 more)
+### Community 112 - "AcademyCard"
+Cohesion: 0.17
+Nodes (12): ScienceDetectivePage(), TimeMachinePage(), ForgotPasswordPage(), LibraryPage(), LoginPage(), RegisterPage(), StudentRow, TeacherStudentsPage() (+4 more)
 
-### Community 113 - "InteractiveFormulaPlayground.tsx"
-Cohesion: 0.22
-Nodes (13): DEFAULT_UNIT_CONVERSIONS, displayToSI(), getUnitOptions(), InteractiveFormulaPlayground(), generatePractice(), handleSaveExperiment(), handleShareConfig(), notify() (+5 more)
+### Community 113 - "shared-types/src/index.ts"
+Cohesion: 0.07
+Nodes (33): DEFAULT_UNIT_CONVERSIONS, displayToSI(), getUnitOptions(), InteractiveFormulaPlayground(), generatePractice(), handleSaveExperiment(), handleShareConfig(), notify() (+25 more)
+
+### Community 114 - "Rơi tự do"
+Cohesion: 0.40
+Nodes (5): Công thức (quy ước chiều dương hướng xuống), Kiến thức liên quan, Kiểm thử tính đúng đắn, Mô hình mô phỏng (`PHY04`), Rơi tự do
 
 ### Community 115 - "vercel.json"
 Cohesion: 0.50
 Nodes (3): framework, headers, $schema
 
 ### Community 119 - "Phase 01–12 & Deep Upgrade Pass — Completion Report (Aetheria Academy)"
-Cohesion: 0.33
-Nodes (5): 1. Phase Status, 2. Features Implemented & Deep Upgrades Verified, 3. Scientific Validation & Exhaustive Automated Test Results, 4. Graphify & Obsidian Updates, Phase 01–12 & Deep Upgrade Pass — Completion Report (Aetheria Academy)
+Cohesion: 0.18
+Nodes (9): 1. Phase Status, 2. Features Implemented & Deep Upgrades Verified, 3. Scientific Validation & Exhaustive Automated Test Results, 4. Graphify & Obsidian Updates, Phase 01–12 & Deep Upgrade Pass — Completion Report (Aetheria Academy), 1. Các mô hình khoa học được nâng cấp trực quan, 2. Công cụ hỗ trợ học tập xuyên suốt, Liên kết nội bộ (+1 more)
 
 ### Community 120 - "acceptance.test.ts"
 Cohesion: 0.29
-Nodes (12): PhScaleSim(), handlePhChange(), generateLumiReply(), computeMoonPhase(), calculateMolarMass(), CHEMICAL_EQUATIONS, evaluatePhState(), analyzeQuadratic() (+4 more)
+Nodes (10): PhScaleSim(), handlePhChange(), generateLumiReply(), computeMendelianPunnett(), calculateMolarMass(), evaluatePhState(), analyzeQuadratic(), computePythagoras() (+2 more)
 
-### Community 121 - "UniversalSimulationWorkspace.tsx"
-Cohesion: 0.12
-Nodes (12): Newton1Sim(), Newton2Sim(), ParametricPhysicsDiagram(), ParametricPhysicsSim(), PendulumSim(), ProjectileSim(), SimCallbacks, Phase 05 — Universal Simulation & Formula Engine (+4 more)
+### Community 121 - "PhysicsSimulations.tsx"
+Cohesion: 0.22
+Nodes (6): ParametricPhysicsDiagram(), ParametricPhysicsSim(), SimCallbacks, FALL_OBJECTS, FallObjectKey, PLANET_GRAVITIES
 
 ### Community 122 - "ChemistrySimulations.tsx"
 Cohesion: 0.09
-Nodes (17): ATOM_COLORS, CATEGORY_COLORS, CustomAtom, CustomBond, MAX_VALENCE, MolecularBuilderSim(), ParametricChemistryDiagram(), ParametricChemistrySim() (+9 more)
+Nodes (14): ATOM_COLORS, CATEGORY_COLORS, CustomAtom, CustomBond, MAX_VALENCE, MolecularBuilderSim(), ParametricChemistryDiagram(), ParametricChemistrySim() (+6 more)
 
 ### Community 123 - "MathBioAstroSimulations.tsx"
-Cohesion: 0.20
-Nodes (10): ParametricMathSim(), QuadraticGraphSim(), math, numericalDerivative(), PythagorasResult, QuadraticAnalysis, riemannIntegral(), safeEvaluateExpression() (+2 more)
+Cohesion: 0.12
+Nodes (15): ParametricMathSim(), PythagorasSim(), QuadraticGraphSim(), LEARNING_MODES, math, numericalDerivative(), PythagorasResult, QuadraticAnalysis (+7 more)
 
 ### Community 124 - "educational-content/src/index.ts"
-Cohesion: 0.13
-Nodes (14): AchievementsPage(), StudentDashboardPage(), ProfilePage(), computeLevelFromXp(), CORE_ACHIEVEMENTS, CORE_SCIENTISTS, DAILY_DISCOVERY_QUESTIONS, EXTRA_BADGE_TOPICS (+6 more)
+Cohesion: 0.07
+Nodes (28): AchievementsPage(), StudentDashboardPage(), ProfilePage(), SUBJECT_META, AppShell(), EXPLORE_LINKS, PRIMARY_NAV, QuickSearchModal() (+20 more)
 
 ### Community 125 - "EquationBalancerSim"
 Cohesion: 0.40
 Nodes (5): EquationBalancerSim(), updateCoeff(), evaluateEquationBalance(), parseChemicalFormula(), expand()
 
-### Community 127 - "SettingsPage"
-Cohesion: 1.00
-Nodes (3): SettingsPage(), applyPrefsToDocument(), save()
+### Community 131 - "Aetheria Academy – Kho Tri Thức Obsidian"
+Cohesion: 0.67
+Nodes (3): Aetheria Academy – Kho Tri Thức Obsidian, Biểu đồ liên kết khái niệm cốt lõi, Bản đồ thư mục
 
 ## Knowledge Gaps
-- **43 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **47 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `FixedTimestepRunner` connect `UniversalSimulationWorkspace.tsx` to `FixedTimestepRunner`, `ADR-001: Kiến trúc Monorepo và Động cơ Mô phỏng Hợp nhất`, `Home.md`, `simulation-core/src/index.ts`, `FreeFallEngine`, `OhmLawEngine`, `NewtonThirdLawEngine`, `react`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
-- **Should `validation/src/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06956521739130435 - nodes in this community are weakly interconnected._
-- **Why does `Động cơ Mô phỏng Hợp nhất (`@aetheria/simulation-core`)` connect `Home.md` to `UniversalSimulationWorkspace.tsx`, `BaseSimulationEngine`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+- **Why does `Động cơ Mô phỏng Hợp nhất (`@aetheria/simulation-core`)` connect `ExperimentRecorder` to `Home.md`, `FixedTimestepRunner`?**
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._
 - **Should `main.py` be split into smaller, more focused modules?**
   _Cohesion score 0.1092436974789916 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `shared-types/src/index.ts`, `astronomy-engine/src/index.ts`, `packages_ui_src_index_academybutton`, `web/package.json`, `formula-engine/src/index.ts`, `dependencies`, `react`, `design-system/src/index.ts`, `assessment-engine/src/index.ts`, `progress/page.tsx`, `packages_ui_src_index_academybutton`, `lessons/[slug]/page.tsx`, `animation-engine/src/index.ts`, `simulation-core/src/index.ts`, `ui/src/index.ts`, `InteractiveFormulaPlayground.tsx`, `UniversalSimulationWorkspace.tsx`, `ChemistrySimulations.tsx`, `educational-content/src/index.ts`?**
-  _High betweenness centrality (0.081) - this node is a cross-community bridge._
+- **Why does `FixedTimestepRunner` connect `FixedTimestepRunner` to `NewtonThirdLawEngine`, `ExperimentRecorder`, `ValidationResult`, `ADR-001: Kiến trúc Monorepo và Động cơ Mô phỏng Hợp nhất`, `react`, `ProjectileMotionEngine`, `simulation-core/src/index.ts`, `NewtonSecondLawEngine`, `FreeFallEngine`, `OhmLawEngine`, `PhysicsSimulations.tsx`?**
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Should `scripts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06190476190476191 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05832147937411095 - nodes in this community are weakly interconnected._
+- **Why does `next` connect `react` to `content/route.ts`, `validation/src/index.ts`, `scripts`, `packages_ui_src_index_academybutton`, `web/package.json`, `dependencies`, `simulation-core/src/index.ts`, `CharacterDialogue`, `design-system/src/index.ts`, `content/page.tsx`, `assessment-engine/src/index.ts`, `auth.ts`, `layout.tsx`, `lessons/[slug]/page.tsx`, `ref_lib_auth`, `notebooks/route.ts`, `classrooms/page.tsx`, `onboarding/page.tsx`, `tutor/route.ts`, `AcademyCard`, `shared-types/src/index.ts`, `MathBioAstroSimulations.tsx`, `educational-content/src/index.ts`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 - **Should `physics-engine/src/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07586206896551724 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07671957671957672 - nodes in this community are weakly interconnected._
+- **Should `compilerOptions` be split into smaller, more focused modules?**
+  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._

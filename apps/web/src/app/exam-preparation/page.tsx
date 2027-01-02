@@ -3,15 +3,29 @@ import Link from "next/link";
 import { FORMULA_LIBRARY } from "@aetheria/formula-engine";
 import { PRACTICE_QUESTION_BANK, QUIZ_BANK } from "@aetheria/assessment-engine";
 import { AcademyButton, AcademyCard, MathFormula, ParchmentPanel } from "@aetheria/ui";
+import { ExamPrepStudio } from "@/components/ExamPrepStudio";
 
 export default function ExamPreparationPage() {
   const keyFormulas = FORMULA_LIBRARY.slice(0, 8);
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <div>
-        <h1 className="font-serif text-3xl font-bold text-[#243447]">Trung tâm Luyện thi THCS (Lớp 9) & Tốt nghiệp THPT (Lớp 12)</h1>
-        <p className="text-[#5A4636] mt-1">Ôn tập có hệ thống kết hợp hiểu bản chất thí nghiệm, thẻ ghi nhớ công thức và đề kiểm tra phân hóa 4 mức độ.</p>
+      <div className="rounded-3xl observatory-night text-[#FFF8E7] border-2 border-[#C99A43] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+        <div>
+          <div className="text-xs font-mono text-[#F6CD91] mb-1">
+            {QUIZ_BANK.length} Bộ đề chuẩn · {PRACTICE_QUESTION_BANK.length.toLocaleString("vi-VN")} Câu hỏi xác định · {FORMULA_LIBRARY.length} Công thức
+          </div>
+          <h1 className="font-serif text-3xl font-bold">Trung tâm Luyện thi THCS (Lớp 9) & Tốt nghiệp THPT (Lớp 12)</h1>
+          <p className="text-sm text-[#F4E4C1]/85 mt-1">
+            Ôn tập có hệ thống bằng thẻ lật ghi nhớ chủ động (Active Recall), đề thi thử bấm giờ 5 câu và bộ đề phân hóa 4 mức độ.
+          </p>
+        </div>
+        <Link href="/tutor">
+          <AcademyButton variant="gold">Hỏi chiến lược ôn thi Lumi AI →</AcademyButton>
+        </Link>
       </div>
+
+      {/* Interactive Flashcards & Timed Mock Sprint */}
+      <ExamPrepStudio />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <ParchmentPanel title="Lộ trình Ôn thi vào Lớp 10 (Toán & KHTN 9)">

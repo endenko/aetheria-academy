@@ -528,4 +528,104 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
 
     expect(errors).toEqual([]);
   });
+
+  test("Upgraded Scientific Models across Physics, Chemistry Mole-Scale, Biology Pyramid & Astronomy Orbitals render cleanly", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/simulations/pulley-system");
+    await expect(page.getByRole("img", { name: /Hệ thống ròng rọc cố định và ròng rọc động/i })).toBeVisible();
+
+    await page.goto("/simulations/pressure-solids-fluids");
+    await expect(page.getByRole("img", { name: /Áp suất chất rắn p = F\/S và áp suất thủy tĩnh/i })).toBeVisible();
+
+    await page.goto("/simulations/ideal-gas-law");
+    await expect(page.getByRole("img", { name: /Xi-lanh khí lý tưởng và áp kế Bourdon/i })).toBeVisible();
+
+    await page.goto("/simulations/photoelectric-effect");
+    await expect(page.getByRole("img", { name: /Hiệu ứng quang điện ngoài và phổ bước sóng ánh sáng/i })).toBeVisible();
+
+    await page.goto("/simulations/electric-field");
+    await expect(page.getByRole("img", { name: /Điện trường tĩnh và cường độ E tại điểm thử/i })).toBeVisible();
+
+    await page.goto("/simulations/mole-molar-mass");
+    await expect(page.getByRole("img", { name: /Cân mol hóa học và bóng khí thể tích chuẩn ĐKC/i })).toBeVisible();
+
+    await page.goto("/simulations/food-chains");
+    await expect(page.getByRole("img", { name: /Tháp năng lượng sinh thái và quy tắc truyền 10%/i })).toBeVisible();
+
+    await page.goto("/simulations/orbital-mechanics-sandbox");
+    await page.getByRole("button", { name: /Elip dẹt \(0\.78×\)/i }).click();
+    await expect(page.getByText(/Quỹ đạo Elip gần sao chủ hơn/i)).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Simulation Study Support Deck (Cheat-Sheet, Quick Note Save, Mini Check) & Virtual Chem Lab Notebook Log work live", async ({ page, request }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/simulations/ohm-law");
+    await expect(page.getByText(/Phiếu Tóm Tắt Lý Thuyết, Ghi Chép Nhanh/i)).toBeVisible();
+    await page.getByRole("button", { name: /Điền tự động thông số đang đo/i }).click();
+    await page.getByRole("button", { name: /Lưu ghi chú nhanh/i }).click();
+    await expect(page.getByRole("button", { name: /✓ Đã lưu vào Sổ tay!/i })).toBeVisible();
+
+    await page.goto("/simulations/virtual-chemistry-lab");
+    await expect(page.getByText(/Nhật ký quan sát trong buổi thực hành/i)).toBeVisible();
+    await page.getByRole("button", { name: /Lưu kết quả phản ứng vào Sổ tay/i }).click();
+    await expect(page.getByRole("button", { name: /✓ Đã ghi vào Sổ tay!/i })).toBeVisible();
+
+    // Clean up notes created by E2E
+    const notesJson = await (await request.get("/api/notebooks")).json();
+    for (const n of notesJson.notes ?? []) {
+      if (
+        typeof n.title === "string" &&
+        (n.title.startsWith("Ghi chú Định luật Ohm") || n.title.startsWith("Phản ứng ảo:"))
+      ) {
+        await request.delete(`/api/notebooks?id=${encodeURIComponent(n.id)}`);
+      }
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Exam Prep Active Recall Flashcards + Timed Sprint, Practice Search/Hints & Lumi Tutor Deep-Link + Save", async ({ page, request }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    // Exam Prep Flashcards & Sprint
+    await page.goto("/exam-preparation");
+    await expect(page.getByText(/Thẻ Ghi Nhớ Công Thức Chủ Động/i)).toBeVisible();
+    await page.getByRole("button", { name: /Lật thẻ xem công thức/i }).click();
+    await expect(page.getByRole("button", { name: /Úp thẻ lại/i })).toBeVisible();
+    await page.getByRole("button", { name: /✓ Đã thuộc/i }).click();
+    await expect(page.getByText(/Đã thuộc: 1 \//)).toBeVisible();
+
+    await page.getByRole("button", { name: /Đề mới \(Bấm giờ\)/i }).click();
+    await page.getByRole("button", { name: /Nộp bài thi tốc độ/i }).click();
+    await expect(page.getByText(/Kết quả:/i)).toBeVisible();
+
+    // Practice Keyword Search, Formula Hint & Lumi Deep-Link
+    await page.goto("/practice");
+    await page.getByLabel("Tìm câu hỏi luyện tập").fill("Ohm");
+    await expect(page.getByText(/PHIÊN NÀY:/i)).toBeVisible();
+    await page.getByRole("button", { name: /Gợi ý phương pháp/i }).first().click();
+
+    // Lumi Tutor Deep-Link & Save to Notebook
+    await page.goto("/tutor?subject=chemistry&grade=9&q=Thang%20pH");
+    await expect(page.getByRole("button", { name: /Lưu giải thích vào Sổ tay/i }).first()).toBeVisible();
+    await page.getByRole("button", { name: /Lưu giải thích vào Sổ tay/i }).first().click();
+    await expect(page.getByRole("button", { name: /✓ Đã lưu lời giải thích vào Sổ tay!/i }).first()).toBeVisible();
+
+    // Clean up Tutor-saved note
+    const notesJson = await (await request.get("/api/notebooks")).json();
+    for (const n of notesJson.notes ?? []) {
+      if (typeof n.title === "string" && n.title.startsWith("Giải đáp từ Lumi AI")) {
+        await request.delete(`/api/notebooks?id=${encodeURIComponent(n.id)}`);
+      }
+    }
+
+    expect(errors).toEqual([]);
+  });
 });

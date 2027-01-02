@@ -5,6 +5,7 @@ import { evaluateFormula, FORMULA_LIBRARY } from "@aetheria/formula-engine";
 import { BIOLOGY_MODELS, computeMendelianPunnett } from "@aetheria/biology-engine";
 import { createInitialOrbit, SOLAR_SYSTEM_PLANETS, stepOrbitRK4 } from "@aetheria/astronomy-engine";
 import { ACADEMY_LEVELS, ACHIEVEMENTS, computeLevelFromXp, LESSONS, SCIENTISTS } from "@aetheria/educational-content";
+import { filterPracticeQuestions } from "@aetheria/assessment-engine";
 import { generateLumiReply } from "../../apps/web/src/lib/tutor";
 
 describe("Comprehensive Scientific Invariants — All 5 Subjects, 321 Formulas & Lumi AI", () => {
@@ -232,5 +233,31 @@ describe("Comprehensive Scientific Invariants — All 5 Subjects, 321 Formulas &
     expect(lvMid.progressPct).toBeLessThanOrEqual(100);
     expect(lvMax.current.level).toBe(10);
     expect(lvMax.next).toBeUndefined();
+  });
+
+  it("Upgraded Models & Study Support: mole-scale, photoelectric, ideal-gas, pulley & Practice keyword search work deterministically", () => {
+    const mole = evaluateParametricChemistry("mole-molar-mass", { m: 36, M: 18 });
+    expect(mole.spec.visualKind).toBe("mole-scale");
+    expect(mole.output.primaryValue).toBeCloseTo(2, 3);
+    expect(mole.output.metrics.some((m) => m.value.includes("49.58"))).toBe(true);
+
+    const pulley = evaluateParametricPhysics("pulley-system", { mass: 20, strands: 4, height: 2 }, 1);
+    expect(pulley.output.primaryValue).toBeCloseTo(49, 1);
+
+    const gas = evaluateParametricPhysics("ideal-gas-law", { n: 1, T: 300, V: 22.4 }, 1);
+    expect(gas.output.primaryValue).toBeCloseTo(111.35, 1);
+
+    const noEmit = evaluateParametricPhysics("photoelectric-effect", { wavelengthNm: 650, workFunctionEv: 2.3 }, 1);
+    expect(noEmit.output.primaryValue).toBe(0);
+    const emit = evaluateParametricPhysics("photoelectric-effect", { wavelengthNm: 310, workFunctionEv: 2.0 }, 1);
+    expect(emit.output.primaryValue).toBeCloseTo(2.0, 1);
+
+    const ohmQs = filterPracticeQuestions({ query: "Ohm", limit: 10 });
+    expect(ohmQs.total).toBeGreaterThanOrEqual(5);
+    expect(ohmQs.items[0].subject).toBe("physics");
+
+    const bioQs = filterPracticeQuestions({ query: "Punnett", limit: 10 });
+    expect(bioQs.total).toBeGreaterThanOrEqual(1);
+    expect(bioQs.items[0].subject).toBe("biology");
   });
 });

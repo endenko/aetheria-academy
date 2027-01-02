@@ -477,13 +477,19 @@ export function filterPracticeQuestions(opts: {
   subject?: SubjectId | "all";
   grade?: GradeLevel | 0;
   difficulty?: QuizQuestion["difficulty"] | "all";
+  query?: string;
   limit?: number;
   offset?: number;
 }): { total: number; items: QuizQuestion[] } {
+  const qLower = opts.query?.trim().toLowerCase() ?? "";
   const matched = PRACTICE_QUESTION_BANK.filter((q) => {
     if (opts.subject && opts.subject !== "all" && q.subject !== opts.subject) return false;
     if (opts.grade && q.grade !== opts.grade) return false;
     if (opts.difficulty && opts.difficulty !== "all" && q.difficulty !== opts.difficulty) return false;
+    if (qLower) {
+      const hay = `${q.id} ${q.promptVi} ${q.explanationVi} ${q.formulaLatex ?? ""}`.toLowerCase();
+      if (!hay.includes(qLower)) return false;
+    }
     return true;
   });
   const start = opts.offset ?? 0;

@@ -1,16 +1,39 @@
 "use client";
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { GradeLevel, SubjectId, TutorMessage } from "@aetheria/shared-types";
 import { AcademyButton, AcademyCard, CharacterAvatar, ParameterSlider } from "@aetheria/ui";
-import { Send } from "lucide-react";
+import { BookmarkPlus, Send } from "lucide-react";
 
-const QUICK_PROMPTS = [
-  "Tại sao em tăng khối lượng mà chiếc xe lại chạy chậm hơn?",
-  "Tại sao tăng khối lượng quả nặng con lắc đơn góc nhỏ không làm đổi chu kỳ?",
-  "Giải thích cách hoạt động của thang pH và chất chỉ thị màu",
-  "Hệ số a, b, c trong parabol y = ax² + bx + c có ý nghĩa gì?",
-];
+const PROMPTS_BY_SUBJECT: Record<string, string[]> = {
+  physics: [
+    "Tại sao em tăng khối lượng mà chiếc xe lại chạy chậm hơn?",
+    "Tại sao tăng khối lượng quả nặng con lắc đơn góc nhỏ không làm đổi chu kỳ?",
+    "Trong chân không rơi tự do vật nặng hay nhẹ chạm đất trước?",
+    "Tính định luật Ohm cho mạch điện mắc nối tiếp và song song",
+  ],
+  chemistry: [
+    "Giải thích cách hoạt động của thang pH và chất chỉ thị màu",
+    "Vì sao giảm 1 đơn vị pH lại làm nồng độ ion H⁺ tăng gấp 10 lần?",
+    "Quy tắc bảo toàn nguyên tử khi cân bằng phương trình hóa học",
+    "Tính khối lượng mol của phân tử nước H₂O",
+  ],
+  mathematics: [
+    "Hệ số a, b, c trong parabol y = ax² + bx + c có ý nghĩa gì?",
+    "Điều gì xảy ra với parabol khi hệ số a = 0?",
+    "Giải thích định lý Pythagoras qua 3 hình vuông gắn trên cạnh",
+  ],
+  biology: [
+    "Phép lai Mendel Aa × Aa và cấu tạo lục lạp quang hợp",
+    "Sự khác biệt lớn nhất giữa tế bào động vật và tế bào thực vật",
+    "Tại sao ti thể được ví như nhà máy phát điện của tế bào?",
+  ],
+  astronomy: [
+    "Các pha Mặt Trăng hình thành như thế nào trong 29.5 ngày?",
+    "Nguyên nhân sinh ra bốn mùa trên Trái Đất là gì?",
+    "Tỉ số vận tốc quỹ đạo nào giúp hành tinh bay theo quỹ đạo tròn ổn định?",
+  ],
+};
 
 export default function TutorPage() {
   const [grade, setGrade] = useState<GradeLevel>(10);
@@ -24,6 +47,7 @@ export default function TutorPage() {
   const [moonDay, setMoonDay] = useState(14.7);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [savedMsgId, setSavedMsgId] = useState<string | null>(null);
   const [messages, setMessages] = useState<TutorMessage[]>([
     {
       id: "welcome",
@@ -33,48 +57,89 @@ export default function TutorPage() {
         "Chào em! Mình là Lumi — trợ lý học tập của Aetheria Academy. Em có thể điều chỉnh ngữ cảnh lớp học & thông số thí nghiệm ở cột bên trái rồi đặt câu hỏi. Mọi con số Lumi trả lời đều được tính bằng bộ giải khoa học xác định!",
     },
   ]);
+  const handledQueryRef = useRef(false);
 
-  const sendMessage = async (text?: string) => {
-    const msg = (text ?? input).trim();
-    if (!msg) return;
-    setInput("");
-    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", content: msg, timestamp: new Date().toISOString() }]);
-    setLoading(true);
-    try {
-      const ctxParams =
-        subject === "chemistry"
-          ? { ph: phVal }
-          : subject === "mathematics"
-          ? { a: quadA, b: quadB, c: quadC }
-          : subject === "astronomy"
-          ? { moonDay }
-          : { mass, netForce };
-      const ctxResults =
-        subject === "physics"
-          ? { acceleration: Number((netForce / Math.max(0.1, mass)).toFixed(3)) }
-          : {};
-      const res = await fetch("/api/tutor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: msg,
-          context: {
-            grade,
-            subject,
-            parameters: ctxParams,
-            results: ctxResults,
-            learningMode: "guided",
-          },
-        }),
-      });
-      const json = await res.json();
-      if (json?.message) {
-        setMessages((prev) => [...prev, json.message]);
+  const sendMessageWithContext = useCallback(
+    async (msgText: string, overrideSubject?: SubjectId, overrideGrade?: GradeLevel) => {
+      const msg = msgText.trim();
+      if (!msg) return;
+      const activeSubj = overrideSubject ?? subject;
+      const activeGrade = overrideGrade ?? grade;
+      setInput("");
+      setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", content: msg, timestamp: new Date().toISOString() }]);
+      setLoading(true);
+      try {
+        const ctxParams =
+          activeSubj === "chemistry"
+            ? { ph: phVal }
+            : activeSubj === "mathematics"
+            ? { a: quadA, b: quadB, c: quadC }
+            : activeSubj === "astronomy"
+            ? { moonDay }
+            : { mass, netForce };
+        const ctxResults =
+          activeSubj === "physics"
+            ? { acceleration: Number((netForce / Math.max(0.1, mass)).toFixed(3)) }
+            : {};
+        const res = await fetch("/api/tutor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: msg,
+            context: {
+              grade: activeGrade,
+              subject: activeSubj,
+              parameters: ctxParams,
+              results: ctxResults,
+              learningMode: "guided",
+            },
+          }),
+        });
+        const json = await res.json();
+        if (json?.message) {
+          setMessages((prev) => [...prev, json.message]);
+        }
+      } finally {
+        setLoading(false);
       }
-    } finally {
-      setLoading(false);
+    },
+    [subject, grade, phVal, quadA, quadB, quadC, moonDay, mass, netForce]
+  );
+
+  useEffect(() => {
+    if (handledQueryRef.current) return;
+    handledQueryRef.current = true;
+    const sp = new URLSearchParams(window.location.search);
+    const qParam = sp.get("q");
+    const subParam = sp.get("subject") as SubjectId | null;
+    const grParam = Number(sp.get("grade"));
+    const nextSubj: SubjectId = subParam && ["physics", "chemistry", "mathematics", "biology", "astronomy"].includes(subParam) ? subParam : "physics";
+    const nextGrade: GradeLevel = grParam >= 6 && grParam <= 12 ? (grParam as GradeLevel) : 10;
+    if (subParam) setSubject(nextSubj);
+    if (grParam >= 6 && grParam <= 12) setGrade(nextGrade);
+    if (qParam && qParam.trim()) {
+      sendMessageWithContext(qParam, nextSubj, nextGrade);
     }
+  }, [sendMessageWithContext]);
+
+  const saveReplyToNotebook = async (m: TutorMessage) => {
+    const calcSummary = m.verifiedCalculations?.map((c) => `${c.label}: ${c.value}`).join(" · ") ?? "";
+    const res = await fetch("/api/notebooks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: `Giải đáp từ Lumi AI (${subject.toUpperCase()} Lớp ${grade})`,
+        folder: `Hỏi đáp Lumi AI`,
+        subject,
+        content: `${m.content}${calcSummary ? `\n\n[Kiểm chứng số liệu: ${calcSummary}]` : ""}`,
+        formulas: [],
+        tags: ["lumi-ai", subject],
+      }),
+    });
+    if (res.ok) setSavedMsgId(m.id);
   };
+
+  const quickPrompts = PROMPTS_BY_SUBJECT[subject] ?? PROMPTS_BY_SUBJECT.physics;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -127,12 +192,12 @@ export default function TutorPage() {
         </AcademyCard>
 
         <AcademyCard className="p-4 space-y-2">
-          <div className="text-xs font-bold text-[#74513C]">Câu hỏi gợi ý:</div>
-          {QUICK_PROMPTS.map((qp) => (
+          <div className="text-xs font-bold text-[#74513C]">Câu hỏi gợi ý theo môn:</div>
+          {quickPrompts.map((qp) => (
             <button
               key={qp}
               type="button"
-              onClick={() => sendMessage(qp)}
+              onClick={() => sendMessageWithContext(qp)}
               className="w-full text-left text-xs p-2.5 rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40 hover:bg-[#F4E4C1] text-[#243447] cursor-pointer"
             >
               “{qp}”
@@ -171,6 +236,18 @@ export default function TutorPage() {
                     ))}
                   </div>
                 )}
+                {m.role === "assistant" && m.id !== "welcome" && (
+                  <div className="pt-1 border-t border-[#C99A43]/25">
+                    <button
+                      type="button"
+                      onClick={() => saveReplyToNotebook(m)}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#426B57] hover:underline cursor-pointer"
+                    >
+                      <BookmarkPlus className="w-3.5 h-3.5" />
+                      {savedMsgId === m.id ? "✓ Đã lưu lời giải thích vào Sổ tay!" : "Lưu giải thích vào Sổ tay"}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           ))}
@@ -180,11 +257,11 @@ export default function TutorPage() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+            onKeyDown={(e) => e.key === "Enter" && sendMessageWithContext(input)}
             placeholder="Đặt câu hỏi khoa học cho Lumi AI..."
             className="flex-1 rounded-xl border border-[#C99A43] bg-[#FFF8E7] px-4 py-2.5 text-sm"
           />
-          <AcademyButton variant="primary" onClick={() => sendMessage()} disabled={loading}>
+          <AcademyButton variant="primary" onClick={() => sendMessageWithContext(input)} disabled={loading}>
             <Send className="w-4 h-4" /> Gửi
           </AcademyButton>
         </div>

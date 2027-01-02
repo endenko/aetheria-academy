@@ -9,7 +9,7 @@ import {
 } from "@aetheria/assessment-engine";
 import type { GradeLevel, QuizQuestion, SubjectId } from "@aetheria/shared-types";
 import { AcademyButton, AcademyCard, MathFormula, ParchmentPanel } from "@aetheria/ui";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, Lightbulb, MessageCircle, Search, XCircle } from "lucide-react";
 
 const DIFF_LABELS: Record<string, string> = {
   all: "Tất cả mức độ",
@@ -23,10 +23,13 @@ export default function PracticePage() {
   const [subject, setSubject] = useState<SubjectId | "all">("all");
   const [grade, setGrade] = useState<GradeLevel | 0>(0);
   const [difficulty, setDifficulty] = useState<QuizQuestion["difficulty"] | "all">("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(0);
   const [numInputs, setNumInputs] = useState<Record<string, string>>({});
   const [choiceInputs, setChoiceInputs] = useState<Record<string, number>>({});
+  const [shownHints, setShownHints] = useState<Record<string, boolean>>({});
   const [feedback, setFeedback] = useState<Record<string, { ok: boolean; msg: string }>>({});
+  const [sessionXp, setSessionXp] = useState(0);
 
   const PAGE_SIZE = 6;
   const { total, items } = useMemo(
@@ -35,13 +38,18 @@ export default function PracticePage() {
         subject,
         grade,
         difficulty,
+        query: searchQuery,
         limit: PAGE_SIZE,
         offset: page * PAGE_SIZE,
       }),
-    [subject, grade, difficulty, page]
+    [subject, grade, difficulty, searchQuery, page]
   );
 
+  const checkedList = Object.values(feedback);
+  const checkedCorrect = checkedList.filter((f) => f.ok).length;
+
   const checkOne = (q: QuizQuestion) => {
+    const firstCheck = feedback[q.id] === undefined;
     if (q.type === "numeric_input") {
       const raw = (numInputs[q.id] ?? "").trim();
       const parsed = Number(raw.replace(",", "."));
@@ -55,6 +63,7 @@ export default function PracticePage() {
       const res = gradeQuestion(q, { questionId: q.id, numericAnswer: parsed });
       setFeedback((prev) => ({ ...prev, [q.id]: { ok: res.correct, msg: res.feedbackVi } }));
       if (res.correct) {
+        if (firstCheck || !feedback[q.id]?.ok) setSessionXp((s) => s + q.xpValue);
         fetch("/api/profile", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -74,6 +83,7 @@ export default function PracticePage() {
     const res = gradeQuestion(q, { questionId: q.id, selectedIndex: choiceInputs[q.id] });
     setFeedback((prev) => ({ ...prev, [q.id]: { ok: res.correct, msg: res.feedbackVi } }));
     if (res.correct) {
+      if (firstCheck || !feedback[q.id]?.ok) setSessionXp((s) => s + q.xpValue);
       fetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -120,9 +130,26 @@ export default function PracticePage() {
       {/* Instant 1,050+ Practice Bank */}
       <ParchmentPanel
         title={`Ngân hàng Luyện tập Tức thì (${PRACTICE_QUESTION_BANK.length.toLocaleString("vi-VN")} câu hỏi chuẩn xác)`}
-        subtitle={`Đang lọc: ${total.toLocaleString("vi-VN")} câu hỏi phù hợp · Chấm đáp án trực tiếp ngay tại chỗ`}
+        subtitle={`Đang lọc: ${total.toLocaleString("vi-VN")} câu hỏi phù hợp · Có gợi ý công thức & hỏi Lumi AI từng câu`}
+        action={
+          <div className="font-mono text-xs px-3 py-1.5 rounded-xl bg-[#243447] text-[#F6CD91] flex items-center gap-2">
+            <span>Phiên này: <strong>{checkedCorrect}/{checkedList.length}</strong> đúng</span>
+            <span>·</span>
+            <span className="text-[#B8D8B2]">+{sessionXp} XP</span>
+          </div>
+        }
       >
         <div className="flex flex-wrap gap-3 mb-5">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="w-4 h-4 text-[#74513C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
+              placeholder="Tìm câu hỏi theo từ khóa (vd: Newton, Ohm, pH, Mendel)..."
+              aria-label="Tìm câu hỏi luyện tập"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#C99A43] bg-[#FFFDF7] text-sm"
+            />
+          </div>
           <select
             aria-label="Lọc theo môn học"
             value={subject}
@@ -162,6 +189,7 @@ export default function PracticePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {items.map((q) => {
             const fb = feedback[q.id];
+            const hintOn = Boolean(shownHints[q.id]);
             return (
               <AcademyCard key={q.id} className="p-4 space-y-3 bg-[#FFFDF7]">
                 <div className="flex items-center justify-between text-xs font-mono text-[#74513C]">
@@ -169,7 +197,28 @@ export default function PracticePage() {
                   <span>{DIFF_LABELS[q.difficulty]} · +{q.xpValue} XP</span>
                 </div>
                 <p className="text-sm font-semibold text-[#243447] leading-relaxed">{q.promptVi}</p>
-                {q.formulaLatex && <MathFormula latex={q.formulaLatex} />}
+
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setShownHints((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF8E7] border border-[#C99A43]/60 text-[#74513C] font-semibold cursor-pointer hover:bg-[#F4E4C1]"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5 text-[#C99A43]" /> {hintOn ? "Ẩn gợi ý" : "Gợi ý phương pháp"}
+                  </button>
+                  <Link
+                    href={`/tutor?subject=${encodeURIComponent(q.subject)}&grade=${q.grade}&q=${encodeURIComponent(q.promptVi)}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C9B6E4]/25 border border-[#C9B6E4] text-[#5B4582] font-semibold hover:bg-[#C9B6E4]/45"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" /> Hỏi Lumi AI
+                  </Link>
+                </div>
+
+                {hintOn && (
+                  <div className="rounded-xl bg-[#F4E4C1]/55 border border-[#C99A43]/50 p-2.5 text-xs text-[#243447] space-y-1">
+                    {q.formulaLatex ? <MathFormula latex={q.formulaLatex} /> : <div>Gợi ý: Xác định rõ các đại lượng đầu vào đã cho, đổi về đơn vị chuẩn SI trước khi tính toán.</div>}
+                  </div>
+                )}
 
                 {q.type === "numeric_input" ? (
                   <div className="flex items-center gap-2">

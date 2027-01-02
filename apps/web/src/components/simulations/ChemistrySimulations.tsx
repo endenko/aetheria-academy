@@ -911,6 +911,8 @@ export function MolecularBuilderSim() {
 export function VirtualChemistryLabSim() {
   const [beakerContents, setBeakerContents] = useState<string[]>(["vinegar", "baking-soda"]);
   const [dragOver, setDragOver] = useState(false);
+  const [labLogs, setLabLogs] = useState<Array<{ id: number; mix: string; title: string; ph: number; tempDelta: number }>>([]);
+  const [savedToast, setSavedToast] = useState(false);
 
   const addSubstance = (id: string) => {
     setBeakerContents((prev) => {
@@ -922,6 +924,38 @@ export function VirtualChemistryLabSim() {
   const outcome = beakerContents.length === 2 ? simulateLabMix(beakerContents[0], beakerContents[1]) : null;
   const subA = VIRTUAL_LAB_SUBSTANCES.find((s) => s.id === beakerContents[0]);
   const subB = VIRTUAL_LAB_SUBSTANCES.find((s) => s.id === beakerContents[1]);
+
+  useEffect(() => {
+    if (!outcome || "unsupported" in outcome || !subA || !subB) return;
+    const mixKey = `${subA.formula} + ${subB.formula}`;
+    setLabLogs((prev) => {
+      if (prev[0]?.mix === mixKey) return prev;
+      return [
+        { id: Date.now(), mix: mixKey, title: outcome.titleVi, ph: outcome.resultingPh, tempDelta: outcome.tempDeltaC },
+        ...prev.slice(0, 4),
+      ];
+    });
+  }, [outcome, subA, subB]);
+
+  const saveOutcomeToNotebook = async () => {
+    if (!outcome || "unsupported" in outcome || !subA || !subB) return;
+    const res = await fetch("/api/notebooks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: `Phản ứng ảo: ${subA.formula} + ${subB.formula}`,
+        folder: "Phòng thí nghiệm Hóa ảo",
+        subject: "chemistry",
+        content: `${outcome.titleVi}\nPhương trình: ${outcome.equation}\npH sau phản ứng: ${outcome.resultingPh} · ΔT = ${outcome.tempDeltaC >= 0 ? "+" : ""}${outcome.tempDeltaC} °C\nGiải thích: ${outcome.explanationVi}`,
+        formulas: [outcome.equation],
+        tags: ["hoa-hoc", "thuc-nghiem-ao"],
+      }),
+    });
+    if (res.ok) {
+      setSavedToast(true);
+      setTimeout(() => setSavedToast(false), 3000);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -1065,8 +1099,27 @@ export function VirtualChemistryLabSim() {
                 </span>
               </div>
               <p className="text-sm text-[#4A433B] leading-relaxed">{outcome.explanationVi}</p>
+              <div className="pt-1 flex flex-wrap items-center gap-2">
+                <AcademyButton variant="secondary" onClick={saveOutcomeToNotebook}>
+                  {savedToast ? "✓ Đã ghi vào Sổ tay!" : "Lưu kết quả phản ứng vào Sổ tay"}
+                </AcademyButton>
+              </div>
             </div>
           ) : null}
+
+          {labLogs.length > 0 && (
+            <div className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/40 p-3 space-y-1.5">
+              <div className="text-xs font-bold text-[#74513C]">Nhật ký quan sát trong buổi thực hành:</div>
+              <div className="space-y-1 text-xs font-mono">
+                {labLogs.map((log) => (
+                  <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 text-[#243447]">
+                    <span><strong>{log.mix}</strong> · {log.title}</span>
+                    <span className="text-[#426B57]">pH {log.ph} · {log.tempDelta >= 0 ? "+" : ""}{log.tempDelta}°C</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="border-t border-[#C99A43]/30 pt-3 text-xs text-[#74513C] space-y-1">
             {subA && <div><strong>{subA.nameVi}:</strong> M = {subA.molarMass} g/mol · pH {subA.ph} · {subA.safetyVi}</div>}
@@ -1534,32 +1587,95 @@ function ParametricChemistryDiagram({
     );
   }
 
+  if (visualKind === "mole-scale") {
+    const m = params.m ?? 36;
+    const M = Math.max(1, params.M ?? 18);
+    const n = m / M;
+    const vol = n * 24.79;
+    const tiltDeg = Math.max(-14, Math.min(14, (1 - Math.min(2, n)) * 12));
+    const balloonR = Math.max(16, Math.min(44, 16 + Math.sqrt(Math.max(0.05, n)) * 9));
+    return (
+      <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Cân mol hóa học và bóng khí thể tích chuẩn ĐKC">
+        <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
+        {/* Brass Stoichiometry Balance on Left */}
+        <polygon points="108,112 94,162 122,162" fill="#C99A43" stroke="#FFF8E7" strokeWidth="1.5" />
+        <g transform={`translate(108, 112) rotate(${tiltDeg})`}>
+          <line x1="-68" y1="0" x2="68" y2="0" stroke="#F6CD91" strokeWidth="3.5" />
+          {/* Left Pan: m grams */}
+          <rect x="-82" y="8" width="44" height="24" rx="5" fill="#426B57" stroke="#FFF8E7" strokeWidth="1.5" />
+          <text x="-60" y="24" textAnchor="middle" fill="#FFF8E7" fontSize="10" fontFamily="monospace" fontWeight="bold">{m} g</text>
+          {/* Right Pan: n mol x M g/mol */}
+          <rect x="38" y="8" width="46" height="24" rx="5" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="1.5" />
+          <text x="61" y="24" textAnchor="middle" fill="#FFF8E7" fontSize="9.5" fontFamily="monospace" fontWeight="bold">{n.toFixed(2)}mol</text>
+        </g>
+        <text x="108" y="32" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+          M = {M} g/mol ⇒ n = {n.toFixed(2)} mol
+        </text>
+        {/* 24.79L/mol Gas Balloon at STP on Right */}
+        <line x1="268" y1="154" x2="268" y2={92 + balloonR} stroke="#F4E4C1" strokeWidth="2" />
+        <circle cx="268" cy={88} r={balloonR} fill="#A9D9EE" fillOpacity="0.65" stroke="#FFF8E7" strokeWidth="2" />
+        <text x="268" y="86" textAnchor="middle" fill="#1D2B3B" fontSize="9.5" fontFamily="monospace" fontWeight="bold">
+          {vol.toFixed(1)} L
+        </text>
+        <text x="268" y="99" textAnchor="middle" fill="#1D2B3B" fontSize="8" fontFamily="monospace">
+          ĐKC 25°C
+        </text>
+        <text x="170" y="178" textAnchor="middle" fill="#B8D8B2" fontSize="10" fontFamily="monospace">
+          Số hạt Avogadro: {(n * 6.022).toFixed(2)} × 10²³ hạt · V = {vol.toFixed(1)} L
+        </text>
+      </svg>
+    );
+  }
+
   if (visualKind === "equilibrium") {
     const yieldPct = primaryValue;
     const fwdLen = 35 + (yieldPct / 100) * 65;
     const revLen = 35 + ((100 - yieldPct) / 100) * 65;
+    const nh3Count = Math.max(1, Math.min(8, Math.round((yieldPct / 100) * 8)));
+    const reactCount = Math.max(1, 9 - nh3Count);
     return (
       <svg viewBox="0 0 340 190" className="w-full h-auto block" role="img" aria-label="Cân bằng hóa học thuận nghịch Le Chatelier">
         <rect x="0" y="0" width="340" height="190" rx="14" fill="#1D2B3B" />
-        <rect x="20" y="34" width="102" height="60" rx="10" fill="#2B3E54" stroke="#A9D9EE" strokeWidth="2" />
-        <text x="71" y="60" textAnchor="middle" fill="#A9D9EE" fontSize="12" fontWeight="bold">N₂ + 3H₂</text>
-        <text x="71" y="78" textAnchor="middle" fill="#F4E4C1" fontSize="10" fontFamily="monospace">Còn {100 - yieldPct}%</text>
+        <rect x="18" y="24" width="106" height="68" rx="10" fill="#2B3E54" stroke="#A9D9EE" strokeWidth="2" />
+        <text x="71" y="42" textAnchor="middle" fill="#A9D9EE" fontSize="11" fontWeight="bold">N₂ + 3H₂ ({100 - yieldPct}%)</text>
+        {Array.from({ length: reactCount }).map((_, i) => (
+          <circle
+            key={`r-${i}`}
+            cx={34 + ((i * 23 + t * 8) % 76)}
+            cy={56 + ((i * 17) % 24)}
+            r="4"
+            fill={i % 2 === 0 ? "#A9D9EE" : "#FFF8E7"}
+          />
+        ))}
 
         {/* Forward & Reverse arrows scaled by shift */}
-        <line x1={170 - fwdLen / 2} y1="54" x2={170 + fwdLen / 2} y2="54" stroke="#B8D8B2" strokeWidth="4" />
-        <polygon points={`${170 + fwdLen / 2 + 8},54 ${170 + fwdLen / 2 - 2},48 ${170 + fwdLen / 2 - 2},60`} fill="#B8D8B2" />
-        <line x1={170 + revLen / 2} y1="74" x2={170 - revLen / 2} y2="74" stroke="#F3B8B8" strokeWidth="4" />
-        <polygon points={`${170 - revLen / 2 - 8},74 ${170 - revLen / 2 + 2},68 ${170 - revLen / 2 + 2},80`} fill="#F3B8B8" />
+        <line x1={170 - fwdLen / 2} y1="48" x2={170 + fwdLen / 2} y2="48" stroke="#B8D8B2" strokeWidth="4" />
+        <polygon points={`${170 + fwdLen / 2 + 8},48 ${170 + fwdLen / 2 - 2},42 ${170 + fwdLen / 2 - 2},54`} fill="#B8D8B2" />
+        <line x1={170 + revLen / 2} y1="68" x2={170 - revLen / 2} y2="68" stroke="#F3B8B8" strokeWidth="4" />
+        <polygon points={`${170 - revLen / 2 - 8},68 ${170 - revLen / 2 + 2},62 ${170 - revLen / 2 + 2},74`} fill="#F3B8B8" />
 
-        <rect x="218" y="34" width="102" height="60" rx="10" fill="#2B3E54" stroke="#B8D8B2" strokeWidth="2" />
-        <text x="269" y="60" textAnchor="middle" fill="#B8D8B2" fontSize="12" fontWeight="bold">2NH₃</text>
-        <text x="269" y="78" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace">Tạo {yieldPct}%</text>
+        <rect x="216" y="24" width="106" height="68" rx="10" fill="#2B3E54" stroke="#B8D8B2" strokeWidth="2" />
+        <text x="269" y="42" textAnchor="middle" fill="#B8D8B2" fontSize="11" fontWeight="bold">2NH₃ ({yieldPct}%)</text>
+        {Array.from({ length: nh3Count }).map((_, i) => (
+          <circle
+            key={`p-${i}`}
+            cx={232 + ((i * 27 + t * 10) % 74)}
+            cy={56 + ((i * 19) % 24)}
+            r="4.5"
+            fill="#C9B6E4"
+            stroke="#FFF8E7"
+            strokeWidth="1"
+          />
+        ))}
 
         {/* Yield Progress Bar */}
-        <rect x="30" y="124" width="280" height="22" rx="11" fill="#A9D9EE" fillOpacity="0.35" />
-        <rect x="30" y="124" width={Math.max(14, (280 * yieldPct) / 100)} height="22" rx="11" fill="#426B57" />
-        <text x="170" y="168" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace">
-          T = {params.tempC ?? 400}°C · P = {params.pressureAtm ?? 150} atm ⇒ Hiệu suất NH₃: {yieldPct}%
+        <rect x="30" y="114" width="280" height="22" rx="11" fill="#A9D9EE" fillOpacity="0.3" />
+        <rect x="30" y="114" width={Math.max(14, (280 * yieldPct) / 100)} height="22" rx="11" fill="#426B57" />
+        <text x="170" y="129" textAnchor="middle" fill="#FFF8E7" fontSize="10" fontFamily="monospace" fontWeight="bold">
+          Hiệu suất cân bằng NH₃: {yieldPct}%
+        </text>
+        <text x="170" y="166" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace">
+          T = {params.tempC ?? 400}°C · P = {params.pressureAtm ?? 150} atm (4 mol khí → 2 mol khí)
         </text>
       </svg>
     );
@@ -1828,7 +1944,7 @@ export function ParametricChemistrySim({ slug }: { slug: string }) {
   }, [slug]);
 
   const { spec, output } = evaluateParametricChemistry(slug, params);
-  const needsAnim = ["thermal-motion", "mass-balance", "electrolyte", "dissolution"].includes(spec.visualKind);
+  const needsAnim = ["thermal-motion", "mass-balance", "electrolyte", "dissolution", "equilibrium"].includes(spec.visualKind);
 
   useEffect(() => {
     if (!needsAnim) return;

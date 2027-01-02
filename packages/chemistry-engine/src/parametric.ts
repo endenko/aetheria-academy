@@ -19,7 +19,8 @@ export type ChemistryVisualKind =
   | "electrolyte"
   | "dissolution"
   | "redox-ladder"
-  | "thermal-motion";
+  | "thermal-motion"
+  | "mole-scale";
 
 export interface ParametricChemistrySpec {
   slug: string;
@@ -328,7 +329,7 @@ export const PARAMETRIC_CHEMISTRY_MODELS: Record<string, ParametricChemistrySpec
     slug: "mole-molar-mass",
     titleVi: "Mol, Khối lượng Mol & Thể tích Khí chuẩn",
     formulaLatex: "n = \\frac{m}{M}, \\quad V_{\\text{STP}} = 24.79\\cdot n",
-    visualKind: "solution",
+    visualKind: "mole-scale",
     parameters: [
       { key: "m", labelVi: "Khối lượng mẫu chất", symbol: "m", unit: "g", min: 1, max: 200, step: 1, defaultValue: 36, descriptionVi: "Khối lượng cân đo" },
       { key: "M", labelVi: "Khối lượng mol M", symbol: "M", unit: "g/mol", min: 2, max: 180, step: 1, defaultValue: 18, descriptionVi: "H₂O = 18, CO₂ = 44, NaCl = 58.5" },

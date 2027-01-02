@@ -1486,17 +1486,63 @@ function ParametricPhysicsDiagram({
 
   if (visualKind === "pulley") {
     const strands = Math.max(1, Math.min(6, Math.round(params.strands ?? params.n ?? 2)));
-    const loadY = 128 - ((t * 0.25) % 1) * 42;
+    const massKg = params.mass ?? 20;
+    const weight = massKg * 9.8;
+    const pullF = weight / strands;
+    const liftFrac = (t * 0.22) % 1;
+    const loadY = 128 - liftFrac * 36;
+    const pulleyBottomY = loadY - 22;
+    const handPullY = 58 + liftFrac * Math.min(68, strands * 12);
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Hệ thống ròng rọc">
-        <rect x="70" y="14" width="220" height="10" rx="4" fill="#C99A43" />
-        <circle cx="180" cy="48" r="18" fill="#74513C" stroke="#F6CD91" strokeWidth="3" />
-        {Array.from({ length: strands }).map((_, i) => (
-          <line key={i} x1={164 + (strands === 1 ? 16 : (i * 32) / (strands - 1))} y1="48" x2={164 + (strands === 1 ? 16 : (i * 32) / (strands - 1))} y2={loadY} stroke="#FFF8E7" strokeWidth="2" />
-        ))}
-        <rect x="150" y={loadY} width="60" height="36" rx="6" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
-        <text x="180" y={loadY + 22} textAnchor="middle" fill="#243447" fontSize="11" fontFamily="monospace" fontWeight="bold">
-          {strands} dây
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Hệ thống ròng rọc cố định và ròng rọc động">
+        <defs>
+          <marker id="pulPull" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+            <path d="M0,0 L10,4 L0,8 Z" fill="#B8D8B2" />
+          </marker>
+          <marker id="pulWeight" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+            <path d="M0,0 L10,4 L0,8 Z" fill="#F3B8B8" />
+          </marker>
+        </defs>
+        {/* Top Support Beam */}
+        <rect x="64" y="14" width="232" height="10" rx="4" fill="#C99A43" />
+        {/* Fixed Upper Sheave */}
+        <circle cx="155" cy="46" r="17" fill="#74513C" stroke="#F6CD91" strokeWidth="3" />
+        <circle cx="155" cy="46" r="4" fill="#F6CD91" />
+        {/* Movable Lower Sheave (when strands >= 2) */}
+        {strands >= 2 && (
+          <>
+            <line x1="155" y1={pulleyBottomY + 14} x2="155" y2={loadY} stroke="#FFF8E7" strokeWidth="2.5" />
+            <circle cx="155" cy={pulleyBottomY} r="14" fill="#426B57" stroke="#F6CD91" strokeWidth="2.5" />
+            <circle cx="155" cy={pulleyBottomY} r="3.5" fill="#FFF8E7" />
+          </>
+        )}
+        {/* Multi-strand supporting ropes */}
+        {Array.from({ length: strands }).map((_, i) => {
+          const rx = strands === 1 ? 155 : 139 + (i * 32) / (strands - 1);
+          return <line key={i} x1={rx} y1="46" x2={rx} y2={strands >= 2 ? pulleyBottomY : loadY} stroke="#FFF8E7" strokeWidth="2" />;
+        })}
+        {/* Free pulling strand & Force F arrow */}
+        <line x1="172" y1="46" x2="226" y2={handPullY} stroke="#B8D8B2" strokeWidth="2.5" />
+        <line x1="226" y1={handPullY} x2="238" y2={Math.min(168, handPullY + 26)} stroke="#B8D8B2" strokeWidth="3.5" markerEnd="url(#pulPull)" />
+        <text x="242" y={Math.min(162, handPullY + 16)} fill="#B8D8B2" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+          F={pullF.toFixed(0)}N
+        </text>
+        {/* Heavy Load */}
+        <rect x="122" y={loadY} width="66" height="34" rx="6" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+        <text x="155" y={loadY + 21} textAnchor="middle" fill="#243447" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+          {massKg}kg ({strands} dây)
+        </text>
+        <line x1="155" y1={loadY + 34} x2="155" y2={Math.min(186, loadY + 56)} stroke="#F3B8B8" strokeWidth="2.8" markerEnd="url(#pulWeight)" />
+        {/* Mechanical Advantage Panel */}
+        <rect x="230" y="34" width="114" height="58" rx="8" fill="#182330" stroke="#C99A43" strokeOpacity="0.6" />
+        <text x="287" y="52" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace" fontWeight="bold">
+          Lợi {strands}× lực
+        </text>
+        <text x="287" y="68" textAnchor="middle" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace">
+          Thiệt {strands}× dây kéo
+        </text>
+        <text x="287" y="83" textAnchor="middle" fill="#B8D8B2" fontSize="9" fontFamily="monospace">
+          Bảo toàn công A!
         </text>
       </svg>
     );
@@ -1848,41 +1894,107 @@ function ParametricPhysicsDiagram({
   }
 
   if (visualKind === "gas-piston") {
-    const pistonX = 95 + p * 175;
+    const pistonX = 88 + p * 140;
+    const tempK = params.T ?? 300;
+    const vL = Math.max(1, params.V ?? 22.4);
+    const nMol = params.n ?? 1;
+    const pressKPa = (nMol * 8.314 * tempK) / (vL / 1000) / 1000;
+    const pressFrac = Math.max(0.05, Math.min(1, pressKPa / 450));
+    const needleAng = Math.PI - pressFrac * Math.PI;
+    const chamberGlow = tempK < 280 ? "#3B74B8" : tempK < 420 ? "#C99A43" : "#D94E4E";
+    const speedFactor = 0.6 + (tempK / 300) * 1.1;
+    const particleCount = Math.max(8, Math.min(24, Math.round(nMol * 6)));
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Xi-lanh khí lý tưởng">
-        <rect x="40" y="34" width="280" height="122" rx="8" fill="#182330" stroke="#C99A43" strokeWidth="3" />
-        {Array.from({ length: 14 }).map((_, i) => {
-          const px = 54 + (((i * 37 + t * 55 * (1 + (params.T ?? 300) / 300)) % Math.max(30, pistonX - 56)));
-          const py = 48 + ((i * 53 + t * 40) % 92);
-          return <circle key={i} cx={px} cy={py} r="4.5" fill="#A9D9EE" />;
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Xi-lanh khí lý tưởng và áp kế Bourdon">
+        {/* Chamber with temperature tint */}
+        <rect x="24" y="34" width="232" height="122" rx="8" fill={chamberGlow} fillOpacity="0.16" stroke="#C99A43" strokeWidth="3" />
+        {Array.from({ length: particleCount }).map((_, i) => {
+          const spanX = Math.max(24, pistonX - 42);
+          const rawX = (i * 37 + t * 65 * speedFactor) % (spanX * 2);
+          const px = 34 + (rawX <= spanX ? rawX : spanX * 2 - rawX);
+          const rawY = (i * 53 + t * 50 * speedFactor) % 192;
+          const py = 46 + (rawY <= 96 ? rawY : 192 - rawY);
+          return <circle key={i} cx={px} cy={py} r="4" fill={tempK > 420 ? "#F6CD91" : "#A9D9EE"} stroke="#FFF8E7" strokeOpacity="0.4" />;
         })}
-        <rect x={pistonX} y="36" width="18" height="118" fill="#C99A43" stroke="#FFF8E7" strokeWidth="2" />
-        <rect x={pistonX + 18} y="88" width={Math.max(10, 326 - pistonX)} height="14" fill="#74513C" />
+        {/* Piston Head & Rod */}
+        <rect x={pistonX} y="36" width="16" height="118" fill="#C99A43" stroke="#FFF8E7" strokeWidth="2" />
+        <rect x={pistonX + 16} y="88" width={Math.max(8, 250 - pistonX)} height="14" fill="#74513C" />
+        {/* Bourdon Analog Pressure Gauge on Right */}
+        <path d="M 272 104 A 38 38 0 0 1 348 104" fill="#14202C" stroke="#C99A43" strokeWidth="2.5" />
+        <path d="M 272 104 A 38 38 0 0 1 348 104" fill="none" stroke={pressFrac > 0.75 ? "#F3B8B8" : "#B8D8B2"} strokeWidth="4" strokeDasharray={`${Math.round(pressFrac * 120)} 140`} />
+        <line x1="310" y1="104" x2={310 + Math.cos(needleAng) * 30} y2={104 - Math.sin(needleAng) * 30} stroke="#F6CD91" strokeWidth="2.8" strokeLinecap="round" />
+        <circle cx="310" cy="104" r="4.5" fill="#F3B8B8" />
+        <text x="310" y="126" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+          {pressKPa.toFixed(1)} kPa
+        </text>
+        <text x="310" y="142" textAnchor="middle" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace">
+          {(pressKPa / 101.325).toFixed(2)} atm
+        </text>
+        <text x="140" y="176" textAnchor="middle" fill="#F4E4C1" fontSize="10" fontFamily="monospace">
+          V = {vL} L · T = {tempK} K · n = {nMol} mol
+        </text>
       </svg>
     );
   }
 
   if (visualKind === "photoelectric") {
-    const ejected = p > 0.05;
+    const wl = params.wavelengthNm ?? 320;
+    const workEv = params.workFunctionEv ?? 2.3;
+    const photonEv = 1240 / Math.max(150, wl);
+    const ejected = photonEv >= workEv;
+    const keMax = Math.max(0, photonEv - workEv);
+    const beamColor =
+      wl < 380
+        ? "#C9B6E4"
+        : wl < 450
+        ? "#7F9CF5"
+        : wl < 495
+        ? "#63B3ED"
+        : wl < 570
+        ? "#68D391"
+        : wl < 610
+        ? "#F6E05E"
+        : "#FF6B6B";
+    const meterFrac = ejected ? Math.min(1, 0.25 + keMax / 4) : 0;
+    const meterRad = Math.PI - meterFrac * Math.PI;
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Hiệu ứng quang điện ngoài">
-        <rect x="45" y="32" width="270" height="126" rx="18" fill="#182330" stroke="#C99A43" strokeWidth="2.5" />
-        <rect x="70" y="54" width="14" height="82" rx="3" fill="#B8C4CC" />
-        <rect x="276" y="54" width="14" height="82" rx="3" fill="#C99A43" />
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Hiệu ứng quang điện ngoài và phổ bước sóng ánh sáng">
+        <rect x="24" y="28" width="218" height="122" rx="18" fill="#182330" stroke="#C99A43" strokeWidth="2.5" />
+        <rect x="46" y="48" width="14" height="82" rx="3" fill="#B8C4CC" />
+        <text x="53" y="144" textAnchor="middle" fill="#A9D9EE" fontSize="8.5" fontFamily="monospace">Catôt</text>
+        <rect x="206" y="48" width="14" height="82" rx="3" fill="#C99A43" />
+        <text x="213" y="144" textAnchor="middle" fill="#F6CD91" fontSize="8.5" fontFamily="monospace">Anôt</text>
+        {/* Wavelength-colored incident photons */}
         {[0, 1, 2].map((i) => (
-          <line key={i} x1={135 + i * 20} y1="22" x2={84} y2={72 + i * 22} stroke="#C9B6E4" strokeWidth="2.5" strokeDasharray="5 3" />
+          <line key={i} x1={115 + i * 20} y1="14" x2={60} y2={62 + i * 22} stroke={beamColor} strokeWidth="2.8" strokeDasharray="5 3" />
         ))}
+        <text x="166" y="22" fill={beamColor} fontSize="9.5" fontFamily="monospace" fontWeight="bold">
+          λ={wl}nm ({photonEv.toFixed(2)}eV)
+        </text>
         {ejected ? (
           [0, 1, 2, 3].map((i) => {
-            const ex = 90 + (((t * 95 * (0.4 + p) + i * 48) % 180));
-            return <circle key={i} cx={ex} cy={68 + i * 18} r="4.5" fill="#F6CD91" />;
+            const ex = 64 + (((t * (75 + keMax * 45) + i * 42) % 140));
+            return <circle key={i} cx={ex} cy={62 + i * 18} r="4.5" fill="#F6CD91" stroke="#FFF8E7" strokeWidth="1" />;
           })
         ) : (
-          <text x="180" y="100" textAnchor="middle" fill="#F3B8B8" fontSize="12" fontWeight="bold">
-            hf &lt; A: Chưa bật quang electron!
+          <text x="134" y="96" textAnchor="middle" fill="#F3B8B8" fontSize="10.5" fontWeight="bold">
+            hf &lt; A ({workEv} eV): Tắt dòng!
           </text>
         )}
+        {/* Micro-ammeter & Energy Comparison on Right */}
+        <path d="M 262 82 A 36 36 0 0 1 334 82" fill="#14202C" stroke="#C99A43" strokeWidth="2" />
+        <line x1="298" y1="82" x2={298 + Math.cos(meterRad) * 28} y2={82 - Math.sin(meterRad) * 28} stroke="#B8D8B2" strokeWidth="2.8" />
+        <text x="298" y="99" textAnchor="middle" fill="#F6CD91" fontSize="9.5" fontFamily="monospace" fontWeight="bold">
+          {ejected ? "CÓ DÒNG e⁻" : "I = 0 μA"}
+        </text>
+        {/* Photon vs Work function bars */}
+        <text x="254" y="122" fill={beamColor} fontSize="9" fontFamily="monospace">hf={photonEv.toFixed(2)}</text>
+        <rect x="254" y="126" width={Math.min(92, photonEv * 13)} height="8" rx="3" fill={beamColor} />
+        <text x="254" y="146" fill="#F3B8B8" fontSize="9" fontFamily="monospace">A={workEv.toFixed(1)}</text>
+        <rect x="254" y="150" width={Math.min(92, workEv * 13)} height="8" rx="3" fill="#8C3B47" />
+        <text x="134" y="176" textAnchor="middle" fill="#B8D8B2" fontSize="10" fontFamily="monospace">
+          {ejected ? `Động năng cực đại E_đmax = ${keMax.toFixed(2)} eV` : `Cần λ ≤ ${Math.round(1240 / workEv)} nm để bật electron!`}
+        </text>
       </svg>
     );
   }
@@ -2078,6 +2190,10 @@ function ParametricPhysicsDiagram({
       );
     }
 
+    const dT = params.dT ?? 25;
+    const matC = params.c ?? 4200;
+    const vibAmp = Math.max(0.8, (dT / 80) * 5.5);
+    const matName = matC <= 420 ? "Đồng (c=380)" : matC <= 600 ? "Sắt (c=460)" : "Nước / Chất giữ nhiệt";
     return (
       <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Dẫn nhiệt và nhiệt lượng Q = mcΔT">
         <defs>
@@ -2087,9 +2203,23 @@ function ParametricPhysicsDiagram({
             <stop offset="100%" stopColor="#5CA4C9" />
           </linearGradient>
         </defs>
-        <rect x="44" y="72" width="272" height="44" rx="10" fill="url(#heatGrad)" stroke="#FFF8E7" strokeWidth="2.5" />
-        <text x="58" y="99" fill="#243447" fontSize="12" fontWeight="bold">Nguồn nóng</text>
-        <text x="234" y="99" fill="#243447" fontSize="12" fontWeight="bold">Nguồn lạnh</text>
+        {/* Conducting Bar + Vibrating Lattice Atoms */}
+        <rect x="44" y="64" width="272" height="52" rx="10" fill="url(#heatGrad)" stroke="#FFF8E7" strokeWidth="2.5" />
+        {Array.from({ length: 8 }).map((_, i) => {
+          const baseX = 68 + i * 32;
+          const localAmp = vibAmp * (1 - i * 0.08);
+          const dx = Math.sin(t * 14 + i * 1.3) * localAmp;
+          const dy = Math.cos(t * 16 + i * 0.9) * localAmp;
+          return <circle key={i} cx={baseX + dx} cy={90 + dy} r="4.5" fill="#243447" fillOpacity="0.65" stroke="#FFF8E7" strokeWidth="1" />;
+        })}
+        <text x="54" y="52" fill="#F3B8B8" fontSize="10.5" fontFamily="monospace" fontWeight="bold">Nguồn nóng (+{dT}°C)</text>
+        <text x="306" y="52" textAnchor="end" fill="#A9D9EE" fontSize="10.5" fontFamily="monospace" fontWeight="bold">Đầu lạnh</text>
+        <text x="180" y="144" textAnchor="middle" fill="#F6CD91" fontSize="11" fontFamily="monospace" fontWeight="bold">
+          {matName} · Q = m·c·ΔT = {primaryValue} {primaryUnit}
+        </text>
+        <text x="180" y="164" textAnchor="middle" fill="#B8D8B2" fontSize="9.5" fontFamily="monospace">
+          Phân tử đầu nóng dao động mạnh va chạm truyền động năng sang đầu lạnh
+        </text>
       </svg>
     );
   }
@@ -2122,15 +2252,66 @@ function ParametricPhysicsDiagram({
         </svg>
       );
     }
+    const qMicro = params.qMicro ?? 2;
+    const rM = params.r ?? 0.5;
+    const isPos = qMicro >= 0;
+    const testDistPx = 46 + ((rM - 0.1) / 2.9) * 145;
+    const eLen = Math.max(12, Math.min(48, 42 * (0.25 / Math.max(0.1, rM * rM)) * (Math.abs(qMicro) / 2)));
+    const testX = 110 + testDistPx;
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Điện trường tĩnh">
-        <circle cx="115" cy="95" r="18" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
-        <text x="115" y="100" textAnchor="middle" fill="#FFF8E7" fontSize="14" fontWeight="bold">+</text>
-        <circle cx="245" cy="95" r="18" fill="#5CA4C9" stroke="#FFF8E7" strokeWidth="2" />
-        <text x="245" y="100" textAnchor="middle" fill="#FFF8E7" fontSize="16" fontWeight="bold">−</text>
-        {[-40, -18, 0, 18, 40].map((dy) => (
-          <path key={dy} d={`M 133 95 Q 180 ${95 + dy * 1.4} 227 95`} fill="none" stroke="#F6CD91" strokeWidth="2" strokeOpacity={0.35 + p * 0.6} />
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Điện trường tĩnh và cường độ E tại điểm thử">
+        <defs>
+          <marker id="efArr" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="7" refX="7" refY="3.5" orient="auto">
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#F6CD91" />
+          </marker>
+        </defs>
+        {/* Equipotential rings */}
+        {[38, 72, 108].map((rr) => (
+          <circle key={rr} cx="110" cy="95" r={rr} fill="none" stroke="#A9D9EE" strokeOpacity="0.22" strokeDasharray="3 3" />
         ))}
+        {/* Radial electric field rays */}
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const x1 = 110 + Math.cos(rad) * 24;
+          const y1 = 95 + Math.sin(rad) * 24;
+          const x2 = 110 + Math.cos(rad) * 76;
+          const y2 = 95 + Math.sin(rad) * 76;
+          return (
+            <line
+              key={deg}
+              x1={isPos ? x1 : x2}
+              y1={isPos ? y1 : y2}
+              x2={isPos ? x2 : x1}
+              y2={isPos ? y2 : y1}
+              stroke="#C99A43"
+              strokeOpacity="0.6"
+              strokeWidth="1.8"
+              markerEnd="url(#efArr)"
+            />
+          );
+        })}
+        {/* Source Charge q */}
+        <circle cx="110" cy="95" r="20" fill={isPos ? "#8C3B47" : "#3B74B8"} stroke="#FFF8E7" strokeWidth="2.5" />
+        <text x="110" y="101" textAnchor="middle" fill="#FFF8E7" fontSize="14" fontWeight="bold">
+          {isPos ? `+${qMicro}` : qMicro}μC
+        </text>
+        {/* Test point q0 at exact distance r */}
+        <circle cx={testX} cy="95" r="6.5" fill="#B8D8B2" stroke="#243447" strokeWidth="1.5" />
+        <line
+          x1={testX}
+          y1="95"
+          x2={isPos ? Math.min(348, testX + eLen) : Math.max(134, testX - eLen)}
+          y2="95"
+          stroke="#F6CD91"
+          strokeWidth="3.5"
+          markerEnd="url(#efArr)"
+        />
+        <text x={testX} y="80" textAnchor="middle" fill="#B8D8B2" fontSize="9.5" fontFamily="monospace" fontWeight="bold">
+          q₀ (r={rM}m)
+        </text>
+        <text x="180" y="176" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace">
+          E = k|q|/r² = {primaryValue} {primaryUnit} ({isPos ? "Hướng RA xa" : "Hướng VÀO tâm"})
+        </text>
       </svg>
     );
   }
@@ -2234,17 +2415,38 @@ function ParametricPhysicsDiagram({
         </svg>
       );
     }
-    const sinkPx = p * 28;
-    const areaW = Math.max(36, Math.min(140, (params.S ?? 0.5) * 90));
+    const sinkPx = p * 26;
+    const areaW = Math.max(24, Math.min(82, (params.S ?? 0.1) * 90));
+    const depthM = params.depth ?? 3;
+    const waterJet = 14 + (depthM / 20) * 62;
+    const waterLevelY = 148 - (depthM / 20) * 92;
     return (
-      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Áp suất p = F / S">
-        <rect x="40" y="128" width="280" height="44" rx="8" fill="#8C674E" />
-        <rect x={180 - areaW / 2} y={76 + sinkPx} width={areaW} height="54" rx="6" fill="#F6CD91" stroke="#243447" strokeWidth="2.5" />
-        <line x1="180" y1="22" x2="180" y2={70 + sinkPx} stroke="#F3B8B8" strokeWidth="4.5" />
-        <polygon points={`180,${76 + sinkPx} 173,${65 + sinkPx} 187,${65 + sinkPx}`} fill="#F3B8B8" />
-        <text x="195" y="42" fill="#F3B8B8" fontSize="12" fontFamily="monospace" fontWeight="bold">F = {params.F ?? 100} N</text>
-        <text x="180" y="160" textAnchor="middle" fill="#FFF8E7" fontSize="11" fontFamily="monospace">
-          Tiết diện tiếp xúc S → Áp suất p = F / S
+      <svg viewBox="0 0 360 190" className="w-full h-auto block" role="img" aria-label="Áp suất chất rắn p = F/S và áp suất thủy tĩnh p = ρgh">
+        {/* Left Chamber: Solid Pressure on Elastic Pad */}
+        <rect x="16" y="124" width="144" height="36" rx="8" fill="#8C674E" />
+        <path d={`M 24 124 Q 88 ${124 + sinkPx} 152 124`} fill="#74513C" />
+        <rect x={88 - areaW / 2} y={76 + sinkPx * 0.6} width={areaW} height="48" rx="5" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+        <line x1="88" y1="26" x2="88" y2={70 + sinkPx * 0.6} stroke="#F3B8B8" strokeWidth="3.8" />
+        <polygon points={`88,${76 + sinkPx * 0.6} 82,${65 + sinkPx * 0.6} 94,${65 + sinkPx * 0.6}`} fill="#F3B8B8" />
+        <text x="88" y="20" textAnchor="middle" fill="#F3B8B8" fontSize="9.5" fontFamily="monospace" fontWeight="bold">
+          Rắn: F={params.F ?? 200}N, S={params.S ?? 0.1}m²
+        </text>
+        {/* Right Chamber: Hydrostatic Pressure Tank p = ρgh */}
+        <rect x="184" y="34" width="76" height="126" rx="6" fill="none" stroke="#FFF8E7" strokeWidth="2.5" />
+        <rect x="186" y={waterLevelY} width="72" height={158 - waterLevelY} fill="#5CA4C9" fillOpacity="0.65" />
+        {/* Water jet bursting from bottom hole proportionally to depth */}
+        <path
+          d={`M 260 144 Q ${260 + waterJet * 0.7} 144 ${260 + waterJet} 166`}
+          fill="none"
+          stroke="#A9D9EE"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+        <text x="270" y="20" textAnchor="middle" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace" fontWeight="bold">
+          Lỏng: h={depthM}m → {(9.8 * depthM).toFixed(1)}kPa
+        </text>
+        <text x="180" y="180" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace">
+          p_rắn = F/S · p_lỏng = ρ·g·h (càng sâu tia nước phun càng xa!)
         </text>
       </svg>
     );
