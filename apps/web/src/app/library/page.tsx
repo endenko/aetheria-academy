@@ -19,9 +19,14 @@ export default function LibraryPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <div>
-        <h1 className="font-serif text-3xl font-bold text-[#243447]">Thư viện Kiến thức & Sách giáo khoa Tương tác</h1>
-        <p className="text-[#5A4636] mt-1">Tra cứu chương, bài học 7 bước và ánh xạ chương trình GDPT 2018 từ Lớp 6 đến Lớp 12.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-3xl font-bold text-[#243447]">Thư viện Kiến thức &amp; Sách giáo khoa Tương tác</h1>
+          <p className="text-[#5A4636] mt-1">Tra cứu chương, bài học 7 bước và ánh xạ chương trình GDPT 2018 từ Lớp 6 đến Lớp 12.</p>
+        </div>
+        <Link href="/media-hub">
+          <AcademyButton variant="gold">Video Thí nghiệm &amp; Dữ liệu Tải về →</AcademyButton>
+        </Link>
       </div>
 
       <div className="flex flex-wrap gap-3">

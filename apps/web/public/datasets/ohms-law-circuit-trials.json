@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "titleVi": "Bảng Đo Định Luật Ohm (I = U / R)",
+    "unitSystem": "SI"
+  },
+  "headers": [
+    "hieu_dien_the_V",
+    "R1_ohm",
+    "I1_A",
+    "cong_suat_P1_W",
+    "R2_ohm",
+    "I2_A",
+    "cong_suat_P2_W"
+  ],
+  "rows": [
+    {
+      "hieu_dien_the_V": 1.5,
+      "R1_ohm": 10.0,
+      "I1_A": 0.15,
+      "cong_suat_P1_W": 0.225,
+      "R2_ohm": 25.0,
+      "I2_A": 0.06,
+      "cong_suat_P2_W": 0.09
+    },
+    {
+      "hieu_dien_the_V": 3.0,
+      "R1_ohm": 10.0,
+      "I1_A": 0.3,
+      "cong_suat_P1_W": 0.9,
+      "R2_ohm": 25.0,
+      "I2_A": 0.12,
+      "cong_suat_P2_W": 0.36
+    },
+    {
+      "hieu_dien_the_V": 4.5,
+      "R1_ohm": 10.0,
+      "I1_A": 0.45,
+      "cong_suat_P1_W": 2.025,
+      "R2_ohm": 25.0,
+      "I2_A": 0.18,
+      "cong_suat_P2_W": 0.81
+    },
+    {
+      "hieu_dien_the_V": 6.0,
+      "R1_ohm": 10.0,
+      "I1_A": 0.6,
+      "cong_suat_P1_W": 3.6,
+      "R2_ohm": 25.0,
+      "I2_A": 0.24,
+      "cong_suat_P2_W": 1.44
+    },
+    {
+      "hieu_dien_the_V": 9.0,
+      "R1_ohm": 10.0,
+      "I1_A": 0.9,
+      "cong_suat_P1_W": 8.1,
+      "R2_ohm": 25.0,
+      "I2_A": 0.36,
+      "cong_suat_P2_W": 3.24
+    },
+    {
+      "hieu_dien_the_V": 12.0,
+      "R1_ohm": 10.0,
+      "I1_A": 1.2,
+      "cong_suat_P1_W": 14.4,
+      "R2_ohm": 25.0,
+      "I2_A": 0.48,
+      "cong_suat_P2_W": 5.76
+    }
+  ]
+}

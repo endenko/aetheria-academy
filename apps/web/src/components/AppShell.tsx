@@ -27,6 +27,7 @@ const PRIMARY_NAV = [
 ];
 
 const EXPLORE_LINKS = [
+  { href: "/media-hub", label: "Rạp Video & Dữ liệu Thực tế", badge: "Mới" },
   { href: "/explore/stem-workshop", label: "Xưởng Thực hành STEM", badge: "Mới" },
   { href: "/explore/formula-to-world", label: "Biến công thức thành thế giới", badge: "Nổi bật" },
   { href: "/explore/what-if", label: "What If? — Điều gì xảy ra nếu..." },

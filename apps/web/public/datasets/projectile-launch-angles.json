@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "titleVi": "Số Liệu Tầm Xa Ném Xiên Theo Góc Bắn (v₀ = 20 m/s)",
+    "gravity": 9.81
+  },
+  "headers": [
+    "van_toc_dau_ms",
+    "goc_nem_do",
+    "thoi_gian_bay_s",
+    "do_cao_cuc_dai_m",
+    "tam_xa_m"
+  ],
+  "rows": [
+    {
+      "van_toc_dau_ms": 20,
+      "goc_nem_do": 15,
+      "thoi_gian_bay_s": 1.055,
+      "do_cao_cuc_dai_m": 1.366,
+      "tam_xa_m": 20.387
+    },
+    {
+      "van_toc_dau_ms": 20,
+      "goc_nem_do": 30,
+      "thoi_gian_bay_s": 2.039,
+      "do_cao_cuc_dai_m": 5.097,
+      "tam_xa_m": 35.312
+    },
+    {
+      "van_toc_dau_ms": 20,
+      "goc_nem_do": 35,
+      "thoi_gian_bay_s": 2.339,
+      "do_cao_cuc_dai_m": 6.707,
+      "tam_xa_m": 38.316
+    },
+    {
+      "van_toc_dau_ms": 20,
+      "goc_nem_do": 45,
+      "thoi_gian_bay_s": 2.883,
+      "do_cao_cuc_dai_m": 10.194,
+      "tam_xa_m": 40.775
+    },
+    {
+      "van_toc_dau_ms": 20,
+      "goc_nem_do": 55,
+      "thoi_gian_bay_s": 3.34,
+      "do_cao_cuc_dai_m": 13.68,
+      "tam_xa_m": 38.316
+    },
+    {
+      "van_toc_dau_ms": 20,
+      "goc_nem_do": 60,
+      "thoi_gian_bay_s": 3.531,
+      "do_cao_cuc_dai_m": 15.291,
+      "tam_xa_m": 35.312
+    },
+    {
+      "van_toc_dau_ms": 20,
+      "goc_nem_do": 75,
+      "thoi_gian_bay_s": 3.939,
+      "do_cao_cuc_dai_m": 19.022,
+      "tam_xa_m": 20.387
+    }
+  ]
+}

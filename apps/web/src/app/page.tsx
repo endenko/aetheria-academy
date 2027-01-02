@@ -14,7 +14,7 @@ import { FORMULA_LIBRARY } from "@aetheria/formula-engine";
 import { TIME_MACHINE_ERAS } from "@aetheria/design-system";
 import { HeroPendulumLab } from "@/components/HeroPendulumLab";
 import { AcademyFaqAccordion, AcademyProfessorsShowcase } from "@/components/LandingInteractiveSections";
-import { ArrowRight, Sparkles, Compass, GraduationCap, FlaskConical, CheckCircle2, Clock, Search, Swords, RotateCcw, Wand2, Hammer } from "lucide-react";
+import { ArrowRight, Sparkles, Compass, GraduationCap, FlaskConical, CheckCircle2, Clock, Search, Swords, RotateCcw, Wand2, Hammer, Film, Download } from "lucide-react";
 
 const LEARNING_CYCLE = [
   { step: "1", title: "Quan sát", desc: "Chứng kiến hiện tượng sống động trong xưởng cổ điển." },
@@ -383,6 +383,77 @@ export default function LandingPage() {
                 }
               />
             ))}
+          </div>
+        </section>
+
+        {/* 4.5. RẠP VIDEO THÍ NGHIỆM THỰC TẾ, ẢNH TƯ LIỆU & DỮ LIỆU TẢI VỀ */}
+        <section className="rounded-3xl bg-[#FFFDF7] border-2 border-[#C99A43] p-6 sm:p-8 shadow-lg space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#8C3B47] mb-1">
+                <Film className="w-4 h-4" /> KHO ĐA PHƯƠNG TIỆN &amp; DỮ LIỆU THỰC NGHIỆM THẬT
+              </div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">
+                Xem Video Thực Tế Trên YouTube &amp; Tải Bộ Dữ Liệu Thực Hành
+              </h2>
+              <p className="text-sm text-[#5A4636] mt-1">
+                18 video thí nghiệm đã xác thực (NASA, ĐH Harvard, Veritasium), 7 video .MP4 ngoại tuyến, 11 ảnh kính hiển vi / thiên văn thật và 8 bộ số liệu .CSV/.JSON tải thẳng về máy.
+              </p>
+            </div>
+            <Link href="/media-hub">
+              <AcademyButton variant="gold" size="lg">
+                <Film className="w-4 h-4" /> Mở Rạp Video &amp; Kho Dữ Liệu →
+              </AcademyButton>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-5 rounded-2xl bg-[#243447] p-3 border border-[#C99A43]/70 space-y-2.5">
+              <video
+                controls
+                playsInline
+                loop
+                muted
+                preload="metadata"
+                className="w-full aspect-video rounded-xl bg-[#182232]"
+                aria-label="Video tư liệu NASA Apollo 15 thả búa và lông chim"
+              >
+                <source src="/media/videos/apollo15-archival.mp4" type="video/mp4" />
+              </video>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#FFF8E7] px-1">
+                <span className="font-serif font-bold text-[#F6CD91]">Tư liệu thật NASA: Apollo 15 trên Mặt Trăng</span>
+                <a
+                  href="/datasets/apollo15-vacuum-freefall.csv"
+                  download
+                  className="inline-flex items-center gap-1 text-[#A9D9EE] underline font-mono"
+                >
+                  <Download className="w-3.5 h-3.5" /> Tải số liệu (.CSV)
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                { src: "/media/real/apollo15-hammer-feather.gif", label: "Ảnh động NASA Apollo 15", badge: "GIF Thật" },
+                { src: "/media/real/elodea-chloroplasts.jpg", label: "Tế bào lục lạp 400x", badge: "Hiển vi" },
+                { src: "/media/real/solar-eclipse-2024.jpg", label: "Nhật thực toàn phần", badge: "Thiên văn" },
+                { src: "/media/real/universal-indicator-paper.jpg", label: "Giấy chỉ thị pH 1–14", badge: "Hóa học" },
+              ].map((item) => (
+                <Link
+                  key={item.src}
+                  href="/media-hub"
+                  className="group rounded-2xl overflow-hidden border border-[#C99A43]/60 bg-[#FFF8E7] hover:border-[#243447] transition-colors"
+                >
+                  <div className="relative aspect-[4/3] bg-[#182232] overflow-hidden">
+                    <img src={item.src} alt={item.label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#243447]/90 text-[#F6CD91] text-[10px] font-mono">
+                      {item.badge}
+                    </span>
+                  </div>
+                  <div className="p-2.5 text-xs font-serif font-bold text-[#243447] leading-snug">{item.label}</div>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 

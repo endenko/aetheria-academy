@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/history/page.tsx": {
-    "mtime": 1798653453.5062208,
-    "seen": 1798653756.1380932,
-    "ast_hash": "2a8096636b4acf9bd6322096ed875fa6",
+    "mtime": 1798911269.6365955,
+    "seen": 1798911706.7595158,
+    "ast_hash": "aa8ed39e3ca59adb9c2f3e579c4b7e4f",
     "semantic_hash": ""
   },
   "apps/web/src/app/knowledge-map/page.tsx": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/laboratory/page.tsx": {
-    "mtime": 1798871151.3570135,
-    "seen": 1798871380.7312417,
-    "ast_hash": "2f9053fcf335fdbe2ed6547169eeb2e3",
+    "mtime": 1798911269.6650066,
+    "seen": 1798911706.7596314,
+    "ast_hash": "6fe41507213fe8b36f41c26aedae5837",
     "semantic_hash": ""
   },
   "apps/web/src/app/layout.tsx": {
@@ -306,15 +306,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/lessons/[slug]/page.tsx": {
-    "mtime": 1798872274.1592553,
-    "seen": 1798872392.3936746,
-    "ast_hash": "c5d85b96b8da3c6d146c7d30ace62344",
+    "mtime": 1798911586.1125944,
+    "seen": 1798911706.7597456,
+    "ast_hash": "7781e0060cb2971308fa0ba9498a185d",
     "semantic_hash": ""
   },
   "apps/web/src/app/library/page.tsx": {
-    "mtime": 1798615756.8298416,
-    "seen": 1798616224.728101,
-    "ast_hash": "24a1e1888df309ac070959c90c957f34",
+    "mtime": 1798911269.693371,
+    "seen": 1798911706.759748,
+    "ast_hash": "5aebc08436b804ccc3ec0f53e8effa65",
     "semantic_hash": ""
   },
   "apps/web/src/app/login/page.tsx": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/page.tsx": {
-    "mtime": 1798873289.9401414,
-    "seen": 1798873444.533417,
-    "ast_hash": "863f6980b851f9e84ef88dfa0e0d1958",
+    "mtime": 1798911269.725439,
+    "seen": 1798911706.7603223,
+    "ast_hash": "5caa649eb5651572f1a4500bd9886a25",
     "semantic_hash": ""
   },
   "apps/web/src/app/periodic-table/page.tsx": {
@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/scientists/[slug]/page.tsx": {
-    "mtime": 1798605434.5141592,
-    "seen": 1798605770.804054,
-    "ast_hash": "23b5e9aeed6a80d1638beee283885c9f",
+    "mtime": 1798911254.937024,
+    "seen": 1798911706.7612185,
+    "ast_hash": "9850d95d0aff48eee3c9ac714dc9deac",
     "semantic_hash": ""
   },
   "apps/web/src/app/settings/page.tsx": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/AppShell.tsx": {
-    "mtime": 1798871156.7164018,
-    "seen": 1798871380.73341,
-    "ast_hash": "a9d7f758a49c8e994bed8968f8948d09",
+    "mtime": 1798911253.8804817,
+    "seen": 1798911706.7619617,
+    "ast_hash": "8d88171a83ec14a5c714cc010c7da343",
     "semantic_hash": ""
   },
   "apps/web/src/components/HeroPendulumLab.tsx": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/SubjectCatalogView.tsx": {
-    "mtime": 1798653453.4536982,
-    "seen": 1798653756.1405966,
-    "ast_hash": "92f354e774d1697c6a3fabc29af0856d",
+    "mtime": 1798911269.2556064,
+    "seen": 1798911706.7640066,
+    "ast_hash": "b75b54437e5b7f5a32b8d6f161aecbec",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/ChemistrySimulations.tsx": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/UniversalSimulationWorkspace.tsx": {
-    "mtime": 1798872900.5762188,
-    "seen": 1798873047.4929845,
-    "ast_hash": "1011bd1b072f374b237c12226f38b626",
+    "mtime": 1798911254.42019,
+    "seen": 1798911706.7645652,
+    "ast_hash": "464401b654a73c7befde2e0b4b72b02a",
     "semantic_hash": ""
   },
   "apps/web/src/lib/auth.ts": {
@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "packages/educational-content/src/index.ts": {
-    "mtime": 1798626134.6690664,
-    "seen": 1798626464.2310963,
-    "ast_hash": "c0f96a5c93504460b2dd33cb10125322",
+    "mtime": 1798911199.2730458,
+    "seen": 1798911706.7673693,
+    "ast_hash": "dabc1c1b482478213647e73aaf7518a2",
     "semantic_hash": ""
   },
   "packages/formula-engine/package.json": {
@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "packages/ui/src/Components.tsx": {
-    "mtime": 1798871055.534887,
-    "seen": 1798871380.737776,
-    "ast_hash": "928893e3ce81b20981d14ac81d3b64fc",
+    "mtime": 1798911462.7981558,
+    "seen": 1798911706.769131,
+    "ast_hash": "93cd29dd021e3b8f80cb0814b4b1c457",
     "semantic_hash": ""
   },
   "packages/ui/src/MathFormula.tsx": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   ".serena/memories/current_phase.md": {
-    "mtime": 1798873439.1055894,
-    "seen": 1798873444.540394,
-    "ast_hash": "1530c7a4da33ebcfaa7537e17645edff",
+    "mtime": 1798874689.868517,
+    "seen": 1798911706.7710366,
+    "ast_hash": "6a20280a72fd6cb142043627af23612a",
     "semantic_hash": ""
   },
   ".serena/memories/curriculum_mapping.md": {
@@ -1209,6 +1209,306 @@
     "mtime": 1798874590.1853127,
     "seen": 1798874683.1149874,
     "ast_hash": "016584292e9ab92695ad711894f0b049",
+    "semantic_hash": ""
+  },
+  "apps/web/public/datasets/apollo15-vacuum-freefall.json": {
+    "mtime": 1798911107.7877374,
+    "seen": 1798911706.754821,
+    "ast_hash": "f7f75d6c4640ec8356ca8bfd5766ae75",
+    "semantic_hash": ""
+  },
+  "apps/web/public/datasets/archimedes-buoyancy-materials.json": {
+    "mtime": 1798911107.7957366,
+    "seen": 1798911706.754824,
+    "ast_hash": "343bb81297dde0c54dbb719f26c6df00",
+    "semantic_hash": ""
+  },
+  "apps/web/public/datasets/kepler-solar-system-nasa.json": {
+    "mtime": 1798911107.7917368,
+    "seen": 1798911706.7548265,
+    "ast_hash": "7f6fe6db96d0f30ef93e9b7c80cb7e72",
+    "semantic_hash": ""
+  },
+  "apps/web/public/datasets/newton-second-law-trials.json": {
+    "mtime": 1798911107.7897353,
+    "seen": 1798911706.7548287,
+    "ast_hash": "ef51fd061dfb78fbd44132fa6c33e1c1",
+    "semantic_hash": ""
+  },
+  "apps/web/public/datasets/ohms-law-circuit-trials.json": {
+    "mtime": 1798911107.7927358,
+    "seen": 1798911706.7548308,
+    "ast_hash": "ef3a7963d2c21fc2559a14ce754605b0",
+    "semantic_hash": ""
+  },
+  "apps/web/public/datasets/pendulum-gravity-comparison.json": {
+    "mtime": 1798911107.7897353,
+    "seen": 1798911706.7548327,
+    "ast_hash": "9eac2edcdcf2af7814293185fe7ab290",
+    "semantic_hash": ""
+  },
+  "apps/web/public/datasets/ph-indicator-spectrum.json": {
+    "mtime": 1798911107.7917368,
+    "seen": 1798911706.7548347,
+    "ast_hash": "c0db3ae0b15273219fd8b3b119eb997f",
+    "semantic_hash": ""
+  },
+  "apps/web/public/datasets/projectile-launch-angles.json": {
+    "mtime": 1798911107.793735,
+    "seen": 1798911706.754837,
+    "ast_hash": "e11222bcc543dfe11b3d17e5e50cd469",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/media-hub/page.tsx": {
+    "mtime": 1798911462.8394487,
+    "seen": 1798911706.7599814,
+    "ast_hash": "06a8ab55be0c409c62fc8a777f82814d",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/media/MultimediaStudio.tsx": {
+    "mtime": 1798911231.5473058,
+    "seen": 1798911706.7641573,
+    "ast_hash": "5ddff79fe3aaad6a2dce8eb0fe612d35",
+    "semantic_hash": ""
+  },
+  "packages/educational-content/src/media.ts": {
+    "mtime": 1798911199.2371075,
+    "seen": 1798911706.767372,
+    "ast_hash": "e12fd943c4a4487125d8de5283fd4d2f",
+    "semantic_hash": ""
+  },
+  "tests/e2e/media-hub.spec.ts": {
+    "mtime": 1798911462.8663187,
+    "seen": 1798911706.7698834,
+    "ast_hash": "ded65fed2022f730641ae68867c0eb32",
+    "semantic_hash": ""
+  },
+  "tests/unit/media-assets.test.ts": {
+    "mtime": 1798911285.2327707,
+    "seen": 1798911706.7702985,
+    "ast_hash": "8c630231040ac94f650d4f0733157647",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/18-Development-Logs/Phase-19-Interactive-Explore-Modes-Visual-Upgrade.md": {
+    "mtime": 1798874703.4695356,
+    "seen": 1798911706.7760253,
+    "ast_hash": "86ea7a5062f3ee99668b88658150a4f0",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/apollo15-hammer-feather.gif": {
+    "mtime": 1798911132.6528757,
+    "seen": 1798911706.776454,
+    "ast_hash": "754df2daae5134da4a42eaeb3f43caf4",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/carina-nebula-jwst.jpg": {
+    "mtime": 1798911100.521047,
+    "seen": 1798911706.776456,
+    "ast_hash": "1083234da3e02b035b692e4d58895be9",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/chladni-plate.jpg": {
+    "mtime": 1798911101.7747328,
+    "seen": 1798911706.7764583,
+    "ast_hash": "0026a0c40e7f780ee5b294dd68d3a484",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/dna-double-helix.png": {
+    "mtime": 1798911104.576641,
+    "seen": 1798911706.77646,
+    "ast_hash": "1196ecb3c4e7d7703a392e376b6a8f3d",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/elodea-chloroplasts.jpg": {
+    "mtime": 1798911097.7880876,
+    "seen": 1798911706.7764618,
+    "ast_hash": "bbac5f72364e595b53a50fb58086523a",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/lunar-eclipse-nasa.jpg": {
+    "mtime": 1798911099.7923393,
+    "seen": 1798911706.776464,
+    "ast_hash": "2cd7d2607f68da6c4d274b7339a391db",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/newtons-cradle.gif": {
+    "mtime": 1798911097.193657,
+    "seen": 1798911706.7764654,
+    "ast_hash": "455b609244fab9353370e79060d0f745",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/principia-orbit-1846.png": {
+    "mtime": 1798911103.9442317,
+    "seen": 1798911706.776467,
+    "ast_hash": "95c11a99c6c31418c858453740cca28c",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/saturn-hubble.jpg": {
+    "mtime": 1798911101.0857127,
+    "seen": 1798911706.776469,
+    "ast_hash": "abcd656cf7d70332b3246461aa6f8967",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/solar-eclipse-2024.jpg": {
+    "mtime": 1798911098.6557834,
+    "seen": 1798911706.7764704,
+    "ast_hash": "3c2c82773db8f5da2b815857c03d2b4e",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/real/universal-indicator-paper.jpg": {
+    "mtime": 1798911102.7409306,
+    "seen": 1798911706.776472,
+    "ast_hash": "1fe7417e68b063475fa4b111a1fbe77e",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/0jGZnMf3rPo.jpg": {
+    "mtime": 1798911088.660526,
+    "seen": 1798911706.7764735,
+    "ast_hash": "3427066e5f85d20d5badd2cf2de14d55",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/3j18i164Hys.jpg": {
+    "mtime": 1798911093.7081397,
+    "seen": 1798911706.776475,
+    "ast_hash": "f5fbce66a32e4b89653d682dc179819f",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/5-ur7bWqlDQ.jpg": {
+    "mtime": 1798911094.7597024,
+    "seen": 1798911706.7764764,
+    "ast_hash": "e9c1bdd81a2e5b26b1a9505288dd9a70",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/BZaTW6lnaEg.jpg": {
+    "mtime": 1798911091.0973618,
+    "seen": 1798911706.7764778,
+    "ast_hash": "5ad62c322fb1b78791baeb867e4711aa",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/EQOel8BLwyM.jpg": {
+    "mtime": 1798911088.1461012,
+    "seen": 1798911706.7764792,
+    "ast_hash": "12928291f2805f920254a758b8844f6d",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/FOFvcNH6IR0.jpg": {
+    "mtime": 1798911087.5595715,
+    "seen": 1798911706.7764804,
+    "ast_hash": "7e04464764f3b145d7190374caaac446",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/GRNslAaXu9k.jpg": {
+    "mtime": 1798911092.6843755,
+    "seen": 1798911706.7764819,
+    "ast_hash": "9041b926c83c7c75ece0830c663c1405",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/Hh58afwzHfA.jpg": {
+    "mtime": 1798911090.6255188,
+    "seen": 1798911706.7764833,
+    "ast_hash": "94da957ed8a6241dff0e1cdbcd743f25",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/Iuv6hY6zsd0.jpg": {
+    "mtime": 1798911089.7554257,
+    "seen": 1798911706.776485,
+    "ast_hash": "8be2d853ade837692c2175d0d2580be8",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/PVyJFzx7zig.jpg": {
+    "mtime": 1798911090.1442266,
+    "seen": 1798911706.7764866,
+    "ast_hash": "30871d0647e350a16ecef5ef542e07de",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/QBAy12rKk5I.jpg": {
+    "mtime": 1798911092.1720347,
+    "seen": 1798911706.7764883,
+    "ast_hash": "6bce0572b39d4ecba922a27e1282cc5c",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/RwhagdXloi4.jpg": {
+    "mtime": 1798911089.284192,
+    "seen": 1798911706.7764895,
+    "ast_hash": "9774065137fc4ce7a852824cb1b1e8c3",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/SOx4J_4YdVA.jpg": {
+    "mtime": 1798911087.0435216,
+    "seen": 1798911706.776491,
+    "ast_hash": "9792e3cbb25fbcc79a9e03ed5b83892c",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/cBGTskrLn18.jpg": {
+    "mtime": 1798911093.0861247,
+    "seen": 1798911706.7764926,
+    "ast_hash": "081674119fb6248f4d472f6512d5b023",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/libKVRa01L8.jpg": {
+    "mtime": 1798911095.256946,
+    "seen": 1798911706.776494,
+    "ast_hash": "80b53f09ae6dc47b59461f67b06081c4",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/o5NBfWv_pao.jpg": {
+    "mtime": 1798911091.6534696,
+    "seen": 1798911706.776496,
+    "ast_hash": "cd582132f776995871b67ae85a401d52",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/oYEgdZ3iEKA.jpg": {
+    "mtime": 1798911086.4948604,
+    "seen": 1798911706.7764971,
+    "ast_hash": "a693c17d3bc6ec9d3917c2e074d985eb",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/yt-thumbs/sNBe1u6QKK0.jpg": {
+    "mtime": 1798911094.2876618,
+    "seen": 1798911706.776499,
+    "ast_hash": "efde8fe452b4ea1959197d7ef0ff408a",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/videos/apollo15-archival.mp4": {
+    "mtime": 1798911131.3068054,
+    "seen": 1798911706.7766163,
+    "ast_hash": "22fff69d20aac57127845ca1c4c98322",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/videos/freefall-vacuum-comparison.mp4": {
+    "mtime": 1798911105.6001759,
+    "seen": 1798911706.7766185,
+    "ast_hash": "05d42fb8162ea560684f672e4e572f82",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/videos/kepler-elliptical-orbit.mp4": {
+    "mtime": 1798911107.7727396,
+    "seen": 1798911706.7766209,
+    "ast_hash": "146e0a2192564efa40bd92ef3312f2d7",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/videos/newton-second-law-carts.mp4": {
+    "mtime": 1798911133.1401594,
+    "seen": 1798911706.7766223,
+    "ast_hash": "ddb615579e41a17b90b6236ae1ab1b33",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/videos/pendulum-harmonic-energy.mp4": {
+    "mtime": 1798911106.390917,
+    "seen": 1798911706.7766242,
+    "ast_hash": "493d7a9d2656cfc416127321cbb76610",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/videos/ph-indicator-rainbow.mp4": {
+    "mtime": 1798911106.7415566,
+    "seen": 1798911706.7766259,
+    "ast_hash": "7671ec84bb295aff7330a34472466e46",
+    "semantic_hash": ""
+  },
+  "apps/web/public/media/videos/wave-interference-ripples.mp4": {
+    "mtime": 1798911107.41597,
+    "seen": 1798911706.7766275,
+    "ast_hash": "e476dda4101a0e26d151a16af20f72cc",
     "semantic_hash": ""
   }
 }

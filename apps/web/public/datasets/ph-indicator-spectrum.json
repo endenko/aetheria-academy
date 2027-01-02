@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "titleVi": "Bảng Đổi Màu Chất Chỉ Thị Theo Thang pH (0–14)",
+    "standardTempC": 25
+  },
+  "headers": [
+    "pH",
+    "mau_dung_dich_thuc_te",
+    "mau_quy_tim",
+    "mau_phenolphthalein",
+    "mau_bromothymol_xanh"
+  ],
+  "rows": [
+    {
+      "pH": 1.0,
+      "mau_dung_dich_thuc_te": "Axit mạnh (HCl 0.1M)",
+      "mau_quy_tim": "Đỏ tươi",
+      "mau_phenolphthalein": "Không màu",
+      "mau_bromothymol_xanh": "Vàng"
+    },
+    {
+      "pH": 2.5,
+      "mau_dung_dich_thuc_te": "Nước chanh tự nhiên",
+      "mau_quy_tim": "Đỏ hồng",
+      "mau_phenolphthalein": "Không màu",
+      "mau_bromothymol_xanh": "Vàng"
+    },
+    {
+      "pH": 4.5,
+      "mau_dung_dich_thuc_te": "Nước mưa / Axit yếu",
+      "mau_quy_tim": "Đỏ nhạt",
+      "mau_phenolphthalein": "Không màu",
+      "mau_bromothymol_xanh": "Vàng"
+    },
+    {
+      "pH": 6.5,
+      "mau_dung_dich_thuc_te": "Sữa tươi",
+      "mau_quy_tim": "Tím hồng",
+      "mau_phenolphthalein": "Không màu",
+      "mau_bromothymol_xanh": "Vàng lục"
+    },
+    {
+      "pH": 7.0,
+      "mau_dung_dich_thuc_te": "Nước tinh khiết",
+      "mau_quy_tim": "Tím chuẩn",
+      "mau_phenolphthalein": "Không màu",
+      "mau_bromothymol_xanh": "Xanh lục"
+    },
+    {
+      "pH": 8.2,
+      "mau_dung_dich_thuc_te": "Nước biển / Baking soda",
+      "mau_quy_tim": "Xanh lam",
+      "mau_phenolphthalein": "Hồng nhạt",
+      "mau_bromothymol_xanh": "Xanh dương"
+    },
+    {
+      "pH": 10.5,
+      "mau_dung_dich_thuc_te": "Dung dịch xà phòng",
+      "mau_quy_tim": "Xanh đậm",
+      "mau_phenolphthalein": "Hồng cánh sen",
+      "mau_bromothymol_xanh": "Xanh dương"
+    },
+    {
+      "pH": 13.0,
+      "mau_dung_dich_thuc_te": "Bazơ mạnh (NaOH 0.1M)",
+      "mau_quy_tim": "Xanh tím",
+      "mau_phenolphthalein": "Đỏ tím đậm",
+      "mau_bromothymol_xanh": "Xanh dương"
+    }
+  ]
+}

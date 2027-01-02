@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SCIENTISTS } from "@aetheria/educational-content";
 import { TIME_MACHINE_ERAS } from "@aetheria/design-system";
 import { AcademyButton, AcademyCard, ParchmentPanel } from "@aetheria/ui";
+import { ContextMediaShowcase } from "@/components/media/MultimediaStudio";
 import { Clock, Search } from "lucide-react";
 
 const FIELD_FILTERS = [
@@ -141,6 +142,8 @@ export default function HistoryPage() {
           ))}
         </div>
       </section>
+
+      <ContextMediaShowcase simSlug="free-fall" subject="physics" />
     </div>
   );
 }

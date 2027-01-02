@@ -1,0 +1,89 @@
+{
+  "metadata": {
+    "titleVi": "Bảng Đo Thí Nghiệm Định Luật II Newton (F = ma)",
+    "unitSystem": "SI"
+  },
+  "headers": [
+    "khoi_luong_kg",
+    "luc_keo_N",
+    "he_so_ma_sat",
+    "hop_luc_N",
+    "gia_toc_ms2",
+    "van_toc_sau_2s_ms",
+    "quang_duong_sau_2s_m"
+  ],
+  "rows": [
+    {
+      "khoi_luong_kg": 2,
+      "luc_keo_N": 10,
+      "he_so_ma_sat": 0,
+      "hop_luc_N": 10.0,
+      "gia_toc_ms2": 5.0,
+      "van_toc_sau_2s_ms": 10.0,
+      "quang_duong_sau_2s_m": 10.0
+    },
+    {
+      "khoi_luong_kg": 5,
+      "luc_keo_N": 10,
+      "he_so_ma_sat": 0,
+      "hop_luc_N": 10.0,
+      "gia_toc_ms2": 2.0,
+      "van_toc_sau_2s_ms": 4.0,
+      "quang_duong_sau_2s_m": 4.0
+    },
+    {
+      "khoi_luong_kg": 5,
+      "luc_keo_N": 20,
+      "he_so_ma_sat": 0,
+      "hop_luc_N": 20.0,
+      "gia_toc_ms2": 4.0,
+      "van_toc_sau_2s_ms": 8.0,
+      "quang_duong_sau_2s_m": 8.0
+    },
+    {
+      "khoi_luong_kg": 10,
+      "luc_keo_N": 20,
+      "he_so_ma_sat": 0,
+      "hop_luc_N": 20.0,
+      "gia_toc_ms2": 2.0,
+      "van_toc_sau_2s_ms": 4.0,
+      "quang_duong_sau_2s_m": 4.0
+    },
+    {
+      "khoi_luong_kg": 5,
+      "luc_keo_N": 20,
+      "he_so_ma_sat": 0.1,
+      "hop_luc_N": 15.095,
+      "gia_toc_ms2": 3.019,
+      "van_toc_sau_2s_ms": 6.038,
+      "quang_duong_sau_2s_m": 6.038
+    },
+    {
+      "khoi_luong_kg": 8,
+      "luc_keo_N": 32,
+      "he_so_ma_sat": 0,
+      "hop_luc_N": 32.0,
+      "gia_toc_ms2": 4.0,
+      "van_toc_sau_2s_ms": 8.0,
+      "quang_duong_sau_2s_m": 8.0
+    },
+    {
+      "khoi_luong_kg": 4,
+      "luc_keo_N": 12,
+      "he_so_ma_sat": 0.05,
+      "hop_luc_N": 10.038,
+      "gia_toc_ms2": 2.51,
+      "van_toc_sau_2s_ms": 5.02,
+      "quang_duong_sau_2s_m": 5.02
+    },
+    {
+      "khoi_luong_kg": 10,
+      "luc_keo_N": 50,
+      "he_so_ma_sat": 0.15,
+      "hop_luc_N": 35.285,
+      "gia_toc_ms2": 3.528,
+      "van_toc_sau_2s_ms": 7.056,
+      "quang_duong_sau_2s_m": 7.056
+    }
+  ]
+}

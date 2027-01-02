@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "titleVi": "Chu Kỳ Con Lắc Đơn Theo Chiều Dài Và Trọng Lực",
+    "unitSystem": "SI"
+  },
+  "headers": [
+    "chieu_dai_m",
+    "T_trai_dat_nho_s",
+    "T_trai_dat_30do_s",
+    "T_mat_trang_s",
+    "T_sao_hoa_s"
+  ],
+  "rows": [
+    {
+      "chieu_dai_m": 0.25,
+      "T_trai_dat_nho_s": 1.003,
+      "T_trai_dat_30do_s": 1.0202,
+      "T_mat_trang_s": 2.4683,
+      "T_sao_hoa_s": 1.631
+    },
+    {
+      "chieu_dai_m": 0.5,
+      "T_trai_dat_nho_s": 1.4185,
+      "T_trai_dat_30do_s": 1.4428,
+      "T_mat_trang_s": 3.4907,
+      "T_sao_hoa_s": 2.3066
+    },
+    {
+      "chieu_dai_m": 0.75,
+      "T_trai_dat_nho_s": 1.7373,
+      "T_trai_dat_30do_s": 1.7671,
+      "T_mat_trang_s": 4.2752,
+      "T_sao_hoa_s": 2.825
+    },
+    {
+      "chieu_dai_m": 1.0,
+      "T_trai_dat_nho_s": 2.0061,
+      "T_trai_dat_30do_s": 2.0405,
+      "T_mat_trang_s": 4.9365,
+      "T_sao_hoa_s": 3.2621
+    },
+    {
+      "chieu_dai_m": 1.25,
+      "T_trai_dat_nho_s": 2.2429,
+      "T_trai_dat_30do_s": 2.2813,
+      "T_mat_trang_s": 5.5192,
+      "T_sao_hoa_s": 3.6471
+    },
+    {
+      "chieu_dai_m": 1.5,
+      "T_trai_dat_nho_s": 2.4569,
+      "T_trai_dat_30do_s": 2.499,
+      "T_mat_trang_s": 6.046,
+      "T_sao_hoa_s": 3.9952
+    },
+    {
+      "chieu_dai_m": 2.0,
+      "T_trai_dat_nho_s": 2.837,
+      "T_trai_dat_30do_s": 2.8856,
+      "T_mat_trang_s": 6.9813,
+      "T_sao_hoa_s": 4.6133
+    }
+  ]
+}

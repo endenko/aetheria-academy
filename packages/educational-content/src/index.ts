@@ -1130,3 +1130,5 @@ export function getChapterBySlug(slug: string): ChapterDefinition | undefined {
 export function getScientistBySlug(slug: string): ScientistProfile | undefined {
   return SCIENTISTS.find((s) => s.slug === slug || s.id === slug);
 }
+
+export * from "./media";

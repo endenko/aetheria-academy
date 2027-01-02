@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getScientistBySlug, SCIENTISTS } from "@aetheria/educational-content";
 import { AcademyButton, AcademyCard, CharacterDialogue, ParchmentPanel } from "@aetheria/ui";
+import { ContextMediaShowcase } from "@/components/media/MultimediaStudio";
 
 export function generateStaticParams() {
   return SCIENTISTS.map((s) => ({ slug: s.slug }));
@@ -63,6 +64,10 @@ export default async function ScientistDetailPage({ params }: { params: Promise<
           </div>
         </AcademyCard>
       </div>
+      <ContextMediaShowcase
+        simSlug={sci.relatedSimulationSlugs[0]}
+        subject={sci.fields[0]}
+      />
     </div>
   );
 }

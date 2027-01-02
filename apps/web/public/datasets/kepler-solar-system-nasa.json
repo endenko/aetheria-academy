@@ -1,0 +1,80 @@
+{
+  "metadata": {
+    "titleVi": "Dữ Liệu Quỹ Đạo 8 Hành Tinh Hệ Mặt Trời (Định Luật III Kepler)",
+    "source": "NASA Fact Sheet / IAU"
+  },
+  "headers": [
+    "hanh_tinh",
+    "ban_truc_lon_AU",
+    "chu_ky_nam",
+    "do_lech_tam_e",
+    "van_toc_trung_binh_kms",
+    "ti_so_T2_chia_a3"
+  ],
+  "rows": [
+    {
+      "hanh_tinh": "Sao Thủy (Mercury)",
+      "ban_truc_lon_AU": 0.387,
+      "chu_ky_nam": 0.241,
+      "do_lech_tam_e": 0.2056,
+      "van_toc_trung_binh_kms": 47.4,
+      "ti_so_T2_chia_a3": 0.999
+    },
+    {
+      "hanh_tinh": "Sao Kim (Venus)",
+      "ban_truc_lon_AU": 0.723,
+      "chu_ky_nam": 0.615,
+      "do_lech_tam_e": 0.0068,
+      "van_toc_trung_binh_kms": 35.0,
+      "ti_so_T2_chia_a3": 1.001
+    },
+    {
+      "hanh_tinh": "Trái Đất (Earth)",
+      "ban_truc_lon_AU": 1.0,
+      "chu_ky_nam": 1.0,
+      "do_lech_tam_e": 0.0167,
+      "van_toc_trung_binh_kms": 29.8,
+      "ti_so_T2_chia_a3": 1.0
+    },
+    {
+      "hanh_tinh": "Sao Hỏa (Mars)",
+      "ban_truc_lon_AU": 1.524,
+      "chu_ky_nam": 1.881,
+      "do_lech_tam_e": 0.0934,
+      "van_toc_trung_binh_kms": 24.1,
+      "ti_so_T2_chia_a3": 0.999
+    },
+    {
+      "hanh_tinh": "Sao Mộc (Jupiter)",
+      "ban_truc_lon_AU": 5.204,
+      "chu_ky_nam": 11.862,
+      "do_lech_tam_e": 0.0489,
+      "van_toc_trung_binh_kms": 13.1,
+      "ti_so_T2_chia_a3": 0.998
+    },
+    {
+      "hanh_tinh": "Sao Thổ (Saturn)",
+      "ban_truc_lon_AU": 9.583,
+      "chu_ky_nam": 29.457,
+      "do_lech_tam_e": 0.0565,
+      "van_toc_trung_binh_kms": 9.7,
+      "ti_so_T2_chia_a3": 0.985
+    },
+    {
+      "hanh_tinh": "Sao Thiên Vương (Uranus)",
+      "ban_truc_lon_AU": 19.218,
+      "chu_ky_nam": 84.02,
+      "do_lech_tam_e": 0.0472,
+      "van_toc_trung_binh_kms": 6.8,
+      "ti_so_T2_chia_a3": 0.994
+    },
+    {
+      "hanh_tinh": "Sao Hải Vương (Neptune)",
+      "ban_truc_lon_AU": 30.11,
+      "chu_ky_nam": 164.8,
+      "do_lech_tam_e": 0.0086,
+      "van_toc_trung_binh_kms": 5.4,
+      "ti_so_T2_chia_a3": 0.994
+    }
+  ]
+}

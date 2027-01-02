@@ -34,6 +34,9 @@ export default function LaboratoryPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/media-hub">
+            <AcademyButton variant="secondary">Rạp Video &amp; Dữ liệu Thực tế</AcademyButton>
+          </Link>
           <Link href="/explore/stem-workshop">
             <AcademyButton variant="primary">Xưởng Thực hành STEM</AcademyButton>
           </Link>

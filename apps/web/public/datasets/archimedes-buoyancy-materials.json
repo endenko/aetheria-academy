@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "titleVi": "Bảng Khối Lượng Riêng & Lực Đẩy Archimedes Thực Tế",
+    "unitSystem": "SI"
+  },
+  "headers": [
+    "vat_lieu",
+    "khoi_luong_rieng_vat_kgm3",
+    "khoi_luong_rieng_long_kgm3",
+    "the_tich_dm3",
+    "trong_luong_P_N",
+    "luc_day_FA_N",
+    "trang_thai"
+  ],
+  "rows": [
+    {
+      "vat_lieu": "Gỗ thông khô",
+      "khoi_luong_rieng_vat_kgm3": 550,
+      "khoi_luong_rieng_long_kgm3": 1000,
+      "the_tich_dm3": 1.0,
+      "trong_luong_P_N": 5.39,
+      "luc_day_FA_N": 5.39,
+      "trang_thai": "Nổi một phần (55% chìm)"
+    },
+    {
+      "vat_lieu": "Nước đá",
+      "khoi_luong_rieng_vat_kgm3": 917,
+      "khoi_luong_rieng_long_kgm3": 1000,
+      "the_tich_dm3": 1.0,
+      "trong_luong_P_N": 8.99,
+      "luc_day_FA_N": 8.99,
+      "trang_thai": "Nổi trên mặt nước (~92% chìm)"
+    },
+    {
+      "vat_lieu": "Nhôm nguyên chất",
+      "khoi_luong_rieng_vat_kgm3": 2700,
+      "khoi_luong_rieng_long_kgm3": 1000,
+      "the_tich_dm3": 1.0,
+      "trong_luong_P_N": 26.49,
+      "luc_day_FA_N": 9.81,
+      "trang_thai": "Chìm xuống đáy (P > F_A)"
+    },
+    {
+      "vat_lieu": "Sắt rèn",
+      "khoi_luong_rieng_vat_kgm3": 7870,
+      "khoi_luong_rieng_long_kgm3": 1000,
+      "the_tich_dm3": 1.0,
+      "trong_luong_P_N": 77.2,
+      "luc_day_FA_N": 9.81,
+      "trang_thai": "Chìm xuống đáy (P > F_A)"
+    },
+    {
+      "vat_lieu": "Nhôm trong thủy ngân",
+      "khoi_luong_rieng_vat_kgm3": 2700,
+      "khoi_luong_rieng_long_kgm3": 13600,
+      "the_tich_dm3": 1.0,
+      "trong_luong_P_N": 26.49,
+      "luc_day_FA_N": 26.49,
+      "trang_thai": "Nổi cao trên thủy ngân"
+    },
+    {
+      "vat_lieu": "Trứng gà trong nước muối bão hòa",
+      "khoi_luong_rieng_vat_kgm3": 1040,
+      "khoi_luong_rieng_long_kgm3": 1200,
+      "the_tich_dm3": 0.06,
+      "trong_luong_P_N": 0.61,
+      "luc_day_FA_N": 0.61,
+      "trang_thai": "Nổi lơ lửng / nhô lên"
+    }
+  ]
+}

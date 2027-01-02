@@ -15,6 +15,7 @@ import {
   SimulationCard,
 } from "@aetheria/ui";
 import { ACADEMY_CHARACTERS } from "@aetheria/animation-engine";
+import { ContextMediaShowcase } from "@/components/media/MultimediaStudio";
 
 function SubjectArchitecturalMotif({ subject }: { subject: SubjectId }) {
   if (subject === "physics") {
@@ -213,6 +214,9 @@ export function SubjectCatalogView({ subject }: { subject: SubjectId }) {
           </div>
         </section>
       )}
+
+      {/* Real Experiments, Microscope / NASA Visuals & Datasets */}
+      <ContextMediaShowcase subject={subject} />
     </div>
   );
 }

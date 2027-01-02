@@ -6,6 +6,7 @@ import { getFormulaBySlug } from "@aetheria/formula-engine";
 import { LESSONS } from "@aetheria/educational-content";
 import { filterPracticeQuestions, gradeQuestion } from "@aetheria/assessment-engine";
 import { AcademyButton, AcademyCard, CharacterDialogue, MathFormula, ParchmentPanel, StatusBadge } from "@aetheria/ui";
+import { ContextMediaShowcase } from "@/components/media/MultimediaStudio";
 import {
   FreeFallSim,
   Newton1Sim,
@@ -783,6 +784,15 @@ export function UniversalSimulationWorkspace({ entry }: { entry: SimulationCatal
           </div>
         )}
       </ParchmentPanel>
+
+      {/* Real YouTube Lab Videos, Offline MP4s, Scientific Photos & CSV Downloads */}
+      <ContextMediaShowcase
+        simSlug={entry.slug}
+        subject={entry.subject}
+        liveTitle={entry.shortTitleVi}
+        liveParams={latestParams}
+        liveResults={latestResults}
+      />
 
       {/* Inline Context-Aware Lumi AI Helper */}
       <ParchmentPanel

@@ -14,6 +14,7 @@ import {
   StatusBadge,
 } from "@aetheria/ui";
 import { UniversalSimulationWorkspace } from "@/components/simulations/UniversalSimulationWorkspace";
+import { ContextMediaShowcase } from "@/components/media/MultimediaStudio";
 import { ArrowLeft, ArrowRight, BookmarkPlus, CheckCircle2, ClipboardCheck, GraduationCap, Presentation, Printer } from "lucide-react";
 
 export default function LessonDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -286,6 +287,15 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
             </form>
           </ParchmentPanel>
         </section>
+      )}
+
+      {/* Contextual Real Videos, Microscope/NASA Photos & Downloadable Datasets (shown when lesson has no embedded simulation workspace) */}
+      {!sim && (
+        <ContextMediaShowcase
+          lessonSlug={lesson.slug}
+          simSlug={lesson.simulationSlug}
+          subject={lesson.subject}
+        />
       )}
 
       {/* Related Formulas & Quiz CTA */}
