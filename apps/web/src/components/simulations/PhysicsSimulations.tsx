@@ -171,7 +171,7 @@ export function Newton1Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
 
       {/* Historical Workshop Track SVG */}
       <div className="rounded-2xl border border-[#C99A43]/60 bg-gradient-to-b from-[#F4E4C1]/60 to-[#FFF8E7] overflow-hidden">
-        <svg viewBox="0 0 640 215" className="w-full h-auto block" role="img" aria-label="Mô phỏng Định luật I Newton">
+        <svg viewBox="0 0 640 215" className="w-full h-auto max-h-[270px] mx-auto block" role="img" aria-label="Mô phỏng Định luật I Newton">
           <defs>
             <marker id="n1ArrowGreen" markerWidth="12" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
               <polygon points="0 0, 12 5, 0 10" fill="#426B57" />
@@ -419,7 +419,7 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
       />
 
       <div className="rounded-2xl border border-[#C99A43]/60 bg-[#FFF8E7] overflow-hidden">
-        <svg viewBox="0 0 640 245" className="w-full h-auto block" role="img" aria-label="Mô phỏng Định luật II Newton">
+        <svg viewBox="0 0 640 245" className="w-full h-auto max-h-[290px] mx-auto block" role="img" aria-label="Mô phỏng Định luật II Newton">
           <defs>
             <marker id="n2ArrowGreen" markerWidth="12" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
               <polygon points="0 0, 12 5, 0 10" fill="#426B57" />
@@ -721,7 +721,7 @@ export function Newton3Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
       />
 
       <div className="rounded-2xl border border-[#C99A43]/60 bg-[#FFF8E7] overflow-hidden">
-        <svg viewBox="0 0 640 205" className="w-full h-auto block" role="img" aria-label="Mô phỏng Định luật III Newton">
+        <svg viewBox="0 0 640 205" className="w-full h-auto max-h-[260px] mx-auto block" role="img" aria-label="Mô phỏng Định luật III Newton">
           <defs>
             <marker id="n3ArrowRed" markerWidth="12" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
               <polygon points="0 0, 12 5, 0 10" fill="#8C3B47" />
@@ -1242,7 +1242,7 @@ export function ProjectileSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
       />
 
       <div className="rounded-2xl border border-[#C99A43]/60 bg-gradient-to-b from-[#EEF7FB] to-[#FFF8E7] overflow-hidden">
-        <svg viewBox="0 0 640 250" className="w-full h-auto block" role="img" aria-label="Quỹ đạo ném xiên bóng rổ với phân tích vận tốc vx và vy">
+        <svg viewBox="0 0 640 250" className="w-full h-auto max-h-[290px] mx-auto block" role="img" aria-label="Quỹ đạo ném xiên bóng rổ với phân tích vận tốc vx và vy">
           <defs>
             <marker id="projArrowTot" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
               <polygon points="0 0, 8 4, 0 8" fill="#243447" />

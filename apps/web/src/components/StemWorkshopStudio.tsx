@@ -1327,7 +1327,8 @@ export function StemWorkshopStudio() {
                             <polyline points={`20,82 145,82 ${focalX},125 465,146 565,146`} />
                             <polyline points={`20,168 145,168 ${focalX},125 465,104 565,104`} />
                             <circle cx={focalX} cy="125" r="4.5" fill="#F3B8B8" stroke="none" />
-                            <text x={focalX} y="114" textAnchor="middle" fill="#F3B8B8" fontSize="9.5" fontFamily="monospace">Tiêu điểm chung F</text>
+                            <line x1={focalX} y1="125" x2={Math.min(395, focalX - 24)} y2="96" stroke="#F3B8B8" strokeWidth="1" strokeDasharray="3 2" />
+                            <text x={Math.min(395, focalX - 24)} y="90" textAnchor="middle" fill="#F3B8B8" fontSize="9.5" fontFamily="monospace">Tiêu điểm chung F</text>
                           </g>
                         );
                       })()}

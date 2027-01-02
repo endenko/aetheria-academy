@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/PhysicsSimulations.tsx": {
-    "mtime": 1798871586.1099179,
-    "seen": 1798871792.0994577,
-    "ast_hash": "4bdcafdc1a07d74e51fbaa1ecf78ca1a",
+    "mtime": 1798871930.2725947,
+    "seen": 1798872048.0591512,
+    "ast_hash": "b9500a76fb7dc2a8c6f81aabfdd383ab",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/UniversalSimulationWorkspace.tsx": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/StemWorkshopStudio.tsx": {
-    "mtime": 1798871647.7101126,
-    "seen": 1798871792.0992115,
-    "ast_hash": "d032a1fcfb8d2e0051d028c06b5a7fcb",
+    "mtime": 1798871930.2299943,
+    "seen": 1798872048.058599,
+    "ast_hash": "df96c3662c7ecd69748d4de81c093bf1",
     "semantic_hash": ""
   },
   "packages/physics-engine/src/stem-kits.ts": {
