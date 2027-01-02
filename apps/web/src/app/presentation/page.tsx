@@ -44,7 +44,7 @@ const PRESENTATION_DECKS = [
   { slug: "ph-scale", title: "Thang pH & Chỉ thị màu", latex: "\\text{pH} = -\\log_{10}[\\text{H}^+]", defaultQ: "Khi giảm pH từ 5 xuống 3, nồng độ ion H⁺ tăng lên bao nhiêu lần?" },
   { slug: "quadratic-function", title: "Hàm số bậc hai Parabol", latex: "y = ax^2 + bx + c \\quad (a \\neq 0)", defaultQ: "Khi hệ số a đổi từ dương sang âm, bề lõm parabol thay đổi như thế nào?" },
   { slug: "pythagorean-theorem", title: "Định lý Pythagoras", latex: "a^2 + b^2 = c^2", defaultQ: "Tam giác vuông có hai cạnh góc vuông 6 cm và 8 cm thì cạnh huyền dài bao nhiêu?" },
-  { slug: "stem-workshop", title: "Xưởng STEM (8 Bộ Kit)", latex: "\\sigma = \\frac{M}{W_z}, \\quad P = \\frac{1}{2}\\rho A v^3 C_p", defaultQ: "Vì sao đổ quá 75% thể tích nước lại làm tên lửa nước bay THẤP hơn đổ 36%?" },
+  { slug: "stem-workshop", title: "Xưởng STEM (10 Bộ Kit)", latex: "\\sigma = \\frac{M}{W_z}, \\quad F_A = d \\cdot V, \\quad F_1 d_1 = F_2 d_2", defaultQ: "Vì sao đổ quá 75% thể tích nước lại làm tên lửa nước bay THẤP hơn đổ 36%?" },
 ] as const;
 
 const PEN_COLORS = [

@@ -53,7 +53,7 @@ const TEACHING_LESSON_PACKS = [
   {
     id: "pack-stem",
     subject: "Dự án STEM",
-    title: "Giáo án Xưởng Chế Tạo STEM (8 Bộ Kit)",
+    title: "Giáo án Xưởng Chế Tạo STEM (10 Bộ Kit)",
     simSlug: "stem-workshop",
     assignmentTitle: "Thiết kế Cầu giàn hoặc Tên lửa nước tối ưu hiệu suất",
     preQuestion: "Tại sao thêm các khung giàn tam giác Warren lại giảm mạnh độ võng cầu?",

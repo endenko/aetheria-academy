@@ -1,9 +1,13 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  ARCHIMEDES_FLUIDS,
+  ARCHIMEDES_MATERIALS,
   BRIDGE_MATERIALS,
   FILTER_LAYERS,
+  evaluateBuoyancyCrane,
   evaluateElasticRacer,
+  evaluateLeverWorkbench,
   evaluateOpticalInstrument,
   evaluateSmartGreenhouse,
   evaluateSolarWindTurbine,
@@ -11,6 +15,8 @@ import {
   evaluateStemFiltration,
   evaluateThermistorAlarm,
   evaluateWaterRocket,
+  type ArchimedesFluidType,
+  type ArchimedesObjectMaterial,
   type BridgeMaterialKey,
   type FilterLayerId,
   type NoseConeShape,
@@ -32,12 +38,24 @@ import {
   Hammer,
   Rocket,
   RotateCcw,
+  Scale,
   Sparkles,
   Sprout,
+  Waves,
   Wrench,
 } from "lucide-react";
 
-type KitId = "bridge" | "rocket" | "filtration" | "wind" | "racer" | "greenhouse" | "optics" | "alarm";
+type KitId =
+  | "bridge"
+  | "rocket"
+  | "filtration"
+  | "wind"
+  | "racer"
+  | "greenhouse"
+  | "optics"
+  | "alarm"
+  | "archimedes"
+  | "lever";
 
 const DEFAULT_FILTER_ORDER: FilterLayerId[] = [
   "gravel",
@@ -56,6 +74,8 @@ const KIT_TABS: Array<{ id: KitId; title: string; subtitle: string; icon: React.
   { id: "greenhouse", title: "6. Nhà Kính Quang Hợp", subtitle: "Phổ ánh sáng, CO₂ & Nhiệt độ", icon: Sprout },
   { id: "optics", title: "7. Kính Thiên Văn & Tiềm Vọng", subtitle: "Quang hình học & Phản xạ 45°", icon: Eye },
   { id: "alarm", title: "8. Mạch Báo Cháy Nhiệt NTC", subtitle: "Cầu phân áp & Cuộn Rơ-le tự động", icon: BellRing },
+  { id: "archimedes", title: "9. Bể Nhúng Lực Đẩy & Lực Kế", subtitle: "Thể tích nước tràn & P vs F_A", icon: Waves },
+  { id: "lever", title: "10. Bàn Cân Đòn Bẩy Đa Quả", subtitle: "Cánh tay đòn & Cân bằng Mô-men", icon: Scale },
 ];
 
 export function StemWorkshopStudio() {
@@ -114,6 +134,18 @@ export function StemWorkshopStudio() {
   const [rRefKOhm, setRRefKOhm] = useState(3.6);
   const [betaK, setBetaK] = useState(3450);
 
+  // Kit 9 — Archimedes Buoyancy Crane state
+  const [archMaterial, setArchMaterial] = useState<ArchimedesObjectMaterial>("aluminum");
+  const [archFluid, setArchFluid] = useState<ArchimedesFluidType>("water");
+  const [archVolumeDm3, setArchVolumeDm3] = useState(2.5);
+  const [archImmersionPct, setArchImmersionPct] = useState(100);
+
+  // Kit 10 — Lever Workbench state
+  const [leftMassG, setLeftMassG] = useState(500);
+  const [leftArmCm, setLeftArmCm] = useState(45);
+  const [rightMassG, setRightMassG] = useState(1500);
+  const [rightArmCm, setRightArmCm] = useState(15);
+
   const bridgeRes = useMemo(
     () => evaluateStemBridge({ spanM, thicknessCm, material, trussTriangles, truckMassKg }),
     [spanM, thicknessCm, material, trussTriangles, truckMassKg]
@@ -152,6 +184,16 @@ export function StemWorkshopStudio() {
   const alarmRes = useMemo(
     () => evaluateThermistorAlarm({ tempC: alarmTempC, supplyV, rRefKOhm, betaK }),
     [alarmTempC, supplyV, rRefKOhm, betaK]
+  );
+
+  const archRes = useMemo(
+    () => evaluateBuoyancyCrane({ material: archMaterial, fluid: archFluid, volumeDm3: archVolumeDm3, immersionPct: archImmersionPct }),
+    [archMaterial, archFluid, archVolumeDm3, archImmersionPct]
+  );
+
+  const leverRes = useMemo(
+    () => evaluateLeverWorkbench({ leftMassG, leftArmCm, rightMassG, rightArmCm }),
+    [leftMassG, leftArmCm, rightMassG, rightArmCm]
   );
 
   // Continuous rotation for Wind Turbine rotor proportional to RPM
@@ -244,6 +286,14 @@ export function StemWorkshopStudio() {
         title: "Báo cáo STEM Mạch Báo Cháy Nhiệt NTC",
         content: `T=${alarmTempC}°C, R_ntc=${alarmRes.rNtcKOhm}kΩ, R_ref=${rRefKOhm}kΩ -> V_out=${alarmRes.vOutV}/${supplyV}V, Ngưỡng kích hoạt ${alarmRes.tripTempC}°C. ${alarmRes.diagnosisVi}`,
       },
+      archimedes: {
+        title: `Báo cáo STEM Bể Nhúng Archimedes (${ARCHIMEDES_MATERIALS[archMaterial].nameVi})`,
+        content: `Chất lỏng: ${ARCHIMEDES_FLUIDS[archFluid].nameVi}, V=${archVolumeDm3}dm³, Nhúng=${archImmersionPct}% -> P=${archRes.weightN}N, F_A=${archRes.buoyantForceN}N, Lực kế=${archRes.dynamometerReadingN}N, Nước tràn=${archRes.displacedMl}mL. ${archRes.explanationVi}`,
+      },
+      lever: {
+        title: "Báo cáo STEM Cân Đòn Bẩy & Mô-men Lực",
+        content: `Trái: ${leftMassG}g tại ${leftArmCm}cm (M=${leverRes.leftTorqueNm}N·m) | Phải: ${rightMassG}g tại ${rightArmCm}cm (M=${leverRes.rightTorqueNm}N·m). ${leverRes.diagnosisVi}`,
+      },
     };
     const report = summaries[activeKit];
     try {
@@ -305,8 +355,8 @@ export function StemWorkshopStudio() {
 
   return (
     <div className="space-y-6">
-      {/* KIT SELECTOR TABS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* KIT SELECTOR TABS (5x2 grid) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         {KIT_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeKit === tab.id;
@@ -1521,6 +1571,332 @@ export function StemWorkshopStudio() {
                 <MathFormula latex="V_{\text{out}} = U \cdot \frac{R_{\text{ref}}}{R_{\text{NTC}}(T) + R_{\text{ref}}}" displayMode />
                 <div className="text-xs font-mono text-center text-[#F6CD91]">
                   Khi T tăng ⇒ R_NTC giảm mạnh ⇒ V_out tăng vọt đóng Rơ-le!
+                </div>
+              </div>
+            </div>
+          </div>
+        </ParchmentPanel>
+      )}
+
+      {/* =====================================================================
+       * KIT 9: BỂ NHÚNG LỰC ĐẨY ARCHIMEDES & CÂN LỰC KẾ THỰC HÀNH
+       * ===================================================================== */}
+      {activeKit === "archimedes" && (
+        <ParchmentPanel
+          title="Kit 9: Bể Nhúng Lực Đẩy Archimedes & Bình Tràn Chia Vạch"
+          subtitle="Hạ vật qua ròng rọc lực kế lò xo vào bình tràn — quan sát số chỉ lực kế giảm đúng bằng trọng lượng phần nước tràn ra."
+          action={
+            <div className="flex flex-wrap gap-2">
+              <AcademyButton
+                variant="secondary"
+                onClick={() => {
+                  setArchMaterial("pine");
+                  setArchFluid("water");
+                  setArchVolumeDm3(2.0);
+                  setArchImmersionPct(100);
+                }}
+              >
+                <Waves className="w-3.5 h-3.5" /> Thử Vật Nổi (Gỗ thông)
+              </AcademyButton>
+              <AcademyButton
+                variant="gold"
+                onClick={() => {
+                  setArchMaterial("aluminum");
+                  setArchFluid("brine");
+                  setArchVolumeDm3(3.0);
+                  setArchImmersionPct(100);
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5" /> Tràn ≥ 2000 mL (Nhôm trong Nước muối)
+              </AcademyButton>
+              <AcademyButton variant="primary" onClick={saveReport}>
+                <BookmarkPlus className="w-3.5 h-3.5" /> Lưu Báo cáo
+              </AcademyButton>
+            </div>
+          }
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="rounded-2xl border-2 border-[#C99A43]/70 bg-gradient-to-b from-[#1E2E3F] to-[#273D52] p-3">
+                <svg viewBox="0 0 600 265" className="w-full h-auto block" role="img" aria-label="Bể nhúng Archimedes và cốc hứng nước tràn">
+                  <defs>
+                    <marker id="k9Up" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                      <polygon points="0 0, 9 4.5, 0 9" fill="#B8D8B2" />
+                    </marker>
+                    <marker id="k9Dn" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                      <polygon points="0 0, 9 4.5, 0 9" fill="#F3B8B8" />
+                    </marker>
+                  </defs>
+                  {/* Laboratory Crane Arm + Spring Dynamometer */}
+                  <rect x="30" y="18" width="230" height="10" rx="4" fill="#C99A43" />
+                  <rect x="195" y="28" width="60" height="44" rx="8" fill="#FFF8E7" stroke="#C99A43" strokeWidth="2.5" />
+                  <text x="225" y="46" textAnchor="middle" fill="#74513C" fontSize="9" fontFamily="monospace">LỰC KẾ</text>
+                  <text x="225" y="63" textAnchor="middle" fill="#243447" fontSize="13" fontWeight="bold" fontFamily="monospace">
+                    {archRes.dynamometerReadingN}N
+                  </text>
+
+                  {/* Overflow Tank */}
+                  <rect x="115" y="120" width="220" height="130" rx="8" fill="#182534" stroke="#A9D9EE" strokeWidth="2.5" />
+                  <rect
+                    x="118"
+                    y={136}
+                    width="214"
+                    height="111"
+                    rx="6"
+                    fill={ARCHIMEDES_FLUIDS[archFluid].colorHex}
+                    fillOpacity="0.65"
+                  />
+                  {/* Overflow Spout -> Beaker */}
+                  <path d="M 335 138 L 385 152 L 385 182" fill="none" stroke="#A9D9EE" strokeWidth="5" />
+                  <rect x="355" y="180" width="90" height="70" rx="8" fill="#182534" stroke="#FFF8E7" strokeWidth="2" />
+                  <rect
+                    x="358"
+                    y={248 - Math.min(62, (archRes.displacedMl / 5000) * 62)}
+                    width="84"
+                    height={Math.min(62, (archRes.displacedMl / 5000) * 62)}
+                    rx="4"
+                    fill={ARCHIMEDES_FLUIDS[archFluid].colorHex}
+                    fillOpacity="0.85"
+                  />
+                  <text x="400" y="174" textAnchor="middle" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace" fontWeight="bold">
+                    Nước tràn: {archRes.displacedMl} mL
+                  </text>
+
+                  {/* Cable & Submerging Sample Block */}
+                  {(() => {
+                    const effectiveSub = archRes.floatsNaturally
+                      ? Math.min(archImmersionPct, archRes.naturalSubmergedPct)
+                      : archImmersionPct;
+                    const blockY = 82 + (effectiveSub / 100) * 86;
+                    const matColor = ARCHIMEDES_MATERIALS[archMaterial].color;
+                    return (
+                      <g>
+                        <line
+                          x1="225"
+                          y1="72"
+                          x2="225"
+                          y2={blockY}
+                          stroke={archRes.dynamometerReadingN === 0 ? "#F6CD91" : "#FFF8E7"}
+                          strokeWidth="2.5"
+                          strokeDasharray={archRes.dynamometerReadingN === 0 ? "4 3" : "none"}
+                        />
+                        <rect x="190" y={blockY} width="70" height="50" rx="6" fill={matColor} stroke="#243447" strokeWidth="2" />
+                        <text x="225" y={blockY + 29} textAnchor="middle" fill="#1F2E40" fontSize="11" fontWeight="bold">
+                          {ARCHIMEDES_MATERIALS[archMaterial].nameVi}
+                        </text>
+                        {/* Weight P & Buoyant FA Vectors */}
+                        <line x1="175" y1={blockY + 25} x2="175" y2={Math.min(244, blockY + 62)} stroke="#F3B8B8" strokeWidth="3" markerEnd="url(#k9Dn)" />
+                        <text x="142" y={Math.min(240, blockY + 54)} fill="#F3B8B8" fontSize="10" fontFamily="monospace" fontWeight="bold">P={archRes.weightN}N</text>
+                        {archRes.buoyantForceN > 0.1 && (
+                          <>
+                            <line x1="275" y1={blockY + 25} x2="275" y2={Math.max(85, blockY - 14)} stroke="#B8D8B2" strokeWidth="3" markerEnd="url(#k9Up)" />
+                            <text x="282" y={Math.max(96, blockY + 6)} fill="#B8D8B2" fontSize="10" fontFamily="monospace" fontWeight="bold">
+                              F_A={archRes.buoyantForceN}N
+                            </text>
+                          </>
+                        )}
+                      </g>
+                    );
+                  })()}
+
+                  {/* Status Readout Badge */}
+                  <rect x="355" y="22" width="225" height="60" rx="10" fill="#243447" stroke="#C99A43" strokeWidth="1.5" />
+                  <text x="467" y="43" textAnchor="middle" fill="#F6CD91" fontSize="10.5" fontWeight="bold">
+                    {archRes.stateLabelVi}
+                  </text>
+                  <text x="467" y="65" textAnchor="middle" fill="#FFF8E7" fontSize="10" fontFamily="monospace">
+                    V_vật = {archVolumeDm3} dm³ ({archVolumeDm3 * 1000} cm³)
+                  </text>
+                </svg>
+              </div>
+
+              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-serif font-bold text-[#243447]">Giải thích Lực đẩy &amp; Lượng Nước Tràn:</span>
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                      archRes.challengePassed ? "bg-[#426B57] text-[#FFF8E7]" : "bg-[#F4E4C1] text-[#74513C]"
+                    }`}
+                  >
+                    {archRes.challengePassed ? "✓ Vượt Thử thách: Tràn ≥ 2000 mL & F_A ≥ 19 N!" : "Thử thách: Đạt tràn ≥ 2000 mL & F_A ≥ 19 N"}
+                  </span>
+                </div>
+                <p className="text-sm text-[#3B2D1F]">{archRes.explanationVi}</p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-3">
+              <div>
+                <div className="text-xs font-semibold text-[#74513C] mb-1">Chất liệu khối mẫu</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(Object.keys(ARCHIMEDES_MATERIALS) as ArchimedesObjectMaterial[]).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setArchMaterial(k)}
+                      className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                        archMaterial === k ? "bg-[#243447] text-[#FFF8E7] border-[#C99A43]" : "bg-[#FFFDF7] text-[#243447] border-[#C99A43]/45"
+                      }`}
+                    >
+                      {ARCHIMEDES_MATERIALS[k].nameVi} ({ARCHIMEDES_MATERIALS[k].densityKgM3})
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs font-semibold text-[#74513C] mb-1">Chất lỏng trong bể</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(Object.keys(ARCHIMEDES_FLUIDS) as ArchimedesFluidType[]).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setArchFluid(k)}
+                      className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                        archFluid === k ? "bg-[#426B57] text-[#FFF8E7] border-[#2E5240]" : "bg-[#FFFDF7] text-[#243447] border-[#C99A43]/45"
+                      }`}
+                    >
+                      {ARCHIMEDES_FLUIDS[k].nameVi} ({ARCHIMEDES_FLUIDS[k].densityKgM3})
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <ParameterSlider label="Độ hạ ròng rọc vào bể" symbol="h%" value={archImmersionPct} min={0} max={100} step={5} unit="%" onChange={setArchImmersionPct} />
+              <ParameterSlider label="Thể tích vật mẫu" symbol="V" value={archVolumeDm3} min={0.5} max={5.0} step={0.5} unit="dm³" onChange={setArchVolumeDm3} />
+
+              <div className="rounded-2xl bg-[#243447] text-[#FFF8E7] p-4 space-y-1">
+                <MathFormula latex="F_A = d \cdot V = (\rho_{\text{fluid}} \cdot g) \cdot V_{\text{sub}}" displayMode />
+                <div className="text-xs font-mono text-center text-[#A9D9EE]">
+                  Số chỉ Lực kế = P ({archRes.weightN}N) − F_A ({archRes.buoyantForceN}N) = {archRes.dynamometerReadingN}N
+                </div>
+              </div>
+            </div>
+          </div>
+        </ParchmentPanel>
+      )}
+
+      {/* =====================================================================
+       * KIT 10: BÀN THỰC HÀNH CÂN ĐÒN BẨY ĐA QUẢ CÂN
+       * ===================================================================== */}
+      {activeKit === "lever" && (
+        <ParchmentPanel
+          title="Kit 10: Bàn Thực Hành Cân Đòn Bẩy & Quy Tắc Mô-men Lực"
+          subtitle="Dịch chuyển vị trí các móc quả cân ở hai bên điểm tựa O để dùng lực nhỏ nâng vật nặng gấp 3 lần."
+          action={
+            <div className="flex flex-wrap gap-2">
+              <AcademyButton
+                variant="secondary"
+                onClick={() => {
+                  setLeftMassG(500);
+                  setLeftArmCm(20);
+                  setRightMassG(1500);
+                  setRightArmCm(20);
+                }}
+              >
+                <AlertTriangle className="w-3.5 h-3.5" /> Thử mất cân bằng
+              </AcademyButton>
+              <AcademyButton
+                variant="gold"
+                onClick={() => {
+                  setLeftMassG(500);
+                  setLeftArmCm(45);
+                  setRightMassG(1500);
+                  setRightArmCm(15);
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5" /> Cân bằng 3:1 (500g thắng 1500g!)
+              </AcademyButton>
+              <AcademyButton variant="primary" onClick={saveReport}>
+                <BookmarkPlus className="w-3.5 h-3.5" /> Lưu Báo cáo
+              </AcademyButton>
+            </div>
+          }
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="rounded-2xl border-2 border-[#C99A43]/70 bg-[#FAF2E0] p-3">
+                <svg viewBox="0 0 600 245" className="w-full h-auto block" role="img" aria-label="Bàn thí nghiệm đòn bẩy đa quả cân">
+                  {/* Fulcrum Stand */}
+                  <rect x="190" y="205" width="220" height="18" rx="6" fill="#74513C" />
+                  <polygon points="300,126 270,205 330,205" fill={leverRes.balanced ? "#426B57" : "#C99A43"} stroke="#243447" strokeWidth="2.5" />
+                  <text x="300" y="190" textAnchor="middle" fill="#FFF8E7" fontSize="13" fontWeight="bold">O</text>
+
+                  {/* Rotating Notched Beam */}
+                  <g transform={`translate(300, 126) rotate(${leverRes.tiltDeg})`}>
+                    <rect x="-250" y="-8" width="500" height="16" rx="6" fill="#74513C" stroke="#243447" strokeWidth="2" />
+                    {[-225, -180, -135, -90, -45, 45, 90, 135, 180, 225].map((x) => (
+                      <line key={x} x1={x} y1="-8" x2={x} y2="8" stroke="#F6CD91" strokeWidth="1.5" />
+                    ))}
+
+                    {/* Left Hanger Mass at -leftArmCm*3.8 */}
+                    {(() => {
+                      const lx = -leftArmCm * 3.8;
+                      const lh = 22 + (leftMassG / 2000) * 32;
+                      return (
+                        <g transform={`translate(${lx}, 8)`}>
+                          <line x1="0" y1="0" x2="0" y2="18" stroke="#243447" strokeWidth="2.5" />
+                          <rect x="-24" y="18" width="48" height={lh} rx="5" fill="#426B57" stroke="#243447" strokeWidth="2" />
+                          <text x="0" y={18 + lh / 2 + 4} textAnchor="middle" fill="#FFF8E7" fontSize="10.5" fontWeight="bold" fontFamily="monospace">
+                            {leftMassG}g
+                          </text>
+                          <text x="0" y="-18" textAnchor="middle" fill="#426B57" fontSize="10" fontWeight="bold" fontFamily="monospace">
+                            d₁={leftArmCm}cm
+                          </text>
+                        </g>
+                      );
+                    })()}
+
+                    {/* Right Hanger Mass at +rightArmCm*3.8 */}
+                    {(() => {
+                      const rx = rightArmCm * 3.8;
+                      const rh = 22 + (rightMassG / 2000) * 32;
+                      return (
+                        <g transform={`translate(${rx}, 8)`}>
+                          <line x1="0" y1="0" x2="0" y2="18" stroke="#243447" strokeWidth="2.5" />
+                          <rect x="-24" y="18" width="48" height={rh} rx="5" fill="#8C3B47" stroke="#243447" strokeWidth="2" />
+                          <text x="0" y={18 + rh / 2 + 4} textAnchor="middle" fill="#FFF8E7" fontSize="10.5" fontWeight="bold" fontFamily="monospace">
+                            {rightMassG}g
+                          </text>
+                          <text x="0" y="-18" textAnchor="middle" fill="#8C3B47" fontSize="10" fontWeight="bold" fontFamily="monospace">
+                            d₂={rightArmCm}cm
+                          </text>
+                        </g>
+                      );
+                    })()}
+                  </g>
+
+                  <text x="300" y="28" textAnchor="middle" fill={leverRes.balanced ? "#2E5240" : "#8C3B47"} fontSize="13" fontWeight="bold" fontFamily="monospace">
+                    M_trái = {leverRes.leftTorqueNm} N·m {leverRes.balanced ? "==" : leverRes.netTorqueNm < 0 ? ">" : "<"} M_phải = {leverRes.rightTorqueNm} N·m
+                  </text>
+                </svg>
+              </div>
+
+              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-serif font-bold text-[#243447]">Phân tích Mô-men Quay &amp; Lợi thế Cơ học:</span>
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                      leverRes.challengePassed ? "bg-[#426B57] text-[#FFF8E7]" : "bg-[#F4E4C1] text-[#74513C]"
+                    }`}
+                  >
+                    {leverRes.challengePassed ? "✓ Vượt Thử thách: Dùng ≤ 500g cân ≥ 1200g!" : "Thử thách: Dùng ≤ 500g trái cân bằng ≥ 1200g phải"}
+                  </span>
+                </div>
+                <p className="text-sm text-[#3B2D1F]">{leverRes.diagnosisVi}</p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-3">
+              <ParameterSlider label="Quả cân bên Trái" symbol="m₁" value={leftMassG} min={100} max={2000} step={100} unit="g" onChange={setLeftMassG} />
+              <ParameterSlider label="Cánh tay đòn Trái" symbol="d₁" value={leftArmCm} min={10} max={60} step={5} unit="cm" onChange={setLeftArmCm} />
+              <ParameterSlider label="Quả cân bên Phải" symbol="m₂" value={rightMassG} min={100} max={2000} step={100} unit="g" onChange={setRightMassG} />
+              <ParameterSlider label="Cánh tay đòn Phải" symbol="d₂" value={rightArmCm} min={10} max={60} step={5} unit="cm" onChange={setRightArmCm} />
+
+              <div className="rounded-2xl bg-[#243447] text-[#FFF8E7] p-4 space-y-1">
+                <MathFormula latex="F_1 \cdot d_1 = F_2 \cdot d_2 \iff \frac{F_2}{F_1} = \frac{d_1}{d_2}" displayMode />
+                <div className="text-xs font-mono text-center text-[#F6CD91]">
+                  Lợi thế cánh tay đòn hiện tại: {leverRes.mechanicalAdvantage}×
                 </div>
               </div>
             </div>

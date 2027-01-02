@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { evaluateParametricChemistry, PARAMETRIC_CHEMISTRY_MODELS, PERIODIC_ELEMENTS } from "@aetheria/chemistry-engine";
 import {
+  evaluateBuoyancyCrane,
   evaluateElasticRacer,
+  evaluateLeverWorkbench,
   evaluateOpticalInstrument,
   evaluateParametricPhysics,
   evaluateSmartGreenhouse,
@@ -345,5 +347,22 @@ describe("Comprehensive Scientific Invariants — All 5 Subjects, 321 Formulas &
     expect(alarmFire.rNtcKOhm).toBeLessThan(alarmRoom.rNtcKOhm);
     expect(alarmFire.alarmActive).toBe(true);
     expect(alarmFire.challengePassed).toBe(true);
+
+    // 9. Archimedes Buoyancy Crane: pine floats (dynamometer -> 0N) while aluminum in brine sinks & overflows >= 2000mL
+    const pineFloat = evaluateBuoyancyCrane({ material: "pine", fluid: "water", volumeDm3: 2.0, immersionPct: 100 });
+    const alumBrine = evaluateBuoyancyCrane({ material: "aluminum", fluid: "brine", volumeDm3: 3.0, immersionPct: 100 });
+    expect(pineFloat.floatsNaturally).toBe(true);
+    expect(pineFloat.dynamometerReadingN).toBe(0);
+    expect(alumBrine.floatsNaturally).toBe(false);
+    expect(alumBrine.displacedMl).toBe(3000);
+    expect(alumBrine.challengePassed).toBe(true);
+
+    // 10. Lever Workbench: 500g at 45cm balances 1500g at 15cm with 3x mechanical advantage
+    const leverUnbal = evaluateLeverWorkbench({ leftMassG: 500, leftArmCm: 20, rightMassG: 1500, rightArmCm: 20 });
+    const leverBal = evaluateLeverWorkbench({ leftMassG: 500, leftArmCm: 45, rightMassG: 1500, rightArmCm: 15 });
+    expect(leverUnbal.balanced).toBe(false);
+    expect(leverBal.balanced).toBe(true);
+    expect(leverBal.mechanicalAdvantage).toBe(3);
+    expect(leverBal.challengePassed).toBe(true);
   });
 });

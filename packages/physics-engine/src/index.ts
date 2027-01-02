@@ -1022,6 +1022,8 @@ export type { ParametricPhysicsSpec } from "./parametric";
 export {
   BRIDGE_MATERIALS,
   FILTER_LAYERS,
+  ARCHIMEDES_MATERIALS,
+  ARCHIMEDES_FLUIDS,
   evaluateStemBridge,
   evaluateWaterRocket,
   evaluateStemFiltration,
@@ -1030,6 +1032,8 @@ export {
   evaluateSmartGreenhouse,
   evaluateOpticalInstrument,
   evaluateThermistorAlarm,
+  evaluateBuoyancyCrane,
+  evaluateLeverWorkbench,
 } from "./stem-kits";
 export type {
   BridgeMaterialKey,
@@ -1053,4 +1057,10 @@ export type {
   OpticalInstrumentResult,
   ThermistorAlarmParams,
   ThermistorAlarmResult,
+  ArchimedesObjectMaterial,
+  ArchimedesFluidType,
+  BuoyancyCraneParams,
+  BuoyancyCraneResult,
+  LeverWorkbenchParams,
+  LeverWorkbenchResult,
 } from "./stem-kits";

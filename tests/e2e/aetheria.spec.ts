@@ -690,6 +690,20 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
     await page.getByRole("button", { name: /Chuẩn Kích Hoạt ~64°C/i }).click();
     await expect(page.getByText(/✓ Vượt Thử thách: Báo cháy chuẩn 58–75°C!/i)).toBeVisible();
 
+    // Kit 9: Archimedes Buoyancy Crane — Floating Pine vs Brine Overflow >= 2000mL
+    await page.getByRole("button", { name: /9\. Bể Nhúng Lực Đẩy & Lực Kế/i }).click();
+    await page.getByRole("button", { name: /Thử Vật Nổi \(Gỗ thông\)/i }).click();
+    await expect(page.getByText(/Dây lực kế chùng về 0 N/i)).toBeVisible();
+    await page.getByRole("button", { name: /Tràn ≥ 2000 mL/i }).click();
+    await expect(page.getByText(/✓ Vượt Thử thách: Tràn ≥ 2000 mL/i)).toBeVisible();
+
+    // Kit 10: Lever Workbench — Unbalanced vs 3:1 Equilibrium
+    await page.getByRole("button", { name: /10\. Bàn Cân Đòn Bẩy Đa Quả/i }).click();
+    await page.getByRole("button", { name: /Thử mất cân bằng/i }).click();
+    await expect(page.getByText(/Đòn bẩy nghiêng về BÊN PHẢI/i)).toBeVisible();
+    await page.getByRole("button", { name: /Cân bằng 3:1/i }).click();
+    await expect(page.getByText(/✓ Vượt Thử thách: Dùng ≤ 500g cân ≥ 1200g!/i)).toBeVisible();
+
     // Upgraded Flagship Physics & Chemistry Cutaways
     await page.goto("/simulations/newton-first-law");
     await expect(page.getByText(/Giải thích Định luật I Newton/i)).toBeVisible();
@@ -741,7 +755,7 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
     await expect(page.getByRole("img", { name: /Lớp vẽ chú thích giảng dạy/i })).toBeVisible();
     await page.getByRole("button", { name: /Tắt bút để bấm mô phỏng/i }).click();
 
-    await page.getByRole("button", { name: /Xưởng STEM \(8 Bộ Kit\)/i }).click();
+    await page.getByRole("button", { name: /Xưởng STEM \(10 Bộ Kit\)/i }).click();
     await expect(page.getByText(/Kit 1: Xưởng Chế Tạo Cầu Giàn/i)).toBeVisible();
 
     // 2. Teacher Dashboard: 1-Click Lesson Packs & Misconceptions Radar
@@ -809,6 +823,15 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
 
     await page.goto("/simulations/solar-system-observatory");
     await expect(page.getByText(/Kiểm chứng Định luật III Kepler/i)).toBeVisible();
+
+    // Virtual Chemistry Lab Hands-on Instruments (Stirrer, Litmus Pipette, Spirit Lamp)
+    await page.goto("/simulations/virtual-chemistry-lab");
+    await page.getByRole("button", { name: /Khuấy đũa thủy tinh/i }).click();
+    await expect(page.getByRole("button", { name: /Đang khuấy đều/i })).toBeVisible();
+    await page.getByRole("button", { name: /Nhỏ Quỳ tím \(Pipet\)/i }).click();
+    await expect(page.getByText(/Quỳ tím chuyển màu:/i)).toBeVisible();
+    await page.getByRole("button", { name: /Bật Đèn cồn đun nhẹ/i }).click();
+    await expect(page.getByRole("button", { name: /Tắt Đèn cồn \(\+22°C\)/i })).toBeVisible();
 
     expect(errors).toEqual([]);
   });

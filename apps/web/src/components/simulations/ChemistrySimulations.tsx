@@ -932,6 +932,9 @@ export function MolecularBuilderSim() {
 export function VirtualChemistryLabSim() {
   const [beakerContents, setBeakerContents] = useState<string[]>(["vinegar", "baking-soda"]);
   const [dragOver, setDragOver] = useState(false);
+  const [stirring, setStirring] = useState(false);
+  const [litmusAdded, setLitmusAdded] = useState(false);
+  const [burnerOn, setBurnerOn] = useState(false);
   const [labLogs, setLabLogs] = useState<Array<{ id: number; mix: string; title: string; ph: number; tempDelta: number }>>([]);
   const [savedToast, setSavedToast] = useState(false);
 
@@ -1068,6 +1071,28 @@ export function VirtualChemistryLabSim() {
                 strokeOpacity="0.45"
               />
             )}
+            {/* Interactive Glass Stirring Rod */}
+            {stirring && (
+              <g className="animate-tilt-soft" style={{ transformOrigin: "120px 100px" }}>
+                <line x1="94" y1="16" x2="132" y2="164" stroke="#E2E8F0" strokeWidth="5" strokeLinecap="round" />
+                <line x1="94" y1="16" x2="132" y2="164" stroke="#243447" strokeOpacity="0.45" strokeWidth="1.5" />
+              </g>
+            )}
+            {/* Interactive Litmus Indicator Pipette Droplets */}
+            {litmusAdded && (
+              <g>
+                <rect x="111" y="4" width="12" height="22" rx="3" fill="#6D5694" stroke="#243447" strokeWidth="1.5" />
+                <polygon points="113,26 121,26 117,36" fill="#6D5694" />
+                <circle cx="117" cy="48" r="3.5" fill={((outcome && !("unsupported" in outcome) ? outcome.resultingPh : subA?.ph ?? 7) < 6.5) ? "#E05260" : ((outcome && !("unsupported" in outcome) ? outcome.resultingPh : subA?.ph ?? 7) > 7.5) ? "#3B82F6" : "#8B5CF6"} />
+              </g>
+            )}
+            {/* Spirit Lamp Heater Flame underneath */}
+            {burnerOn && (
+              <g>
+                <path d="M 102 199 Q 118 176 134 199 Z" fill="#F97316" opacity="0.85" />
+                <path d="M 110 199 Q 118 184 126 199 Z" fill="#FACC15" />
+              </g>
+            )}
             {outcome && !("unsupported" in outcome) && outcome.phenomena.includes("bubbles") && (
               <>
                 <circle cx="88" cy="148" r="5" fill="#FFF8E7" className="animate-bubble-rise" />
@@ -1085,8 +1110,41 @@ export function VirtualChemistryLabSim() {
               </g>
             )}
           </svg>
+          {/* Hands-on Instrument Bar: Stirrer, Litmus Pipette, Spirit Lamp */}
+          <div className="flex flex-wrap gap-1.5 w-full mb-2">
+            <button
+              type="button"
+              onClick={() => setStirring((s) => !s)}
+              className={`flex-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${stirring ? "bg-[#243447] text-[#F6CD91] border-[#C99A43]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/60"}`}
+            >
+              {stirring ? "Đang khuấy đều" : "Khuấy đũa thủy tinh"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLitmusAdded((l) => !l)}
+              className={`flex-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${litmusAdded ? "bg-[#6D5694] text-[#FFF8E7] border-[#C9B6E4]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/60"}`}
+            >
+              {litmusAdded ? "Đã nhỏ Quỳ tím" : "Nhỏ Quỳ tím (Pipet)"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setBurnerOn((b) => !b)}
+              className={`flex-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${burnerOn ? "bg-[#8C3B47] text-[#FFF8E7] border-[#F3B8B8]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/60"}`}
+            >
+              {burnerOn ? "Tắt Đèn cồn (+22°C)" : "Bật Đèn cồn đun nhẹ"}
+            </button>
+          </div>
+          {litmusAdded && (
+            <div className="w-full rounded-xl bg-[#F4E4C1]/65 border border-[#C99A43]/50 px-3 py-1.5 text-xs font-semibold text-[#243447] mb-2 text-center">
+              Quỳ tím chuyển màu:{" "}
+              {(() => {
+                const effPh = outcome && !("unsupported" in outcome) ? outcome.resultingPh : subA?.ph ?? 7;
+                return effPh < 6.5 ? "Đỏ hồng (Môi trường Axit)" : effPh > 7.5 ? "Xanh dương (Môi trường Bazơ/Kiềm)" : "Tím chuẩn (Môi trường Trung tính)";
+              })()}
+            </div>
+          )}
           <div className="flex gap-2 w-full">
-            <AcademyButton variant="secondary" onClick={() => setBeakerContents([])} className="flex-1">
+            <AcademyButton variant="secondary" onClick={() => { setBeakerContents([]); setStirring(false); setLitmusAdded(false); setBurnerOn(false); }} className="flex-1">
               <RotateCcw className="w-4 h-4" /> Rửa sạch cốc
             </AcademyButton>
             <AcademyButton variant="primary" onClick={() => setBeakerContents(["cuso4", "naoh"])} className="flex-1">

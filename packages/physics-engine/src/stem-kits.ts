@@ -692,3 +692,171 @@ export function evaluateThermistorAlarm(params: ThermistorAlarmParams): Thermist
     challengePassed,
   };
 }
+
+/* ============================================================================
+ * STEM PRACTICAL KIT 09 — Bể Nhúng Lực Đẩy Archimedes & Cân Lực Kế Thực Hành
+ * ==========================================================================*/
+export type ArchimedesObjectMaterial = "pine" | "ice" | "aluminum" | "iron" | "copper";
+export type ArchimedesFluidType = "water" | "seawater" | "oil" | "brine";
+
+export const ARCHIMEDES_MATERIALS: Record<
+  ArchimedesObjectMaterial,
+  { nameVi: string; densityKgM3: number; color: string }
+> = {
+  pine: { nameVi: "Gỗ thông", densityKgM3: 650, color: "#D7A96B" },
+  ice: { nameVi: "Nước đá", densityKgM3: 917, color: "#BCE3FA" },
+  aluminum: { nameVi: "Nhôm", densityKgM3: 2700, color: "#CBD5E1" },
+  iron: { nameVi: "Sắt rèn", densityKgM3: 7870, color: "#64748B" },
+  copper: { nameVi: "Đồng đỏ", densityKgM3: 8960, color: "#C87D55" },
+};
+
+export const ARCHIMEDES_FLUIDS: Record<
+  ArchimedesFluidType,
+  { nameVi: string; densityKgM3: number; colorHex: string }
+> = {
+  water: { nameVi: "Nước ngọt", densityKgM3: 1000, colorHex: "#67B7DC" },
+  seawater: { nameVi: "Nước biển mặn", densityKgM3: 1030, colorHex: "#3C8DAD" },
+  oil: { nameVi: "Dầu thực vật", densityKgM3: 800, colorHex: "#E8C56B" },
+  brine: { nameVi: "Nước muối bão hòa", densityKgM3: 1200, colorHex: "#559FB8" },
+};
+
+export interface BuoyancyCraneParams {
+  material: ArchimedesObjectMaterial;
+  fluid: ArchimedesFluidType;
+  volumeDm3: number; // 0.5 - 5.0 dm^3 (Liters)
+  immersionPct: number; // 0 - 100 % lowered into tank
+}
+
+export interface BuoyancyCraneResult {
+  weightN: number;
+  buoyantForceN: number;
+  maxBuoyantN: number;
+  dynamometerReadingN: number;
+  displacedMl: number;
+  floatsNaturally: boolean;
+  naturalSubmergedPct: number;
+  stateLabelVi: string;
+  explanationVi: string;
+  challengePassed: boolean;
+}
+
+export function evaluateBuoyancyCrane(params: BuoyancyCraneParams): BuoyancyCraneResult {
+  const obj = ARCHIMEDES_MATERIALS[params.material];
+  const fl = ARCHIMEDES_FLUIDS[params.fluid];
+  const volM3 = Math.max(0.0005, params.volumeDm3 / 1000);
+  const weightN = obj.densityKgM3 * volM3 * STANDARD_GRAVITY;
+  const maxBuoyantN = fl.densityKgM3 * volM3 * STANDARD_GRAVITY;
+
+  const floatsNaturally = obj.densityKgM3 < fl.densityKgM3;
+  const naturalSubmergedPct = floatsNaturally ? (obj.densityKgM3 / fl.densityKgM3) * 100 : 100;
+
+  // If object floats naturally once crane drops past equilibrium depth, tension becomes 0 and submerged cap stops at naturalSubmergedPct
+  const effectiveImmersion = floatsNaturally
+    ? Math.min(params.immersionPct, naturalSubmergedPct)
+    : params.immersionPct;
+
+  const submergedFrac = Math.max(0, Math.min(1, effectiveImmersion / 100));
+  const buoyantForceN = maxBuoyantN * submergedFrac;
+  const dynamometerReadingN = Math.max(0, weightN - buoyantForceN);
+  const displacedMl = Math.round(params.volumeDm3 * 1000 * submergedFrac);
+
+  let stateLabelVi = "Đang treo trong không khí";
+  if (params.immersionPct === 0) stateLabelVi = "Đang treo ngoài không khí (F_A = 0)";
+  else if (floatsNaturally && params.immersionPct >= naturalSubmergedPct - 0.5) stateLabelVi = "Vật NỔI tự do (Dây lực kế chùng về 0 N)";
+  else if (floatsNaturally) stateLabelVi = "Đang hạ dần vào chất lỏng";
+  else if (params.immersionPct >= 99) stateLabelVi = "Chìm hoàn toàn xuống bể (P > F_A max)";
+  else stateLabelVi = "Đang nhúng một phần (Lực kế giảm dần)";
+
+  const explanationVi =
+    floatsNaturally && params.immersionPct >= naturalSubmergedPct - 0.5
+      ? `${obj.nameVi} (${obj.densityKgM3} kg/m³) nhẹ hơn ${fl.nameVi} (${fl.densityKgM3} kg/m³) nên tự nổi cân bằng ở mức ${naturalSubmergedPct.toFixed(1)}% thể tích, lực đẩy F_A = ${buoyantForceN.toFixed(2)} N bằng đúng trọng lượng P!`
+      : `Lực đẩy Archimedes F_A = d_lỏng · V_chìm = ${buoyantForceN.toFixed(2)} N đẩy hướng lên, giúp số chỉ lực kế giảm từ ${weightN.toFixed(2)} N xuống còn ${dynamometerReadingN.toFixed(2)} N (Nước tràn ra: ${displacedMl} mL).`;
+
+  // Challenge: calibrate a dense metal block (or floating setup) displacing >= 2000 mL while observing reduced scale force or full float
+  const challengePassed = displacedMl >= 2000 && buoyantForceN >= 19.0;
+
+  return {
+    weightN: Number(weightN.toFixed(2)),
+    buoyantForceN: Number(buoyantForceN.toFixed(2)),
+    maxBuoyantN: Number(maxBuoyantN.toFixed(2)),
+    dynamometerReadingN: Number(dynamometerReadingN.toFixed(2)),
+    displacedMl,
+    floatsNaturally,
+    naturalSubmergedPct: Number(naturalSubmergedPct.toFixed(1)),
+    stateLabelVi,
+    explanationVi,
+    challengePassed,
+  };
+}
+
+/* ============================================================================
+ * STEM PRACTICAL KIT 10 — Bàn Thực Hành Cân Đòn Bẩy & Treo Quả Cân
+ * ==========================================================================*/
+export interface LeverWorkbenchParams {
+  leftMassG: number; // 100 - 2000 g
+  leftArmCm: number; // 10 - 60 cm
+  rightMassG: number; // 100 - 2000 g
+  rightArmCm: number; // 10 - 60 cm
+}
+
+export interface LeverWorkbenchResult {
+  leftForceN: number;
+  rightForceN: number;
+  leftTorqueNm: number;
+  rightTorqueNm: number;
+  netTorqueNm: number;
+  tiltDeg: number; // negative = left dips down; positive = right dips down
+  balanced: boolean;
+  mechanicalAdvantage: number;
+  diagnosisVi: string;
+  challengePassed: boolean;
+}
+
+export function evaluateLeverWorkbench(params: LeverWorkbenchParams): LeverWorkbenchResult {
+  const mL = Math.max(0.05, params.leftMassG / 1000);
+  const mR = Math.max(0.05, params.rightMassG / 1000);
+  const dL = Math.max(0.05, params.leftArmCm / 100);
+  const dR = Math.max(0.05, params.rightArmCm / 100);
+
+  const leftForceN = mL * STANDARD_GRAVITY;
+  const rightForceN = mR * STANDARD_GRAVITY;
+  const leftTorqueNm = leftForceN * dL;
+  const rightTorqueNm = rightForceN * dR;
+  const netTorqueNm = rightTorqueNm - leftTorqueNm;
+
+  const balanced = Math.abs(netTorqueNm) <= 0.04;
+  const tiltDeg = balanced ? 0 : Math.max(-18, Math.min(18, netTorqueNm * 6.5));
+  const mechanicalAdvantage = dL / dR;
+
+  let diagnosisVi = "";
+  if (balanced) {
+    diagnosisVi = `CÂN BẰNG HOÀN HẢO! Mô-men trái (${leftTorqueNm.toFixed(2)} N·m) bằng mô-men phải (${rightTorqueNm.toFixed(2)} N·m). ${
+      params.rightMassG > params.leftMassG
+        ? `Cánh tay đòn dài hơn (${mechanicalAdvantage.toFixed(2)}×) giúp quả cân nhỏ nâng được tải nặng gấp ${mechanicalAdvantage.toFixed(2)} lần!`
+        : "Hai bên tạo ngẫu lực cân đối qua điểm tựa O."
+    }`;
+  } else if (netTorqueNm < 0) {
+    const neededRightCm = (leftTorqueNm / rightForceN) * 100;
+    diagnosisVi = `Đòn bẩy nghiêng về BÊN TRÁI (M_trái = ${leftTorqueNm.toFixed(2)} > M_phải = ${rightTorqueNm.toFixed(2)} N·m). Để cân bằng, hãy dịch quả cân phải ra khoảng ${neededRightCm.toFixed(0)} cm hoặc giảm khoảng cách bên trái.`;
+  } else {
+    const neededLeftCm = (rightTorqueNm / leftForceN) * 100;
+    diagnosisVi = `Đòn bẩy nghiêng về BÊN PHẢI (M_phải = ${rightTorqueNm.toFixed(2)} > M_trái = ${leftTorqueNm.toFixed(2)} N·m). Để cân bằng, hãy dịch quả cân trái ra ${neededLeftCm.toFixed(0)} cm!`;
+  }
+
+  // Challenge: balance a heavy >= 1200g right load using a lighter left weight <= 500g (mechanical advantage >= 2.4x)
+  const challengePassed =
+    balanced && params.rightMassG >= 1200 && params.leftMassG <= 500 && mechanicalAdvantage >= 2.4;
+
+  return {
+    leftForceN: Number(leftForceN.toFixed(2)),
+    rightForceN: Number(rightForceN.toFixed(2)),
+    leftTorqueNm: Number(leftTorqueNm.toFixed(2)),
+    rightTorqueNm: Number(rightTorqueNm.toFixed(2)),
+    netTorqueNm: Number(netTorqueNm.toFixed(2)),
+    tiltDeg: Number(tiltDeg.toFixed(1)),
+    balanced,
+    mechanicalAdvantage: Number(mechanicalAdvantage.toFixed(2)),
+    diagnosisVi,
+    challengePassed,
+  };
+}

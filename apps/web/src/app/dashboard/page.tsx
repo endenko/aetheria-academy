@@ -274,12 +274,12 @@ export default function StudentDashboardPage() {
           </div>
           <Link href="/explore/stem-workshop" className="block">
             <div className="rounded-2xl stem-workbench-surface p-4 academy-interactive-card">
-              <div className="text-xs font-mono font-bold text-[#8C3B47]">MỚI · 8 BỘ KIT CHẾ TẠO</div>
+              <div className="text-xs font-mono font-bold text-[#8C3B47]">MỚI · 10 BỘ KIT CHẾ TẠO</div>
               <div className="font-serif font-bold text-base text-[#243447] mt-0.5">
                 Xưởng Thực hành STEM
               </div>
               <p className="text-xs text-[#4A433B] mt-1">
-                Thiết kế Cầu giàn, Tên lửa nước, Cột lọc pH, Tuabin gió, Xe dây cót, Nhà kính, Kính thiên văn &amp; Báo cháy NTC.
+                Thiết kế Cầu giàn, Tên lửa nước, Cột lọc pH, Tuabin gió, Xe dây cót, Nhà kính, Kính thiên văn, Báo cháy NTC, Bể Archimedes &amp; Cân Đòn bẩy.
               </p>
               <div className="text-xs font-semibold text-[#426B57] mt-2">Mở Xưởng STEM →</div>
             </div>
