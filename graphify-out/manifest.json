@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/tutor/page.tsx": {
-    "mtime": 1798870188.941603,
-    "seen": 1798870425.8766947,
-    "ast_hash": "cb36c82364b60a94d00863a84163786d",
+    "mtime": 1798870613.430992,
+    "seen": 1798870731.0762186,
+    "ast_hash": "6e6d17be771dc055ff7855d113c62b83",
     "semantic_hash": ""
   },
   "apps/web/src/components/AppShell.tsx": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/PhysicsSimulations.tsx": {
-    "mtime": 1798870028.180831,
-    "seen": 1798870425.8771436,
-    "ast_hash": "1fc433ba21c9888d6d649f100b267286",
+    "mtime": 1798870613.4619062,
+    "seen": 1798870731.0771112,
+    "ast_hash": "56691c028b64dd2814ad48aad28b9588",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/UniversalSimulationWorkspace.tsx": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "packages/biology-engine/src/index.ts": {
-    "mtime": 1798618887.3104455,
-    "seen": 1798619139.894179,
-    "ast_hash": "e764e75ecf0d52d393c811f5ca9458b5",
+    "mtime": 1798870613.398467,
+    "seen": 1798870731.0787604,
+    "ast_hash": "8791d5de776da12f7ff1361d1d85a971",
     "semantic_hash": ""
   },
   "packages/chemistry-engine/package.json": {

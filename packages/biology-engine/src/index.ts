@@ -192,10 +192,10 @@ export const BIOLOGY_MODELS: Record<string, BiologyModelSpec> = {
     categoryVi: "Sinh thái học",
     summaryVi: "Năng lượng truyền qua mỗi bậc dinh dưỡng chỉ giữ lại khoảng 10% (quy tắc Lindeman), phần lớn thất thoát dưới dạng nhiệt.",
     hotspots: [
-      { id: "producer", nameVi: "Sinh vật sản xuất (Thực vật)", xPct: 18, yPct: 68, color: "#426B57", functionVi: "Quang hợp tổng hợp chất hữu cơ từ CO₂, nước và ánh sáng Mặt Trời (100% năng lượng nền).", analogyVi: "Nguồn tạo năng lượng sinh học." },
-      { id: "primary", nameVi: "Tiêu thụ bậc 1 (ĐV ăn cỏ)", xPct: 42, yPct: 54, color: "#C99A43", functionVi: "Sử dụng thực vật làm thức ăn, tích lũy ~10% năng lượng từ bậc trước.", analogyVi: "Bậc truyền năng lượng đầu tiên." },
-      { id: "secondary", nameVi: "Tiêu thụ bậc 2–3 (ĐV ăn thịt)", xPct: 66, yPct: 38, color: "#8C3B47", functionVi: "Kiểm soát mật độ quần thể con mồi, tích lũy ~1% đến 0.1% năng lượng ban đầu.", analogyVi: "Người giữ cân bằng trên đỉnh tháp." },
-      { id: "decomposer", nameVi: "Sinh vật phân giải (Vi khuẩn, Nấm)", xPct: 84, yPct: 72, color: "#74513C", functionVi: "Phân hủy xác sinh vật thành muối khoáng trả lại cho đất để thực vật tái sử dụng.", analogyVi: "Đội ngũ tái chế tuần hoàn của thiên nhiên." },
+      { id: "producer", nameVi: "Sinh vật sản xuất", xPct: 14, yPct: 74, color: "#426B57", functionVi: "Quang hợp tổng hợp chất hữu cơ từ CO₂, nước và ánh sáng Mặt Trời (100% năng lượng nền).", analogyVi: "Nguồn tạo năng lượng sinh học." },
+      { id: "primary", nameVi: "Tiêu thụ bậc 1", xPct: 84, yPct: 54, color: "#C99A43", functionVi: "Sử dụng thực vật làm thức ăn, tích lũy ~10% năng lượng từ bậc trước.", analogyVi: "Bậc truyền năng lượng đầu tiên." },
+      { id: "secondary", nameVi: "Tiêu thụ bậc 2–3", xPct: 17, yPct: 38, color: "#8C3B47", functionVi: "Kiểm soát mật độ quần thể con mồi, tích lũy ~1% đến 0.1% năng lượng ban đầu.", analogyVi: "Người giữ cân bằng trên đỉnh tháp." },
+      { id: "decomposer", nameVi: "Sinh vật phân giải", xPct: 84, yPct: 76, color: "#74513C", functionVi: "Phân hủy xác sinh vật thành muối khoáng trả lại cho đất để thực vật tái sử dụng.", analogyVi: "Đội ngũ tái chế tuần hoàn của thiên nhiên." },
     ],
     interactiveControl: {
       labelVi: "Năng lượng Sinh vật sản xuất",

@@ -1504,44 +1504,44 @@ function ParametricPhysicsDiagram({
           </marker>
         </defs>
         {/* Top Support Beam */}
-        <rect x="64" y="14" width="232" height="10" rx="4" fill="#C99A43" />
+        <rect x="44" y="14" width="204" height="10" rx="4" fill="#C99A43" />
         {/* Fixed Upper Sheave */}
-        <circle cx="155" cy="46" r="17" fill="#74513C" stroke="#F6CD91" strokeWidth="3" />
-        <circle cx="155" cy="46" r="4" fill="#F6CD91" />
+        <circle cx="128" cy="46" r="17" fill="#74513C" stroke="#F6CD91" strokeWidth="3" />
+        <circle cx="128" cy="46" r="4" fill="#F6CD91" />
         {/* Movable Lower Sheave (when strands >= 2) */}
         {strands >= 2 && (
           <>
-            <line x1="155" y1={pulleyBottomY + 14} x2="155" y2={loadY} stroke="#FFF8E7" strokeWidth="2.5" />
-            <circle cx="155" cy={pulleyBottomY} r="14" fill="#426B57" stroke="#F6CD91" strokeWidth="2.5" />
-            <circle cx="155" cy={pulleyBottomY} r="3.5" fill="#FFF8E7" />
+            <line x1="128" y1={pulleyBottomY + 14} x2="128" y2={loadY} stroke="#FFF8E7" strokeWidth="2.5" />
+            <circle cx="128" cy={pulleyBottomY} r="14" fill="#426B57" stroke="#F6CD91" strokeWidth="2.5" />
+            <circle cx="128" cy={pulleyBottomY} r="3.5" fill="#FFF8E7" />
           </>
         )}
         {/* Multi-strand supporting ropes */}
         {Array.from({ length: strands }).map((_, i) => {
-          const rx = strands === 1 ? 155 : 139 + (i * 32) / (strands - 1);
+          const rx = strands === 1 ? 128 : 112 + (i * 32) / (strands - 1);
           return <line key={i} x1={rx} y1="46" x2={rx} y2={strands >= 2 ? pulleyBottomY : loadY} stroke="#FFF8E7" strokeWidth="2" />;
         })}
         {/* Free pulling strand & Force F arrow */}
-        <line x1="172" y1="46" x2="226" y2={handPullY} stroke="#B8D8B2" strokeWidth="2.5" />
-        <line x1="226" y1={handPullY} x2="238" y2={Math.min(168, handPullY + 26)} stroke="#B8D8B2" strokeWidth="3.5" markerEnd="url(#pulPull)" />
-        <text x="242" y={Math.min(162, handPullY + 16)} fill="#B8D8B2" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+        <line x1="145" y1="46" x2="194" y2={handPullY} stroke="#B8D8B2" strokeWidth="2.5" />
+        <line x1="194" y1={handPullY} x2="206" y2={Math.min(168, handPullY + 26)} stroke="#B8D8B2" strokeWidth="3.5" markerEnd="url(#pulPull)" />
+        <text x="210" y={Math.min(162, handPullY + 16)} fill="#B8D8B2" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
           F={pullF.toFixed(0)}N
         </text>
         {/* Heavy Load */}
-        <rect x="122" y={loadY} width="66" height="34" rx="6" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
-        <text x="155" y={loadY + 21} textAnchor="middle" fill="#243447" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+        <rect x="95" y={loadY} width="66" height="34" rx="6" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+        <text x="128" y={loadY + 21} textAnchor="middle" fill="#243447" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
           {massKg}kg ({strands} dây)
         </text>
-        <line x1="155" y1={loadY + 34} x2="155" y2={Math.min(186, loadY + 56)} stroke="#F3B8B8" strokeWidth="2.8" markerEnd="url(#pulWeight)" />
+        <line x1="128" y1={loadY + 34} x2="128" y2={Math.min(186, loadY + 56)} stroke="#F3B8B8" strokeWidth="2.8" markerEnd="url(#pulWeight)" />
         {/* Mechanical Advantage Panel */}
-        <rect x="230" y="34" width="114" height="58" rx="8" fill="#182330" stroke="#C99A43" strokeOpacity="0.6" />
-        <text x="287" y="52" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace" fontWeight="bold">
+        <rect x="252" y="28" width="100" height="58" rx="8" fill="#182330" stroke="#C99A43" strokeOpacity="0.6" />
+        <text x="302" y="46" textAnchor="middle" fill="#F6CD91" fontSize="10" fontFamily="monospace" fontWeight="bold">
           Lợi {strands}× lực
         </text>
-        <text x="287" y="68" textAnchor="middle" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace">
-          Thiệt {strands}× dây kéo
+        <text x="302" y="62" textAnchor="middle" fill="#A9D9EE" fontSize="9.5" fontFamily="monospace">
+          Thiệt {strands}× dây
         </text>
-        <text x="287" y="83" textAnchor="middle" fill="#B8D8B2" fontSize="9" fontFamily="monospace">
+        <text x="302" y="77" textAnchor="middle" fill="#B8D8B2" fontSize="9" fontFamily="monospace">
           Bảo toàn công A!
         </text>
       </svg>

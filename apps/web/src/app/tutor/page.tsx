@@ -206,8 +206,8 @@ export default function TutorPage() {
         </AcademyCard>
       </div>
 
-      <AcademyCard className="lg:col-span-8 p-5 flex flex-col justify-between min-h-[560px]">
-        <div className="space-y-4 overflow-y-auto max-h-[460px] pr-1">
+      <AcademyCard className="lg:col-span-8 p-5 flex flex-col justify-between min-h-[620px]">
+        <div className="space-y-4 overflow-y-auto max-h-[540px] pr-1 pb-2">
           {messages.map((m) => (
             <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
               <div
