@@ -20,6 +20,7 @@ import {
 } from "@aetheria/astronomy-engine";
 import { AcademyButton, AcademyCard, MathFormula, ParameterSlider } from "@aetheria/ui";
 import type { SimCallbacks } from "./PhysicsSimulations";
+import { Download } from "lucide-react";
 
 /* ============================================================================
  * MAT09 — Quadratic Function & Live Graph Playground (Safe mathjs, handles a=0)
@@ -33,7 +34,10 @@ export function QuadraticGraphSim({
   const [c, setC] = useState(6);
   const [customMode, setCustomMode] = useState(Boolean(initialCustomExpr));
   const [customExpr, setCustomExpr] = useState(initialCustomExpr ?? "sin(x) + 0.25*x");
+  const [compareEnabled, setCompareEnabled] = useState(false);
+  const [compareExpr, setCompareExpr] = useState("0.5*x + 1");
   const [tangentX, setTangentX] = useState(1);
+  const [intEnd, setIntEnd] = useState(3);
   const telemetryRef = useRef(onTelemetry);
   telemetryRef.current = onTelemetry;
 
@@ -47,8 +51,38 @@ export function QuadraticGraphSim({
   const analysis = useMemo(() => analyzeQuadratic(a, b, c), [a, b, c]);
   const activeExpr = customMode ? customExpr : `${a} * x^2 + (${b}) * x + (${c})`;
   const pts = useMemo(() => sampleFunctionGraph(activeExpr, -8, 8, 160), [activeExpr]);
+  const gPts = useMemo(
+    () => (compareEnabled ? sampleFunctionGraph(compareExpr, -8, 8, 160) : []),
+    [compareEnabled, compareExpr]
+  );
   const slope = useMemo(() => numericalDerivative(activeExpr, tangentX), [activeExpr, tangentX]);
-  const area = useMemo(() => riemannIntegral(activeExpr, 0, 3, 40), [activeExpr]);
+  const tangentPoint = useMemo(() => {
+    const match = sampleFunctionGraph(activeExpr, tangentX, tangentX, 1);
+    return match[0]?.y ?? null;
+  }, [activeExpr, tangentX]);
+  const area = useMemo(() => riemannIntegral(activeExpr, 0, intEnd, 40), [activeExpr, intEnd]);
+
+  const intersections = useMemo(() => {
+    if (!compareEnabled || gPts.length === 0) return [] as Array<{ x: number; y: number }>;
+    const found: Array<{ x: number; y: number }> = [];
+    for (let i = 1; i < Math.min(pts.length, gPts.length); i++) {
+      const y1a = pts[i - 1]?.y;
+      const y1b = pts[i]?.y;
+      const y2a = gPts[i - 1]?.y;
+      const y2b = gPts[i]?.y;
+      if (y1a != null && y1b != null && y2a != null && y2b != null) {
+        const d1 = y1a - y2a;
+        const d2 = y1b - y2b;
+        if (d1 === 0 || (d1 * d2 < 0 && Math.abs(d1 - d2) < 8)) {
+          const frac = Math.abs(d1 - d2) > 1e-6 ? Math.abs(d1) / Math.abs(d1 - d2) : 0.5;
+          const ix = pts[i - 1].x + frac * (pts[i].x - pts[i - 1].x);
+          const iy = y1a + frac * (y1b - y1a);
+          if (Math.abs(iy) <= 8.5) found.push({ x: Number(ix.toFixed(2)), y: Number(iy.toFixed(2)) });
+        }
+      }
+    }
+    return found.slice(0, 4);
+  }, [compareEnabled, pts, gPts]);
 
   useEffect(() => {
     telemetryRef.current?.({ a, b, c }, { discriminant: analysis.discriminant ?? 0, rootsCount: analysis.roots.length });
@@ -61,6 +95,36 @@ export function QuadraticGraphSim({
     .filter((p) => p.y !== null && Math.abs(p.y) <= 9)
     .map((p) => `${toX(p.x).toFixed(1)},${toY(p.y!).toFixed(1)}`)
     .join(" ");
+
+  const gPolyline = gPts
+    .filter((p) => p.y !== null && Math.abs(p.y) <= 9)
+    .map((p) => `${toX(p.x).toFixed(1)},${toY(p.y!).toFixed(1)}`)
+    .join(" ");
+
+  const integralPolygon = useMemo(() => {
+    if (!customMode) return "";
+    const lo = Math.min(0, intEnd);
+    const hi = Math.max(0, intEnd);
+    const slice = pts.filter((p) => p.x >= lo && p.x <= hi && p.y !== null);
+    if (slice.length < 2) return "";
+    const topPts = slice.map((p) => `${toX(p.x).toFixed(1)},${toY(Math.max(-7, Math.min(7, p.y!))).toFixed(1)}`);
+    return `${toX(slice[0].x).toFixed(1)},${toY(0).toFixed(1)} ${topPts.join(" ")} ${toX(slice[slice.length - 1].x).toFixed(1)},${toY(0).toFixed(1)}`;
+  }, [customMode, intEnd, pts]);
+
+  const exportGraphCsv = () => {
+    const rows = ["\uFEFFx,f(x),g(x)"];
+    pts.forEach((p, idx) => {
+      const gx = gPts[idx]?.y;
+      rows.push(`${p.x},${p.y ?? ""},${compareEnabled && gx != null ? gx : ""}`);
+    });
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "aetheria-do-thi-ham-so.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-4">
@@ -81,13 +145,31 @@ export function QuadraticGraphSim({
             Biểu thức tự do f(x)
           </button>
         </div>
-        <button
-          type="button"
-          onClick={() => { setA(0); setB(2); setC(-2); setCustomMode(false); }}
-          className="text-xs underline font-semibold text-[#8C3B47] cursor-pointer"
-        >
-          Thử trường hợp đặc biệt a = 0
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setCompareEnabled((v) => !v)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+              compareEnabled ? "bg-[#426B57] text-[#FFF8E7] border-[#2E5240]" : "bg-[#FFF8E7] text-[#243447] border-[#C99A43]/50"
+            }`}
+          >
+            {compareEnabled ? "✓ Đang vẽ thêm g(x)" : "+ Vẽ thêm hàm g(x)"}
+          </button>
+          <button
+            type="button"
+            onClick={exportGraphCsv}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#C99A43] bg-[#FFFDF7] text-[#243447] cursor-pointer hover:bg-[#F4E4C1]"
+          >
+            <Download className="w-3.5 h-3.5" /> Tải bảng điểm (.CSV)
+          </button>
+          <button
+            type="button"
+            onClick={() => { setA(0); setB(2); setC(-2); setCustomMode(false); }}
+            className="text-xs underline font-semibold text-[#8C3B47] cursor-pointer"
+          >
+            Thử trường hợp đặc biệt a = 0
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -103,6 +185,9 @@ export function QuadraticGraphSim({
             })}
             <line x1="16" y1={toY(0)} x2="464" y2={toY(0)} stroke="#243447" strokeWidth="2" />
             <line x1={toX(0)} y1="10" x2={toX(0)} y2="290" stroke="#243447" strokeWidth="2" />
+            {integralPolygon && (
+              <polygon points={integralPolygon} fill="#426B57" fillOpacity="0.22" />
+            )}
             {!customMode && analysis.axisOfSymmetry !== null && (
               <line
                 x1={toX(analysis.axisOfSymmetry)}
@@ -115,6 +200,30 @@ export function QuadraticGraphSim({
               />
             )}
             {polyline && <polyline points={polyline} fill="none" stroke="#8C3B47" strokeWidth="3.2" />}
+            {compareEnabled && gPolyline && (
+              <polyline points={gPolyline} fill="none" stroke="#426B57" strokeWidth="2.8" strokeDasharray="6 4" />
+            )}
+            {customMode && tangentPoint !== null && slope !== null && Math.abs(tangentPoint) <= 8 && (
+              <g data-testid="graph-tangent-overlay">
+                <line
+                  x1={toX(tangentX - 2.2)}
+                  y1={toY(tangentPoint - slope * 2.2)}
+                  x2={toX(tangentX + 2.2)}
+                  y2={toY(tangentPoint + slope * 2.2)}
+                  stroke="#C99A43"
+                  strokeWidth="2.5"
+                />
+                <circle cx={toX(tangentX)} cy={toY(tangentPoint)} r="5.5" fill="#C99A43" stroke="#243447" strokeWidth="2" />
+              </g>
+            )}
+            {intersections.map((pt, idx) => (
+              <g key={`ix-${idx}`}>
+                <circle cx={toX(pt.x)} cy={toY(pt.y)} r="5" fill="#F6CD91" stroke="#243447" strokeWidth="2" />
+                <text x={toX(pt.x) + 7} y={toY(pt.y) - 6} fontSize="10" fill="#243447" fontWeight="bold">
+                  ({pt.x}, {pt.y})
+                </text>
+              </g>
+            ))}
             {!customMode && analysis.vertex && Math.abs(analysis.vertex.y) < 8 && (
               <g>
                 <circle cx={toX(analysis.vertex.x)} cy={toY(analysis.vertex.y)} r="6" fill="#C99A43" stroke="#243447" strokeWidth="2" />
@@ -138,6 +247,23 @@ export function QuadraticGraphSim({
         <div className="lg:col-span-5 space-y-3">
           {customMode ? (
             <div className="space-y-3">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: "Sóng sin", expr: "sin(x) + 0.25*x" },
+                  { label: "Bậc ba", expr: "x^3 - 3*x" },
+                  { label: "Sóng tắt dần", expr: "3*exp(-0.2*abs(x))*cos(2*x)" },
+                  { label: "Hàm cos kép", expr: "2*cos(1.5*x)" },
+                ].map((pr) => (
+                  <button
+                    key={pr.expr}
+                    type="button"
+                    onClick={() => setCustomExpr(pr.expr)}
+                    className="px-2.5 py-1 rounded-lg text-xs font-mono border border-[#C99A43]/60 bg-[#FFF8E7] hover:bg-[#F4E4C1] text-[#243447] cursor-pointer"
+                  >
+                    {pr.label}
+                  </button>
+                ))}
+              </div>
               <label className="block text-sm font-semibold text-[#243447]">
                 Nhập biểu thức an toàn f(x) (không dùng eval):
                 <input
@@ -146,10 +272,11 @@ export function QuadraticGraphSim({
                   className="mt-1 w-full rounded-xl border border-[#C99A43] bg-[#FFF8E7] px-3 py-2 font-mono text-sm"
                 />
               </label>
-              <ParameterSlider label="Điểm khảo sát đạo hàm x₀" symbol="x₀" value={tangentX} min={-5} max={5} step={0.5} onChange={setTangentX} />
+              <ParameterSlider label="Điểm tiếp tuyến đạo hàm x₀" symbol="x₀" value={tangentX} min={-5} max={5} step={0.5} onChange={setTangentX} />
+              <ParameterSlider label="Cận trên tích phân [0, b]" symbol="b" value={intEnd} min={-5} max={6} step={0.5} onChange={setIntEnd} />
               <div className="rounded-xl bg-[#FFFDF7] border border-[#C99A43]/45 p-3 font-mono text-sm space-y-1">
-                <div>Đạo hàm xấp xỉ f&apos;({tangentX}) = <strong>{slope ?? "—"}</strong></div>
-                <div>Tích phân Riemann ∫₀³ f(x)dx ≈ <strong>{area ?? "—"}</strong></div>
+                <div>Đạo hàm tại x₀: f&apos;({tangentX}) = <strong>{slope ?? "—"}</strong></div>
+                <div>Tích phân ∫₀^{intEnd} f(x)dx ≈ <strong>{area ?? "—"}</strong></div>
               </div>
             </div>
           ) : (
@@ -167,6 +294,27 @@ export function QuadraticGraphSim({
                 <div><strong>Đơn điệu:</strong> {analysis.monotonicityVi}</div>
               </div>
             </>
+          )}
+
+          {compareEnabled && (
+            <div className="rounded-xl bg-[#426B57]/10 border border-[#426B57]/45 p-3 space-y-1.5">
+              <label className="block text-xs font-semibold text-[#2E5240]">
+                Hàm đối chiếu g(x) (Nét đứt xanh lá):
+                <input
+                  value={compareExpr}
+                  onChange={(e) => setCompareExpr(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[#426B57]/60 bg-[#FFFDF7] px-2.5 py-1.5 font-mono text-xs"
+                />
+              </label>
+              <div className="text-xs font-mono text-[#243447]">
+                Giao điểm f(x) = g(x):{" "}
+                <strong>
+                  {intersections.length > 0
+                    ? intersections.map((p) => `(${p.x}; ${p.y})`).join(", ")
+                    : "Chưa phát hiện trên [-8, 8]"}
+                </strong>
+              </div>
+            </div>
           )}
         </div>
       </div>

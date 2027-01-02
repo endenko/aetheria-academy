@@ -19,7 +19,7 @@ import {
 } from "@aetheria/chemistry-engine";
 import { AcademyButton, AcademyCard, MathFormula, ParameterSlider } from "@aetheria/ui";
 import type { SimCallbacks } from "./PhysicsSimulations";
-import { AlertTriangle, Beaker, CheckCircle2, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, Beaker, CheckCircle2, Download, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react";
 
 /* ============================================================================
  * CHE03 — Interactive 118-Element Periodic Table (7 Visualization Modes)
@@ -242,7 +242,7 @@ export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
               );
             })}
           </svg>
-          <div className="flex items-center gap-2 mt-1">
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
             <button
               type="button"
               onClick={() => setSpinShells((s) => !s)}
@@ -256,6 +256,28 @@ export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
               className="text-[11px] px-2.5 py-1 rounded-lg bg-[#243447] text-[#F6CD91] font-semibold cursor-pointer"
             >
               Ghim so sánh ({selected.symbol})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const lines = [
+                  "\uFEFFso_hieu_Z,ky_hieu,ten_viet,ten_anh,khoi_luong_u,chu_ky,nhom,cau_hinh_e,do_am_dien,trang_thai",
+                  ...PERIODIC_ELEMENTS.map(
+                    (el) =>
+                      `${el.number},"${el.symbol}","${el.nameVi}","${el.nameEn}",${el.atomicMass},${el.period},${el.group},"${el.electronConfig}",${el.electronegativity ?? ""},"${el.state}"`
+                  ),
+                ];
+                const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "aetheria-bang-tuan-hoan-118-nguyen-to.csv";
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-[#426B57] text-[#FFF8E7] font-semibold cursor-pointer hover:brightness-110"
+            >
+              <Download className="w-3 h-3" /> Tải 118 NT (.CSV)
             </button>
           </div>
           <p className="text-[11px] text-center text-[#74513C] mt-1">
@@ -278,6 +300,17 @@ export function PeriodicTableSim({ onTelemetry }: SimCallbacks) {
           </div>
           <div className="text-sm text-[#282622]">
             <strong>Cấu hình electron:</strong> <span className="font-mono">{active.electronConfig}</span> · Lớp vỏ: <span className="font-mono">[{active.shells.join(", ")}]</span>
+          </div>
+          <div className="grid grid-cols-3 gap-2 font-mono text-[11px]">
+            <div className="rounded-lg bg-[#A9D9EE]/25 border border-[#3B74B8]/35 px-2.5 py-1.5 text-[#243447]">
+              Proton: <strong>{active.number} p⁺</strong>
+            </div>
+            <div className="rounded-lg bg-[#C9B6E4]/25 border border-[#6D5694]/35 px-2.5 py-1.5 text-[#243447]">
+              Neutron ≈ <strong>{Math.max(0, Math.round(active.atomicMass) - active.number)} n⁰</strong>
+            </div>
+            <div className="rounded-lg bg-[#B8D8B2]/30 border border-[#426B57]/35 px-2.5 py-1.5 text-[#243447]">
+              Lớp ngoài: <strong>{active.shells[active.shells.length - 1] ?? active.number} e⁻</strong>
+            </div>
           </div>
           <p className="text-sm text-[#4A433B]"><strong>Ứng dụng:</strong> {active.applicationsVi}</p>
           <p className="text-xs text-[#74513C]">{active.isotopesSummaryVi}</p>

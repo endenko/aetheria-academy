@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/graphing/page.tsx": {
-    "mtime": 1798605434.4584763,
-    "seen": 1798605770.804029,
-    "ast_hash": "5882fe4682008285751237b15969140e",
+    "mtime": 1798912474.4053047,
+    "seen": 1798912708.5574775,
+    "ast_hash": "a3b35c44d80292832831486d5d75ddbf",
     "semantic_hash": ""
   },
   "apps/web/src/app/history/page.tsx": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/molecules/page.tsx": {
-    "mtime": 1798605434.4434745,
-    "seen": 1798605770.8040397,
-    "ast_hash": "250f9b5c566d55446df2050c519fa886",
+    "mtime": 1798912474.4944913,
+    "seen": 1798912708.5583463,
+    "ast_hash": "f6108576e19cd0ccd0a9f391cdc2eee2",
     "semantic_hash": ""
   },
   "apps/web/src/app/notebook/page.tsx": {
@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/periodic-table/page.tsx": {
-    "mtime": 1798605434.4284766,
-    "seen": 1798605770.8040445,
-    "ast_hash": "14b473f906834049ab335a78ec816d70",
+    "mtime": 1798912474.451275,
+    "seen": 1798912708.558632,
+    "ast_hash": "d253a0c292092e5de191a0b8213060d1",
     "semantic_hash": ""
   },
   "apps/web/src/app/physics/page.tsx": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/tutor/page.tsx": {
-    "mtime": 1798870613.430992,
-    "seen": 1798870731.0762186,
-    "ast_hash": "6e6d17be771dc055ff7855d113c62b83",
+    "mtime": 1798912492.3681407,
+    "seen": 1798912708.5599902,
+    "ast_hash": "d6396b83bd7e2e945eb75b91f756f0af",
     "semantic_hash": ""
   },
   "apps/web/src/components/AppShell.tsx": {
@@ -474,15 +474,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/ChemistrySimulations.tsx": {
-    "mtime": 1798873586.988536,
-    "seen": 1798873691.6411395,
-    "ast_hash": "3fd751df0fcb32f3999fade683a91f3c",
+    "mtime": 1798912492.3282237,
+    "seen": 1798912708.5610542,
+    "ast_hash": "f6f67e6d53bfaf2972348b2add81b739",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/MathBioAstroSimulations.tsx": {
-    "mtime": 1798912004.4840088,
-    "seen": 1798912271.0539205,
-    "ast_hash": "e97eec0375301b0d0121fa940f8ccdda",
+    "mtime": 1798912474.362267,
+    "seen": 1798912708.5610561,
+    "ast_hash": "3ff1d669a3e24466d990a75153723b23",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/PhysicsSimulations.tsx": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   ".serena/memories/current_phase.md": {
-    "mtime": 1798911718.425923,
-    "seen": 1798912271.0607693,
-    "ast_hash": "c325eef0704c1b9bb8c7bcc875ba2162",
+    "mtime": 1798912283.1451821,
+    "seen": 1798912708.5681014,
+    "ast_hash": "38937bbfe866c8a003048638d0a0e6fb",
     "semantic_hash": ""
   },
   ".serena/memories/curriculum_mapping.md": {
@@ -1527,6 +1527,18 @@
     "mtime": 1798911718.4611535,
     "seen": 1798912271.06588,
     "ast_hash": "16e1970cc90f64426e17870a3ef63cfb",
+    "semantic_hash": ""
+  },
+  "tests/e2e/phase22-upgrades.spec.ts": {
+    "mtime": 1798912610.1812277,
+    "seen": 1798912708.5669918,
+    "ast_hash": "35ec20d71293e51801e5f75071d1d9d7",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/18-Development-Logs/Phase-21-Formula-Phenomenon-And-Bio-Animations.md": {
+    "mtime": 1798912283.188839,
+    "seen": 1798912708.5732758,
+    "ast_hash": "89efbef0f50e55d1f40d0baca8996352",
     "semantic_hash": ""
   }
 }

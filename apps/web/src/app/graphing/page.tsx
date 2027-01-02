@@ -1,6 +1,7 @@
 import React from "react";
 import { QuadraticGraphSim } from "@/components/simulations/MathBioAstroSimulations";
 import { CharacterDialogue } from "@aetheria/ui";
+import { ContextMediaShowcase } from "@/components/media/MultimediaStudio";
 
 export default function GraphingPage() {
   return (
@@ -11,6 +12,7 @@ export default function GraphingPage() {
       </div>
       <CharacterDialogue character="fibonaccius" state="Pointing" message="Thay đổi từng hệ số a, b, c để thấy trục đối xứng, đỉnh và nghiệm thực chuyển động sống động ngay trước mắt em!" />
       <QuadraticGraphSim />
+      <ContextMediaShowcase simSlug="pythagorean-theorem" subject="mathematics" />
     </div>
   );
 }

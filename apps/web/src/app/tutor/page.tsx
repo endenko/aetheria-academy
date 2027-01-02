@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { GradeLevel, SubjectId, TutorMessage } from "@aetheria/shared-types";
 import { AcademyButton, AcademyCard, CharacterAvatar, ParameterSlider } from "@aetheria/ui";
-import { BookmarkPlus, Send } from "lucide-react";
+import { BookmarkPlus, Download, FlaskConical, Send } from "lucide-react";
 
 const PROMPTS_BY_SUBJECT: Record<string, string[]> = {
   physics: [
@@ -141,6 +141,97 @@ export default function TutorPage() {
 
   const quickPrompts = PROMPTS_BY_SUBJECT[subject] ?? PROMPTS_BY_SUBJECT.physics;
 
+  const simBySubject: Record<string, string> = {
+    physics: "newton-second-law",
+    chemistry: "ph-scale",
+    mathematics: "quadratic-function",
+    biology: "plant-cell",
+    astronomy: "moon-phases",
+  };
+
+  const exportTutorTranscript = () => {
+    const content = messages
+      .map((m) => `[${m.role === "user" ? "Học sinh" : "Lumi AI"}]\n${m.content}`)
+      .join("\n\n---\n\n");
+    const blob = new Blob(["\uFEFF" + content], { type: "text/plain;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `aetheria-hoi-dap-lumi-${subject}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const renderTutorVisual = () => {
+    if (subject === "chemistry") {
+      const col = phVal < 4 ? "#D94E4E" : phVal < 6.5 ? "#E8993E" : phVal <= 7.5 ? "#426B57" : phVal < 11 ? "#3B82F6" : "#7E57C2";
+      return (
+        <svg viewBox="0 0 220 90" className="w-full h-auto" role="img" aria-label="Minh họa ngữ cảnh pH đang chọn">
+          <rect x="0" y="0" width="220" height="90" rx="12" fill="#FFF8E7" />
+          <path d="M 38 16 L 62 16 L 62 32 L 76 74 Q 50 82 24 74 L 38 32 Z" fill={col} fillOpacity="0.65" stroke="#243447" strokeWidth="2" />
+          <text x="94" y="42" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="#243447">pH = {phVal.toFixed(1)}</text>
+          <text x="94" y="60" fontSize="10" fontFamily="monospace" fill="#74513C">
+            {phVal < 6.8 ? "Môi trường Axit" : phVal <= 7.2 ? "Trung tính" : "Môi trường Kiềm"}
+          </text>
+        </svg>
+      );
+    }
+    if (subject === "astronomy") {
+      const illum = Math.round(((1 - Math.cos((moonDay / 29.5) * Math.PI * 2)) / 2) * 100);
+      return (
+        <svg viewBox="0 0 220 90" className="w-full h-auto" role="img" aria-label="Minh họa pha Mặt Trăng">
+          <rect x="0" y="0" width="220" height="90" rx="12" fill="#182536" />
+          <circle cx="50" cy="45" r="24" fill="#F6CD91" fillOpacity={0.2 + (illum / 100) * 0.8} stroke="#C99A43" strokeWidth="2" />
+          <text x="90" y="40" fontSize="11.5" fontFamily="monospace" fontWeight="bold" fill="#F6CD91">Ngày {moonDay}</text>
+          <text x="90" y="58" fontSize="10" fontFamily="monospace" fill="#A9D9EE">Độ sáng pha: {illum}%</text>
+        </svg>
+      );
+    }
+    if (subject === "mathematics") {
+      const pts = Array.from({ length: 25 })
+        .map((_, i) => {
+          const x = -4 + i * 0.333;
+          const y = quadA * x * x + quadB * x + quadC;
+          return `${(55 + x * 10).toFixed(1)},${Math.max(8, Math.min(82, 50 - y * 2.5)).toFixed(1)}`;
+        })
+        .join(" ");
+      return (
+        <svg viewBox="0 0 220 90" className="w-full h-auto" role="img" aria-label="Phác thảo nhanh đồ thị Parabol">
+          <rect x="0" y="0" width="220" height="90" rx="12" fill="#FFF8E7" />
+          <line x1="15" y1="50" x2="95" y2="50" stroke="#243447" strokeOpacity="0.3" />
+          <line x1="55" y1="10" x2="55" y2="82" stroke="#243447" strokeOpacity="0.3" />
+          <polyline points={pts} fill="none" stroke="#8C3B47" strokeWidth="2.5" />
+          <text x="108" y="42" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#243447">
+            y = {quadA}x²{quadB >= 0 ? `+${quadB}` : quadB}x{quadC >= 0 ? `+${quadC}` : quadC}
+          </text>
+          <text x="108" y="58" fontSize="9.5" fontFamily="monospace" fill="#74513C">Δ = {(quadB * quadB - 4 * quadA * quadC).toFixed(1)}</text>
+        </svg>
+      );
+    }
+    if (subject === "biology") {
+      return (
+        <svg viewBox="0 0 220 90" className="w-full h-auto" role="img" aria-label="Minh họa sinh học tế bào">
+          <rect x="0" y="0" width="220" height="90" rx="12" fill="#EDF7EB" />
+          <ellipse cx="48" cy="45" rx="28" ry="20" fill="#B8D8B2" stroke="#426B57" strokeWidth="2.5" />
+          <circle cx="48" cy="45" r="8" fill="#6D5694" />
+          <text x="88" y="42" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#2E5240">Tế bào &amp; Di truyền</text>
+          <text x="88" y="58" fontSize="9.5" fontFamily="monospace" fill="#426B57">Lục lạp · Nhân · ADN</text>
+        </svg>
+      );
+    }
+    const acc = (netForce / Math.max(0.1, mass)).toFixed(2);
+    return (
+      <svg viewBox="0 0 220 90" className="w-full h-auto" role="img" aria-label="Minh họa xe thí nghiệm Newton">
+        <rect x="0" y="0" width="220" height="90" rx="12" fill="#FFF8E7" />
+        <line x1="16" y1="68" x2="204" y2="68" stroke="#74513C" strokeWidth="2" />
+        <rect x="30" y="42" width="38" height="20" rx="4" fill="#426B57" />
+        <line x1="70" y1="52" x2={Math.min(130, 72 + netForce * 0.5)} y2="52" stroke="#8C3B47" strokeWidth="3" />
+        <text x="136" y="42" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#243447">a = {acc} m/s²</text>
+        <text x="136" y="58" fontSize="9.5" fontFamily="monospace" fill="#74513C">F={netForce}N · m={mass}kg</text>
+      </svg>
+    );
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div className="lg:col-span-4 space-y-4">
@@ -189,6 +280,24 @@ export default function TutorPage() {
               Ngữ cảnh Sinh học: Tế bào nhân thực, Quang hợp & Di truyền Mendel (Aa × Aa).
             </div>
           )}
+
+          <div className="space-y-2 pt-1 border-t border-[#C99A43]/35" data-testid="tutor-live-visual">
+            {renderTutorVisual()}
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/simulations/${simBySubject[subject] ?? "newton-second-law"}`} className="flex-1">
+                <AcademyButton variant="secondary" className="w-full">
+                  <FlaskConical className="w-3.5 h-3.5" /> Mở mô phỏng trực tiếp
+                </AcademyButton>
+              </Link>
+              <button
+                type="button"
+                onClick={exportTutorTranscript}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#C99A43] bg-[#FFF8E7] text-xs font-semibold text-[#243447] cursor-pointer hover:bg-[#F4E4C1]"
+              >
+                <Download className="w-3.5 h-3.5" /> Xuất (.TXT)
+              </button>
+            </div>
+          </div>
         </AcademyCard>
 
         <AcademyCard className="p-4 space-y-2">

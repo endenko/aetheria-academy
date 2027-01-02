@@ -1,6 +1,7 @@
 import React from "react";
 import { PeriodicTableSim } from "@/components/simulations/ChemistrySimulations";
 import { CharacterDialogue } from "@aetheria/ui";
+import { ContextMediaShowcase } from "@/components/media/MultimediaStudio";
 
 export default function PeriodicTablePage() {
   return (
@@ -11,6 +12,7 @@ export default function PeriodicTablePage() {
       </div>
       <CharacterDialogue character="rosalie" state="Discovering" message="Di chuột qua bất kỳ ô nguyên tố nào để làm nổi bật nhóm và chu kỳ; nhấp vào ô để khám phá lớp vỏ electron và lịch sử phát hiện!" />
       <PeriodicTableSim />
+      <ContextMediaShowcase simSlug="periodic-table" subject="chemistry" />
     </div>
   );
 }

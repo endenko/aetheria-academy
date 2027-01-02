@@ -1,6 +1,7 @@
 import React from "react";
 import { MolecularBuilderSim } from "@/components/simulations/ChemistrySimulations";
 import { CharacterDialogue } from "@aetheria/ui";
+import { ContextMediaShowcase } from "@/components/media/MultimediaStudio";
 
 export default function MoleculesPage() {
   return (
@@ -11,6 +12,7 @@ export default function MoleculesPage() {
       </div>
       <CharacterDialogue character="rosalie" state="Explaining" message="Hãy so sánh góc liên kết 180° thẳng hàng của CO₂ với góc 104.5° hình chữ V của phân tử nước H₂O nhé!" />
       <MolecularBuilderSim />
+      <ContextMediaShowcase simSlug="molecular-builder-3d" subject="chemistry" />
     </div>
   );
 }
