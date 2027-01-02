@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { FormulaDefinition, FormulaVariable } from "@aetheria/shared-types";
 import { describeScenarioChange, evaluateFormula } from "@aetheria/formula-engine";
 import { AcademyButton, AcademyCard, MathFormula, ParameterSlider } from "@aetheria/ui";
+import { FormulaPhenomenonStage } from "./FormulaPhenomenonStage";
 import {
   LineChart,
   Line,
@@ -512,6 +513,15 @@ export function InteractiveFormulaPlayground({ formula }: { formula: FormulaDefi
                 );
               })}
           </div>
+
+          {/* Live Dynamic Phenomenon Stage */}
+          <FormulaPhenomenonStage
+            formula={formula}
+            values={values}
+            solveFor={solveFor}
+            resultValue={evalResult.valid ? evalResult.value : null}
+            selectedSymbol={selectedSymbol}
+          />
 
           {/* Live Sensitivity Graph */}
           {plotVar && sensitivityData.length > 1 && (

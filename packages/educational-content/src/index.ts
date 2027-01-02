@@ -924,6 +924,30 @@ export const DAILY_DISCOVERY_QUESTIONS = [
     explanationVi: "Vì T = 2π√(l/g) tỉ lệ với căn bậc hai của chiều dài l nên l tăng 4 lần thì T tăng √4 = 2 lần.",
     simulationSlug: "simple-pendulum",
   },
+  {
+    id: "daily-3",
+    questionVi: "Nhỏ dung dịch nước chanh (axit) vào giấy chỉ thị vạn năng, giấy sẽ chuyển sang nhóm màu nào?",
+    options: ["Xanh dương – Tím", "Đỏ – Cam vàng", "Không đổi màu"],
+    correctIndex: 1,
+    explanationVi: "Nước chanh chứa axit citric có pH ≈ 2–3 (< 7), làm chất chỉ thị vạn năng chuyển đỏ/cam nổi bật.",
+    simulationSlug: "ph-scale",
+  },
+  {
+    id: "daily-4",
+    questionVi: "Nếu dùng lực 20 N đẩy hai xe 5 kg và 10 kg (bỏ qua ma sát), xe nào có gia tốc lớn hơn?",
+    options: ["Xe 10 kg nhanh hơn", "Hai xe gia tốc bằng nhau", "Xe 5 kg có gia tốc lớn gấp đôi"],
+    correctIndex: 2,
+    explanationVi: "Theo Định luật II Newton a = F/m: cùng hợp lực 20 N, xe 5 kg có a = 4 m/s², gấp đôi xe 10 kg (a = 2 m/s²).",
+    simulationSlug: "newton-second-law",
+  },
+  {
+    id: "daily-5",
+    questionVi: "Theo Định luật Kepler, hành tinh nào chuyển động trên quỹ đạo quanh Mặt Trời với tốc độ trung bình nhanh nhất?",
+    options: ["Sao Thủy (gần Mặt Trời nhất)", "Trái Đất", "Sao Thổ (vành đai lớn nhất)"],
+    correctIndex: 0,
+    explanationVi: "Sao Thủy ở khoảng cách trung bình chỉ 0,387 AU nên chịu lực hấp dẫn mạnh nhất, đạt tốc độ quỹ đạo ~47,4 km/s!",
+    simulationSlug: "planetary-orbits",
+  },
 ];
 
 /* ============================================================================

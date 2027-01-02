@@ -25,11 +25,23 @@ const MOOD_STATES: Array<{ state: CharacterAnimationState; label: string }> = [
   { state: "Discovering", label: "Khám phá" },
   { state: "Thinking", label: "Suy ngẫm" },
   { state: "Celebrating", label: "Chúc mừng" },
+  { state: "Pointing", label: "Chỉ điểm" },
+  { state: "Reading", label: "Đọc sách" },
+  { state: "Writing", label: "Ghi chép" },
+  { state: "Surprised", label: "Ngạc nhiên" },
+  { state: "Happy", label: "Vui vẻ" },
+  { state: "Confused", label: "Thắc mắc" },
+  { state: "Encouraging", label: "Cổ vũ" },
+  { state: "Flying", label: "Bay lượn" },
+  { state: "Sleeping", label: "Nghỉ ngơi" },
+  { state: "Idle", label: "Chờ đợi" },
+  { state: "Blink", label: "Chớp mắt" },
 ];
 
 export function AcademyProfessorsShowcase() {
   const [selectedId, setSelectedId] = useState<CharacterId>("aurelius");
   const [mood, setMood] = useState<CharacterAnimationState>("Explaining");
+  const [showAllMoods, setShowAllMoods] = useState(false);
 
   const activeCard = PROFESSOR_CARDS.find((c) => c.id === selectedId) ?? PROFESSOR_CARDS[0];
   const char = ACADEMY_CHARACTERS[selectedId];
@@ -96,7 +108,7 @@ export function AcademyProfessorsShowcase() {
                 </blockquote>
 
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
-                  {MOOD_STATES.map((m) => (
+                  {(showAllMoods ? MOOD_STATES : MOOD_STATES.slice(0, 5)).map((m) => (
                     <button
                       key={m.state}
                       type="button"
@@ -110,6 +122,13 @@ export function AcademyProfessorsShowcase() {
                       {m.label}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => setShowAllMoods((v) => !v)}
+                    className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border border-[#C99A43] bg-[#F4E4C1]/65 text-[#8C3B47] cursor-pointer"
+                  >
+                    {showAllMoods ? "Thu gọn" : "+ Đủ 15 biểu cảm"}
+                  </button>
                 </div>
 
                 <div className="pt-1">

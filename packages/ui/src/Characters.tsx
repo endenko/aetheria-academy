@@ -47,6 +47,49 @@ export function CharacterAvatar({
     );
   };
 
+  const renderStateOverlay = () => {
+    if (state === "Sleeping") {
+      return (
+        <g aria-hidden="true">
+          <text x="86" y="34" fontSize="10" fontWeight="bold" fill="#C9B6E4">Z</text>
+          <text x="96" y="23" fontSize="12" fontWeight="bold" fill="#A9D9EE">z</text>
+          <text x="106" y="15" fontSize="8" fontWeight="bold" fill="#F6CD91">z</text>
+        </g>
+      );
+    }
+    if (state === "Thinking" || state === "Confused") {
+      return (
+        <g aria-hidden="true">
+          <circle cx="92" cy="36" r="3" fill="#FFF8E7" stroke="#C99A43" strokeWidth="1.2" />
+          <circle cx="100" cy="24" r="9" fill="#FFF8E7" stroke="#C99A43" strokeWidth="1.5" />
+          <text x="100" y="28" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#8C3B47">
+            {state === "Confused" ? "?" : "..."}
+          </text>
+        </g>
+      );
+    }
+    if (state === "Celebrating" || state === "Discovering" || state === "Happy") {
+      return (
+        <g aria-hidden="true">
+          <polygon points="18,24 21,30 27,31 22,35 23,41 18,38 13,41 14,35 9,31 15,30" fill="#F6CD91" stroke="#C99A43" strokeWidth="1" />
+          <circle cx="102" cy="26" r="3" fill="#A9D9EE" />
+          <circle cx="24" cy="88" r="2.5" fill="#B8D8B2" />
+        </g>
+      );
+    }
+    if (state === "Surprised") {
+      return (
+        <text x="101" y="34" textAnchor="middle" fontSize="18" fontWeight="bold" fill="#8C3B47" aria-hidden="true">!</text>
+      );
+    }
+    if (state === "Pointing" || state === "Explaining") {
+      return (
+        <path d="M 96 48 L 109 41" stroke="#C99A43" strokeWidth="3" strokeLinecap="round" aria-hidden="true" />
+      );
+    }
+    return null;
+  };
+
   if (character === "lumi") {
     return (
       <div
@@ -83,6 +126,13 @@ export function CharacterAvatar({
           <line x1="58.5" y1="54" x2="61.5" y2="54" stroke="#C99A43" strokeWidth="2.6" />
           {/* Beak */}
           <polygon points="56,62 64,62 60,70" fill="#D98B3A" stroke="#74513C" strokeWidth="1.4" />
+          {/* Cream wings (spread wider when Flying/Celebrating) */}
+          {(state === "Flying" || state === "Celebrating") && (
+            <g>
+              <path d="M 32 72 Q 8 54 14 82 Q 24 88 32 82 Z" fill="#FFF4D6" stroke="#74513C" strokeWidth="2" />
+              <path d="M 88 72 Q 112 54 106 82 Q 96 88 88 82 Z" fill="#FFF4D6" stroke="#74513C" strokeWidth="2" />
+            </g>
+          )}
           {/* Small floating notebook */}
           <g transform="translate(86, 62) rotate(-10)">
             <rect x="0" y="0" width="22" height="26" rx="3" fill="#FFF8E7" stroke="#C99A43" strokeWidth="2" />
@@ -90,6 +140,7 @@ export function CharacterAvatar({
             <line x1="5" y1="13" x2="15" y2="13" stroke="#8C3B47" strokeWidth="1.5" />
             <line x1="5" y1="19" x2="14" y2="19" stroke="#426B57" strokeWidth="1.5" />
           </g>
+          {renderStateOverlay()}
         </svg>
         <span className="absolute -top-1 -right-1 rounded-full bg-[#243447] px-1.5 py-0.5 text-[10px] font-semibold text-[#FFF8E7] border border-[#C99A43]">
           {spec.badgeIcon}
@@ -183,6 +234,7 @@ export function CharacterAvatar({
             <path d="M 4 20 Q 4 4 18 4 Q 18 18 4 20 Z" fill="#B8D8B2" stroke="#426B57" strokeWidth="1.8" />
           </g>
         )}
+        {renderStateOverlay()}
       </svg>
       <span className="absolute -top-1 -right-1 rounded-full bg-[#243447] px-1.5 py-0.5 text-[10px] font-semibold text-[#FFF8E7] border border-[#C99A43]">
         {spec.badgeIcon}

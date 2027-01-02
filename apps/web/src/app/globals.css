@@ -209,6 +209,17 @@
   to { transform: rotate(360deg); }
 }
 
+@keyframes dashFlow {
+  to { stroke-dashoffset: -44; }
+}
+
+@keyframes heartbeatPulse {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.09); }
+  45% { transform: scale(1.02); }
+  65% { transform: scale(1.06); }
+}
+
 .animate-float-gentle { animation: floatGentle 3.6s ease-in-out infinite; }
 .animate-nod-gentle { animation: nodGentle 2.4s ease-in-out infinite; }
 .animate-bounce-gentle { animation: bounceGentle 1.6s ease-in-out infinite; }
@@ -219,6 +230,8 @@
 .animate-bubble-rise { animation: bubbleRise 2.1s ease-in infinite; }
 .animate-twinkle { animation: twinkleStar 3.2s ease-in-out infinite; }
 .animate-spin-slow { animation: spinSlow 24s linear infinite; transform-origin: center; }
+.animate-dash-flow { animation: dashFlow 1.4s linear infinite; }
+.animate-heartbeat { animation: heartbeatPulse 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-float-gentle,
@@ -230,7 +243,9 @@
   .animate-pop-once,
   .animate-bubble-rise,
   .animate-twinkle,
-  .animate-spin-slow {
+  .animate-spin-slow,
+  .animate-dash-flow,
+  .animate-heartbeat {
     animation: none !important;
   }
 }

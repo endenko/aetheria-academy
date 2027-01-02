@@ -2215,27 +2215,42 @@ export function BiologyModelSim({ slug }: { slug: string }) {
       );
     }
     if (slug === "photosynthesis") {
+      const rate = Math.round(controlVal * 0.28);
       return (
         <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
           <circle cx="62" cy="48" r="24" fill="#F6CD91" stroke="#C99A43" strokeWidth="3" />
-          <line x1="88" y1="68" x2="155" y2="110" stroke="#F6CD91" strokeWidth="3" strokeDasharray="5 4" />
+          <line x1="88" y1="68" x2="155" y2="110" stroke="#F6CD91" strokeWidth="3.5" strokeDasharray="6 6" className="animate-dash-flow" />
+          <line x1="76" y1="78" x2="132" y2="128" stroke="#F6CD91" strokeWidth="2.5" strokeDasharray="5 5" className="animate-dash-flow" />
           <path d="M 90 190 Q 150 45 330 85 Q 290 225 90 190 Z" fill="#B8D8B2" stroke="#355E3B" strokeWidth="4" />
           <path d="M 95 188 Q 200 135 318 90" fill="none" stroke="#355E3B" strokeWidth="3" />
-          {controlVal > 15 && [0, 1, 2].map((b) => (
-            <circle key={b} cx={220 + b * 28} cy={80 - b * 12} r="5" fill="#A9D9EE" className="animate-bubble-rise" style={{ animationDelay: `${b * 0.4}s` }} />
+          <text x="64" y="218" fontSize="10" fontFamily="monospace" fontWeight="bold" fill="#243447">CO₂ + H₂O vào khí khổng</text>
+          <text x="236" y="42" fontSize="10" fontFamily="monospace" fontWeight="bold" fill="#2E5240">Tạo đường: ~{rate} mg/dm²·h</text>
+          {controlVal > 10 && [0, 1, 2, 3, 4].map((b) => (
+            <circle key={b} cx={196 + b * 24} cy={92 - (b % 3) * 14} r="5.5" fill="#A9D9EE" stroke="#3B74B8" strokeWidth="1.2" className="animate-bubble-rise" style={{ animationDelay: `${b * 0.35}s` }} />
           ))}
         </svg>
       );
     }
     if (slug === "human-circulatory") {
+      const bpm = Math.round(controlVal || 72);
+      const cardiacOut = (bpm * 0.07).toFixed(1);
       return (
         <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
-          <ellipse cx="200" cy="60" rx="70" ry="28" fill="#A9D9EE" fillOpacity="0.45" stroke="#3B74B8" strokeWidth="3" />
-          <ellipse cx="200" cy="205" rx="95" ry="24" fill="#F4E4C1" stroke="#C99A43" strokeWidth="3" />
-          <path d="M 160 130 C 90 130, 90 205, 110 205" fill="none" stroke="#D94E4E" strokeWidth="6" />
-          <path d="M 240 130 C 310 130, 310 205, 290 205" fill="none" stroke="#3B74B8" strokeWidth="6" />
-          <path d="M 185 110 L 185 78 M 215 78 L 215 110" stroke="#8C3B47" strokeWidth="5" />
-          <circle cx="200" cy="130" r="32" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="3" />
+          <ellipse cx="200" cy="56" rx="76" ry="28" fill="#A9D9EE" fillOpacity="0.45" stroke="#3B74B8" strokeWidth="3" />
+          <text x="200" y="60" textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#243447">Phổi (Trao đổi O₂ / CO₂)</text>
+          <ellipse cx="200" cy="206" rx="102" ry="24" fill="#F4E4C1" stroke="#C99A43" strokeWidth="3" />
+          <text x="200" y="210" textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#74513C">Mô &amp; Cơ quan cơ thể</text>
+          <path d="M 164 132 C 88 132, 88 206, 102 206" fill="none" stroke="#D94E4E" strokeWidth="7" strokeDasharray="10 12" className="animate-dash-flow" />
+          <path d="M 236 132 C 312 132, 312 206, 298 206" fill="none" stroke="#3B74B8" strokeWidth="7" strokeDasharray="10 12" className="animate-dash-flow" />
+          <path d="M 185 108 L 185 78 M 215 78 L 215 108" stroke="#8C3B47" strokeWidth="5.5" strokeDasharray="8 10" className="animate-dash-flow" />
+          <g className="animate-heartbeat">
+            <circle cx="200" cy="130" r="32" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="3" />
+            <text x="200" y="128" textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#FFF8E7">TIM</text>
+            <text x="200" y="142" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#F6CD91">{bpm} bpm</text>
+          </g>
+          <text x="200" y="248" textAnchor="middle" fontSize="10" fontFamily="monospace" fontWeight="bold" fill="#243447">
+            Cung lượng tim ≈ {cardiacOut} L/phút · Đỏ: Máu giàu O₂ · Xanh: Máu giàu CO₂
+          </text>
         </svg>
       );
     }
@@ -2243,13 +2258,17 @@ export function BiologyModelSim({ slug }: { slug: string }) {
       return (
         <svg viewBox="0 0 400 260" className="w-full h-auto block" role="img" aria-label={model.titleVi}>
           <circle cx="72" cy="48" r="22" fill="#F6CD91" stroke="#C99A43" strokeWidth="2.5" />
-          <ellipse cx="205" cy="56" rx="58" ry="24" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2" />
-          <polygon points="240,225 320,105 385,225" fill="#74513C" fillOpacity="0.65" />
-          <rect x="20" y="185" width="230" height="50" rx="10" fill="#5CA4C9" fillOpacity="0.7" />
-          {[285, 305, 325].map((x) => (
-            <line key={x} x1={x} y1="88" x2={x - 10} y2="122" stroke="#3B74B8" strokeWidth="2.5" strokeDasharray="4 4" />
+          <ellipse cx="205" cy="56" rx="64" ry="26" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2" />
+          <text x="205" y="60" textAnchor="middle" fontSize="10" fontFamily="monospace" fontWeight="bold" fill="#243447">Ngưng tụ mây</text>
+          <polygon points="240,225 320,105 385,225" fill="#74513C" fillOpacity="0.68" />
+          <rect x="20" y="185" width="230" height="50" rx="10" fill="#5CA4C9" fillOpacity="0.72" />
+          <text x="125" y="214" textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="bold" fill="#FFF8E7">Đại dương &amp; Hồ</text>
+          {[268, 288, 308, 328].map((x) => (
+            <line key={x} x1={x} y1="84" x2={x - 10} y2="128" stroke="#3B74B8" strokeWidth="2.8" strokeDasharray="6 8" className="animate-dash-flow" />
           ))}
-          <path d="M 95 178 Q 105 125 148 82" fill="none" stroke="#A9D9EE" strokeWidth="3" strokeDasharray="5 4" />
+          <path d="M 95 178 Q 105 125 148 82" fill="none" stroke="#A9D9EE" strokeWidth="3.5" strokeDasharray="6 8" className="animate-dash-flow" />
+          <path d="M 125 178 Q 135 125 176 82" fill="none" stroke="#A9D9EE" strokeWidth="2.5" strokeDasharray="6 8" className="animate-dash-flow" />
+          <text x="86" y="128" fontSize="9.5" fontFamily="monospace" fontWeight="bold" fill="#243447">Bốc hơi ({controlVal}°C)</text>
         </svg>
       );
     }
@@ -2299,8 +2318,8 @@ export function BiologyModelSim({ slug }: { slug: string }) {
           <ellipse cx="200" cy="68" rx="54" ry="34" fill="#C9B6E4" stroke="#6D5694" strokeWidth="3.5" />
           <path d="M 168 62 Q 186 48 200 66 Q 214 48 232 62" fill="none" stroke="#6D5694" strokeWidth="2.5" />
           {/* Sensory (ascending) & Motor (descending) reflex arc paths */}
-          <path d="M 76 164 Q 88 76 146 68" fill="none" stroke="#C99A43" strokeWidth="4.5" strokeDasharray="7 4" />
-          <path d="M 254 68 Q 312 76 324 168" fill="none" stroke="#426B57" strokeWidth="4.5" />
+          <path d="M 76 164 Q 88 76 146 68" fill="none" stroke="#C99A43" strokeWidth="4.5" strokeDasharray="8 8" className="animate-dash-flow" />
+          <path d="M 254 68 Q 312 76 324 168" fill="none" stroke="#426B57" strokeWidth="4.5" strokeDasharray="8 8" className="animate-dash-flow" />
           <circle cx="98" cy="112" r="5" fill="#F6CD91" stroke="#74513C" strokeWidth="1.5" />
           <circle cx="302" cy="112" r="5" fill="#B8D8B2" stroke="#426B57" strokeWidth="1.5" />
           <text x="58" y="96" fontSize="9.5" fontFamily="monospace" fontWeight="bold" fill="#74513C">Hướng tâm →</text>

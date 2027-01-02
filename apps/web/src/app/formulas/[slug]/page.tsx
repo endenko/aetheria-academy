@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormulaBySlug } from "@aetheria/formula-engine";
 import { InteractiveFormulaPlayground } from "@/components/InteractiveFormulaPlayground";
+import { ContextMediaShowcase } from "@/components/media/MultimediaStudio";
 import { AcademyCard, ParchmentPanel } from "@aetheria/ui";
 
 export default async function FormulaDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -37,6 +38,11 @@ export default async function FormulaDetailPage({ params }: { params: Promise<{ 
           </p>
         </AcademyCard>
       </div>
+
+      <ContextMediaShowcase
+        simSlug={formula.linkedSimulationSlug}
+        subject={formula.subject}
+      />
     </div>
   );
 }
