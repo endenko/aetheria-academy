@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { SCIENCE_DETECTIVE_CASES } from "@aetheria/educational-content";
 import { AcademyButton, AcademyCard, CharacterDialogue } from "@aetheria/ui";
 import { CheckCircle2, Search } from "lucide-react";
+import { ScienceDetectiveEvidenceChamber } from "@/components/explore/ExploreVisualizers";
 
 export default function ScienceDetectivePage() {
   const [caseIdx, setCaseIdx] = useState(0);
@@ -46,17 +47,13 @@ export default function ScienceDetectivePage() {
           {cur.sceneSummaryVi}
         </p>
 
-        {/* Visual comparison of buggy vs repaired */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
-          <div className="rounded-xl bg-[#8C3B47]/12 border border-[#8C3B47]/50 p-3.5">
-            <div className="font-bold text-[#8C3B47] mb-1">Mô hình đang bị lỗi:</div>
-            <div>{cur.buggyFormula}</div>
-          </div>
-          <div className={`rounded-xl border p-3.5 ${repaired ? "bg-[#426B57]/15 border-[#426B57]" : "bg-[#F4E4C1]/40 border-[#C99A43]/40"}`}>
-            <div className="font-bold text-[#2E5240] mb-1">Mô hình sau khi Thám tử sửa lỗi:</div>
-            <div>{repaired ? cur.fixedFormula : "Chưa sửa — hãy tìm ra nguyên nhân bên dưới!"}</div>
-          </div>
-        </div>
+        {/* Animated SVG Evidence Chamber & KaTeX Comparison */}
+        <ScienceDetectiveEvidenceChamber
+          caseId={cur.id}
+          repaired={repaired}
+          buggyFormula={cur.buggyFormula}
+          fixedFormula={cur.fixedFormula}
+        />
 
         <div className="space-y-2 pt-2">
           <div className="font-serif font-bold text-[#243447]">{cur.questionVi}</div>

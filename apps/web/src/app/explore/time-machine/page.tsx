@@ -3,10 +3,31 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { TIME_MACHINE_ERAS } from "@aetheria/design-system";
 import { AcademyButton, AcademyCard } from "@aetheria/ui";
+import { HistoricalInstrumentStage } from "@/components/explore/ExploreVisualizers";
 
 export default function TimeMachinePage() {
   const [eraId, setEraId] = useState(TIME_MACHINE_ERAS[2].id); // 1687 Newton default
+  const [stampedEras, setStampedEras] = useState<string[]>([]);
+  const [stamping, setStamping] = useState(false);
   const era = TIME_MACHINE_ERAS.find((e) => e.id === eraId) ?? TIME_MACHINE_ERAS[0];
+  const isStamped = stampedEras.includes(era.id);
+
+  const handleStamp = async () => {
+    if (isStamped || stamping) return;
+    setStamping(true);
+    try {
+      await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ awardActivityKey: `time-machine:${era.id}`, xpAmount: 15 }),
+      });
+    } catch {
+      // Allow local stamp feedback even offline
+    } finally {
+      setStampedEras((prev) => (prev.includes(era.id) ? prev : [...prev, era.id]));
+      setStamping(false);
+    }
+  };
 
   return (
     <div className="min-h-[82vh] transition-all duration-500 py-8" style={{ background: era.bgGradient }}>
@@ -65,14 +86,18 @@ export default function TimeMachinePage() {
               </div>
             </div>
             <div className="lg:col-span-5">
-              <AcademyCard className="p-5 text-[#243447] space-y-2">
-                <div className="font-serif font-bold text-lg">Nhật ký Du hành Thời gian</div>
-                <p className="text-sm text-[#4A433B]">
-                  Mỗi khi chọn một mốc lịch sử, giao diện không gian nghiên cứu, màu sắc giấy ghi chép và vật dụng biểu tượng sẽ biến đổi đúng tinh thần thời kỳ đó.
-                </p>
-                <div className="text-xs font-mono text-[#74513C] pt-2">
-                  Mã mô phỏng kết nối: <strong>{era.simulationSlug}</strong>
-                </div>
+              <AcademyCard className="p-5 text-[#243447] space-y-3">
+                <div className="font-serif font-bold text-lg">Hiện vật &amp; Nhật ký Kỷ nguyên</div>
+                <HistoricalInstrumentStage
+                  eraId={era.id}
+                  accentHex={era.accentHex}
+                  eraVi={era.eraVi}
+                  yearLabel={era.yearLabel}
+                  simulationSlug={era.simulationSlug}
+                  stamped={isStamped}
+                  stamping={stamping}
+                  onStamp={handleStamp}
+                />
               </AcademyCard>
             </div>
           </div>

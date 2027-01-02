@@ -1,6 +1,8 @@
 # Current Phase
-- ALL 18 PHASES COMPLETED & VERIFIED (2027-01-02): Full Platform + 10-Kit Hands-On STEM Studio + Interactive Lab Instruments + Classroom Teaching Studio + Deep Formula/Simulation Breakdowns.
-- Phase 18 Practical UI Model Expansion:
-  - `packages/physics-engine/src/stem-kits.ts` & `StemWorkshopStudio.tsx`: Added Kit 9 (`evaluateBuoyancyCrane` — Archimedes Crane, overflow tank mL, slack dynamometer hook on floating wood/ice) and Kit 10 (`evaluateLeverWorkbench` — physical tilting lever with notched brass weights & 3:1 torque balance), laid out cleanly in a 5×2 kit grid.
-  - `ChemistrySimulations.tsx` (`VirtualChemistryLabSim`): Added Glass Stirring Rod, Litmus Indicator Dropper Pipette (dynamic acid/neutral/base color indicator), and Spirit Lamp gentle heating toggle (`+22°C`).
-- Verified Checks: `npm run lint` (0 errors), `npm run typecheck` (0 errors), `npm test` (37/37 PASSED), `pytest` (5/5 PASSED), `npm run build` (235/235 routes), `npm run test:e2e` (22/22 PASSED).
+- ALL 19 PHASES COMPLETED & VERIFIED (2027-01-02): Full Platform + Interactive Explore Modes Visual & Simulation Upgrade (Science Detective, Reverse Simulation, Time Machine, Formula Battle).
+- Phase 19 Explore Modes Upgrade (`apps/web/src/components/explore/ExploreVisualizers.tsx` + 4 Explore routes):
+  - `ScienceDetectivePage` (`/explore/science-detective`): Side-by-side animated `ScienceDetectiveEvidenceChamber` SVG simulator comparing buggy vs patched physics/chemistry models (`case-vacuum-fall`, `case-friction-reverse`, `case-water-molar`), slow-mo `0.5x` toggle, replay control, and KaTeX `MathFormula` comparison.
+  - `ReverseSimulationPage` (`/explore/reverse-simulation`): Precision `ReverseTargetGauge` SVG tolerance ruler with sliding needle, green target band `[target - tol, target + tol]`, live gap readout, and dynamic KaTeX hints (`rev-100m`, `rev-pendulum-2s`, `rev-parabola`, `rev-velocity`).
+  - `TimeMachinePage` (`/explore/time-machine`): Custom `HistoricalInstrumentStage` SVGs for all 7 historical eras (`ancient-greece` through `space-age`) + `"Ghi dấu Khám phá Kỷ nguyên này (+15 XP)"` stamp trigger (`PATCH /api/profile`).
+  - `FormulaBattlePage` (`/explore/formula-battle`): 3 selectable planetary gravity rounds (`Trái Đất g=9.8`, `Mặt Trăng g=1.62`, `Sao Hỏa g=3.71`), simultaneous `requestAnimationFrame` projectile flight along `arc1` & `arc2`, KaTeX trajectory formula, and high-contrast Academy Navy scoreboard.
+- Verified Checks: `npm run lint` (0 errors), `npm run typecheck` (0 errors), `npm test` (37/37 PASSED), `pytest` (5/5 PASSED), `npm run build` (235/235 routes), `npm run test:e2e` (26/26 PASSED across `aetheria.spec.ts` + `explore-modes.spec.ts`).

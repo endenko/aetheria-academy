@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/explore/formula-battle/page.tsx": {
-    "mtime": 1798616524.655587,
-    "seen": 1798616631.6539636,
-    "ast_hash": "a9012466bf72db90ad79aa3802d37d14",
+    "mtime": 1798874589.3925931,
+    "seen": 1798874683.1064806,
+    "ast_hash": "e04d5ccb49c4bfe4ecd12fcdbda7871f",
     "semantic_hash": ""
   },
   "apps/web/src/app/explore/formula-to-world/page.tsx": {
@@ -222,21 +222,21 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/explore/reverse-simulation/page.tsx": {
-    "mtime": 1798618963.4452646,
-    "seen": 1798619139.8893847,
-    "ast_hash": "cde582944cdda6563d40097714282896",
+    "mtime": 1798874261.8829062,
+    "seen": 1798874683.1065743,
+    "ast_hash": "5e7c3256f0301bdd68d096b54a36f0f0",
     "semantic_hash": ""
   },
   "apps/web/src/app/explore/science-detective/page.tsx": {
-    "mtime": 1798618963.4604013,
-    "seen": 1798619139.8893864,
-    "ast_hash": "3360ad4f633fd1a9d078a7b5b36080b9",
+    "mtime": 1798874261.8648334,
+    "seen": 1798874683.1065764,
+    "ast_hash": "4ad0e93ab98011f83f209df81fd532dc",
     "semantic_hash": ""
   },
   "apps/web/src/app/explore/time-machine/page.tsx": {
-    "mtime": 1798605582.8927321,
-    "seen": 1798605770.8040195,
-    "ast_hash": "58994a4f48770c9b03bd3f73afa36826",
+    "mtime": 1798874288.1180367,
+    "seen": 1798874683.1066706,
+    "ast_hash": "61fcef8c64121038c2054fbdc9ffc9ea",
     "semantic_hash": ""
   },
   "apps/web/src/app/explore/what-if/page.tsx": {
@@ -1197,6 +1197,18 @@
     "mtime": 1798873439.0524416,
     "seen": 1798873444.544602,
     "ast_hash": "2b8d3adc893c97e42c31b0808a5e8d94",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/explore/ExploreVisualizers.tsx": {
+    "mtime": 1798874589.7757664,
+    "seen": 1798874683.1104598,
+    "ast_hash": "b8bbe0948156655d07b35794399a7c22",
+    "semantic_hash": ""
+  },
+  "tests/e2e/explore-modes.spec.ts": {
+    "mtime": 1798874590.1853127,
+    "seen": 1798874683.1149874,
+    "ast_hash": "016584292e9ab92695ad711894f0b049",
     "semantic_hash": ""
   }
 }

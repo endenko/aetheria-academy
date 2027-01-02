@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { REVERSE_SIMULATION_MISSIONS } from "@aetheria/educational-content";
 import { AcademyButton, AcademyCard, ParameterSlider } from "@aetheria/ui";
 import { CheckCircle2, RotateCcw } from "lucide-react";
+import { ReverseTargetGauge } from "@/components/explore/ExploreVisualizers";
 
 export default function ReverseSimulationPage() {
   const [missionIdx, setMissionIdx] = useState(0);
@@ -84,6 +85,17 @@ export default function ReverseSimulationPage() {
             </div>
           </div>
         </div>
+
+        <ReverseTargetGauge
+          missionId={mission.id}
+          output={output}
+          targetOutput={mission.targetOutput}
+          tolerance={mission.tolerance}
+          outputUnit={mission.outputUnit}
+          paramLabelVi={mission.paramLabelVi}
+          formulaHint={mission.formulaHint}
+          success={success}
+        />
 
         {success ? (
           <div className="rounded-2xl bg-[#426B57] text-[#FFF8E7] p-4 flex items-center gap-3 font-semibold">
