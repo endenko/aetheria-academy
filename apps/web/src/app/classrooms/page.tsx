@@ -137,18 +137,24 @@ export default function ClassroomsPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {poll.options.map((opt, idx) => {
                       const count = Object.values(poll.votes).filter((v) => v === idx).length;
+                      const pct = totalVotes ? Math.round((count / totalVotes) * 100) : 0;
                       return (
                         <button
                           key={idx}
                           type="button"
                           onClick={() => vote(poll.id, idx)}
-                          className="p-3 rounded-xl bg-[#FFF8E7] border border-[#C99A43] text-left text-sm font-semibold text-[#243447] hover:bg-[#F4E4C1] cursor-pointer"
+                          className="p-3 rounded-xl bg-[#FFF8E7] border border-[#C99A43] text-left text-sm font-semibold text-[#243447] hover:bg-[#F4E4C1] cursor-pointer space-y-1.5"
                         >
                           <div>{opt}</div>
                           {poll.revealed && (
-                            <div className="text-xs font-mono text-[#426B57] mt-1">
-                              {count} phiếu ({totalVotes ? Math.round((count / totalVotes) * 100) : 0}%)
-                            </div>
+                            <>
+                              <div className="h-2 rounded-full bg-[#F4E4C1] overflow-hidden">
+                                <div className="h-full bg-[#426B57]" style={{ width: `${pct}%` }} />
+                              </div>
+                              <div className="text-xs font-mono text-[#426B57]">
+                                {count} phiếu ({pct}%)
+                              </div>
+                            </>
                           )}
                         </button>
                       );

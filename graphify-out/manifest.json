@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/classrooms/page.tsx": {
-    "mtime": 1798605644.666732,
-    "seen": 1798605770.80401,
-    "ast_hash": "26bad0827e024c41f83d35690e5ec596",
+    "mtime": 1798872274.188576,
+    "seen": 1798872392.39188,
+    "ast_hash": "adcc7eff00f9595631019cc0c10f7679",
     "semantic_hash": ""
   },
   "apps/web/src/app/dashboard/page.tsx": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/lessons/[slug]/page.tsx": {
-    "mtime": 1798656259.9841084,
-    "seen": 1798870425.874718,
-    "ast_hash": "0381f867a08ced8ecc302fc82306b632",
+    "mtime": 1798872274.1592553,
+    "seen": 1798872392.3936746,
+    "ast_hash": "c5d85b96b8da3c6d146c7d30ace62344",
     "semantic_hash": ""
   },
   "apps/web/src/app/library/page.tsx": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/presentation/page.tsx": {
-    "mtime": 1798626265.3660464,
-    "seen": 1798626464.2283561,
-    "ast_hash": "1d69583b2daee9e7a4563bf137b691aa",
+    "mtime": 1798872236.2268312,
+    "seen": 1798872392.3945715,
+    "ast_hash": "05ee2d4b91ec1ab3dda39df59404985e",
     "semantic_hash": ""
   },
   "apps/web/src/app/profile/page.tsx": {
@@ -426,21 +426,21 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/teacher/assignments/page.tsx": {
-    "mtime": 1798626304.6572855,
-    "seen": 1798626464.228738,
-    "ast_hash": "23bdb68b5c4c678e67f1c2816b958f6d",
+    "mtime": 1798872274.096658,
+    "seen": 1798872392.3953004,
+    "ast_hash": "38094da533ce4e07a10b3e478f9b1b03",
     "semantic_hash": ""
   },
   "apps/web/src/app/teacher/page.tsx": {
-    "mtime": 1798655821.3354883,
-    "seen": 1798656050.7999866,
-    "ast_hash": "25fb666607f0291cf4595e2d6d8613a1",
+    "mtime": 1798872236.558148,
+    "seen": 1798872392.395303,
+    "ast_hash": "f9c2a642694614682612598602e3d72b",
     "semantic_hash": ""
   },
   "apps/web/src/app/teacher/students/page.tsx": {
-    "mtime": 1798605644.7268927,
-    "seen": 1798605770.8040614,
-    "ast_hash": "522d14b18645e69cf7bfab06a305e7be",
+    "mtime": 1798872274.1281092,
+    "seen": 1798872392.3953047,
+    "ast_hash": "ca78800abc3b05c3fcc49c427ee62952",
     "semantic_hash": ""
   },
   "apps/web/src/app/tutor/page.tsx": {
@@ -750,9 +750,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/aetheria.spec.ts": {
-    "mtime": 1798871600.7943075,
-    "seen": 1798871792.1045218,
-    "ast_hash": "5822664839e30401753e80f6406130dd",
+    "mtime": 1798872294.6877403,
+    "seen": 1798872392.4008517,
+    "ast_hash": "b95847eba19693274bffd85cbdd788ca",
     "semantic_hash": ""
   },
   "tests/scientific/acceptance.test.ts": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   ".serena/memories/current_phase.md": {
-    "mtime": 1798871785.2199936,
-    "seen": 1798871792.105529,
-    "ast_hash": "fc5abc874111a76e9ff7d317c3941688",
+    "mtime": 1798872388.960618,
+    "seen": 1798872392.4017317,
+    "ast_hash": "ec5d1469c0d8fe875da36c98769970ab",
     "semantic_hash": ""
   },
   ".serena/memories/curriculum_mapping.md": {
@@ -1179,6 +1179,12 @@
     "mtime": 1798871785.1766655,
     "seen": 1798871792.1101966,
     "ast_hash": "aa4da3ed33c04c0c0272a30a2fc91f22",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/18-Development-Logs/Phase-16-Practical-Classroom-Teaching-Studio.md": {
+    "mtime": 1798872388.9287074,
+    "seen": 1798872392.4058595,
+    "ast_hash": "d49603a900767640d7000eba101f4f93",
     "semantic_hash": ""
   }
 }

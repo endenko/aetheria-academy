@@ -14,7 +14,7 @@ import {
   StatusBadge,
 } from "@aetheria/ui";
 import { UniversalSimulationWorkspace } from "@/components/simulations/UniversalSimulationWorkspace";
-import { ArrowLeft, ArrowRight, BookmarkPlus, CheckCircle2, Printer } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookmarkPlus, CheckCircle2, ClipboardCheck, GraduationCap, Presentation, Printer } from "lucide-react";
 
 export default function LessonDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -22,6 +22,11 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
   const [activeIdx, setActiveIdx] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [savedStepId, setSavedStepId] = useState<string | null>(null);
+  const [teacherMode, setTeacherMode] = useState(false);
+  const [hypothesisNote, setHypothesisNote] = useState("");
+  const [observationNote, setObservationNote] = useState("");
+  const [conclusionNote, setConclusionNote] = useState("");
+  const [worksheetSaved, setWorksheetSaved] = useState(false);
 
   if (!lesson) {
     return (
@@ -65,6 +70,29 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
     if (res.ok) setSavedStepId(section.id);
   };
 
+  const saveWorksheetToNotebook = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!hypothesisNote.trim() && !observationNote.trim() && !conclusionNote.trim()) return;
+    const bodyText = [
+      `1. Giả thuyết dự đoán: ${hypothesisNote || "(Chưa ghi)"}`,
+      `2. Quan sát đo được: ${observationNote || "(Chưa ghi)"}`,
+      `3. Kết luận rút ra: ${conclusionNote || "(Chưa ghi)"}`,
+    ].join("\n\n");
+    const res = await fetch("/api/notebooks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: `Phiếu thực hành: ${lesson.titleVi}`,
+        folder: `${lesson.chapterTitleVi} (Lớp ${lesson.grade})`,
+        subject: lesson.subject,
+        content: bodyText,
+        formulas: lesson.formulaSlugs,
+        tags: ["phieu-thuc-hanh", lesson.slug],
+      }),
+    });
+    if (res.ok) setWorksheetSaved(true);
+  };
+
   const progressPct = Math.round(((activeIdx + 1) / Math.max(1, lesson.sections.length)) * 100);
 
   return (
@@ -83,9 +111,26 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
             <h1 className="font-serif text-3xl sm:text-4xl font-bold">{lesson.titleVi}</h1>
             <p className="text-sm text-[#F4E4C1]/85 mt-1.5">{lesson.curriculumNoteVi}</p>
           </div>
-          <AcademyButton variant="secondary" onClick={() => window.print()}>
-            <Printer className="w-4 h-4" /> In phiếu học tập
-          </AcademyButton>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setTeacherMode((t) => !t)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                teacherMode ? "bg-[#C99A43] text-[#243447] border-[#FFF8E7]" : "bg-[#FFF8E7]/10 text-[#FFF8E7] border-[#C99A43]/60"
+              }`}
+            >
+              <GraduationCap className="w-4 h-4" />
+              {teacherMode ? "Đang bật Gợi ý Giáo viên" : "Chế độ Giảng dạy (GV)"}
+            </button>
+            <Link href={`/presentation?sim=${encodeURIComponent(lesson.simulationSlug)}`}>
+              <AcademyButton variant="gold">
+                <Presentation className="w-4 h-4" /> Chiếu lên Bảng
+              </AcademyButton>
+            </Link>
+            <AcademyButton variant="secondary" onClick={() => window.print()}>
+              <Printer className="w-4 h-4" /> In phiếu học tập
+            </AcademyButton>
+          </div>
         </div>
         <div className="space-y-1.5 pt-1">
           <div className="flex items-center justify-between text-xs font-mono text-[#F6CD91]">
@@ -160,6 +205,16 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
               message={section.characterDialogue.textVi}
             />
           )}
+          {teacherMode && (
+            <div className="rounded-2xl bg-[#F4E4C1]/75 border-2 border-[#C99A43] p-4 space-y-1.5 text-sm">
+              <div className="font-serif font-bold text-[#8C3B47] flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4" /> Gợi ý Sư phạm cho Giáo viên — Bước {activeIdx + 1}: {section.titleVi}
+              </div>
+              <p className="text-[#3B2D1F]">
+                Cho học sinh thảo luận cặp đôi 60 giây trước khi bấm công bố công thức; đặt câu hỏi mở &ldquo;Nếu đại lượng thay đổi gấp đôi thì hiện tượng biến đổi theo quy luật nào?&rdquo;.
+              </p>
+            </div>
+          )}
           <div className="flex items-center justify-between pt-3 border-t border-[#C99A43]/30">
             <AcademyButton variant="secondary" disabled={activeIdx === 0} onClick={() => setActiveIdx((i) => Math.max(0, i - 1))}>
               ← Bước trước
@@ -179,9 +234,57 @@ export default function LessonDetailPage({ params }: { params: Promise<{ slug: s
 
       {/* Embedded Live Simulation */}
       {sim && (
-        <section className="space-y-3">
+        <section className="space-y-4">
           <h2 className="font-serif text-2xl font-bold text-[#243447]">Thực nghiệm trực tiếp trong bài học</h2>
           <UniversalSimulationWorkspace entry={sim} />
+
+          {/* Interactive Lab Worksheet Recorder */}
+          <ParchmentPanel
+            title="Phiếu Thực Hành Học Sinh (Ghi nhận Giả thuyết → Quan sát → Kết luận)"
+            subtitle="Ghi trực tiếp kết quả thực hành trong buổi học để nộp hoặc lưu vào Sổ tay cá nhân."
+          >
+            <form onSubmit={saveWorksheetToNotebook} className="space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <label className="text-xs font-semibold text-[#243447] space-y-1 block">
+                  <span>1. Dự đoán trước thí nghiệm:</span>
+                  <textarea
+                    rows={3}
+                    value={hypothesisNote}
+                    onChange={(e) => setHypothesisNote(e.target.value)}
+                    placeholder="Em dự đoán hiện tượng sẽ xảy ra là..."
+                    className="w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-2.5 text-sm font-normal"
+                  />
+                </label>
+                <label className="text-xs font-semibold text-[#243447] space-y-1 block">
+                  <span>2. Quan sát &amp; Số liệu đo được:</span>
+                  <textarea
+                    rows={3}
+                    value={observationNote}
+                    onChange={(e) => setObservationNote(e.target.value)}
+                    placeholder="Khi tăng/giảm biến số, giá trị đo..."
+                    className="w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-2.5 text-sm font-normal"
+                  />
+                </label>
+                <label className="text-xs font-semibold text-[#243447] space-y-1 block">
+                  <span>3. Kết luận &amp; Giải thích định luật:</span>
+                  <textarea
+                    rows={3}
+                    value={conclusionNote}
+                    onChange={(e) => setConclusionNote(e.target.value)}
+                    placeholder="Như vậy đại lượng tỉ lệ..."
+                    className="w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-2.5 text-sm font-normal"
+                  />
+                </label>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs text-[#74513C]">Có thể dùng nút &ldquo;In phiếu học tập&rdquo; ở đầu trang để in ra giấy A4.</span>
+                <AcademyButton type="submit" variant={worksheetSaved ? "gold" : "primary"}>
+                  <ClipboardCheck className="w-4 h-4" />
+                  {worksheetSaved ? "✓ Đã lưu Phiếu Thực Hành vào Sổ tay!" : "Lưu Phiếu Thực Hành vào Sổ tay"}
+                </AcademyButton>
+              </div>
+            </form>
+          </ParchmentPanel>
         </section>
       )}
 

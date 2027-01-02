@@ -725,4 +725,60 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
 
     expect(errors).toEqual([]);
   });
+
+  test("Practical Classroom Teaching UI: Smartboard Presentation, Teacher Packs, Assignments, Students & Lesson Worksheet", async ({ page, request }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    // 1. Smartboard Presentation Studio
+    await page.goto("/presentation");
+    await expect(page.getByRole("heading", { level: 1, name: /Giảng dạy Tương tác Lớp học/i })).toBeVisible();
+    await page.getByRole("button", { name: /Ẩn công thức để Dự đoán/i }).click();
+    await expect(page.getByText(/Đang Che Công Thức/i)).toBeVisible();
+    await page.getByRole("button", { name: /Mở khóa & Đối chiếu Công thức ngay/i }).click();
+
+    await page.getByRole("button", { name: /Vẽ chú thích lên Bảng/i }).click();
+    await expect(page.getByRole("img", { name: /Lớp vẽ chú thích giảng dạy/i })).toBeVisible();
+    await page.getByRole("button", { name: /Tắt bút để bấm mô phỏng/i }).click();
+
+    await page.getByRole("button", { name: /Xưởng STEM \(8 Bộ Kit\)/i }).click();
+    await expect(page.getByText(/Kit 1: Xưởng Chế Tạo Cầu Giàn/i)).toBeVisible();
+
+    // 2. Teacher Dashboard: 1-Click Lesson Packs & Misconceptions Radar
+    await page.goto("/teacher");
+    await expect(page.getByText(/Bộ Sưu Tập Giáo Án Thực Hành Nhanh/i)).toBeVisible();
+    await expect(page.getByText(/Radar Sai Lầm Phổ Biến/i)).toBeVisible();
+
+    // 3. Teacher Assignments: 1-Click Preset & Type Filter
+    await page.goto("/teacher/assignments");
+    await page.getByRole("button", { name: /Mẫu 1: Định luật II Newton/i }).click();
+    await expect(page.getByPlaceholder("Tiêu đề bài tập...")).toHaveValue(/Định luật II Newton/i);
+    await page.getByRole("button", { name: /Xem chi tiết bài nộp/i }).first().click();
+
+    // 4. Teacher Student Management: Search, Grade Filter & Parent Comment Copy
+    await page.goto("/teacher/students");
+    await page.getByLabel("Tìm học sinh").fill("Nguyên");
+    await expect(page.getByText(/Phiếu Hồ Sơ Học Sinh/i)).toBeVisible();
+    await page.getByRole("button", { name: /Sao chép nhận xét học tập/i }).click();
+    await expect(page.getByRole("button", { name: /✓ Đã chép lời nhận xét!/i })).toBeVisible();
+
+    // 5. Lesson Detail: Teacher Pedagogy Mode + Interactive Lab Worksheet Save
+    await page.goto("/lessons/dinh-luat-ii-newton");
+    await page.getByRole("button", { name: /Chế độ Giảng dạy \(GV\)/i }).click();
+    await expect(page.getByText(/Gợi ý Sư phạm cho Giáo viên/i)).toBeVisible();
+
+    await page.getByPlaceholder(/Em dự đoán hiện tượng/i).fill("Tăng khối lượng gấp đôi thì gia tốc giảm 2 lần.");
+    await page.getByRole("button", { name: /Lưu Phiếu Thực Hành vào Sổ tay/i }).click();
+    await expect(page.getByRole("button", { name: /✓ Đã lưu Phiếu Thực Hành vào Sổ tay!/i })).toBeVisible();
+
+    // Clean up worksheet test note
+    const notesAfter = await (await request.get("/api/notebooks")).json();
+    for (const n of notesAfter.notes ?? []) {
+      if (typeof n.title === "string" && n.title.startsWith("Phiếu thực hành:")) {
+        await request.delete(`/api/notebooks?id=${encodeURIComponent(n.id)}`);
+      }
+    }
+
+    expect(errors).toEqual([]);
+  });
 });
