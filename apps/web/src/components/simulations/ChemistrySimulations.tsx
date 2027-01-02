@@ -1040,19 +1040,21 @@ export function VirtualChemistryLabSim() {
             <path d="M 30 50 L 30 62 L 66 62 L 66 146" fill="none" stroke="#243447" strokeWidth="2.5" />
             <circle cx="66" cy="148" r="4" fill="#426B57" />
 
-            {/* Thermometer on right */}
-            <rect x="204" y="18" width="12" height="120" rx="6" fill="#EDF2F7" stroke="#243447" strokeWidth="2" />
-            <circle cx="210" cy="144" r="9" fill="#8C3B47" />
-            <rect
-              x="207"
-              y={outcome && !("unsupported" in outcome) ? 70 - outcome.tempDeltaC * 5 : 70}
-              width="6"
-              height={outcome && !("unsupported" in outcome) ? 74 + outcome.tempDeltaC * 5 : 74}
-              fill="#8C3B47"
-            />
-            <text x="210" y="168" textAnchor="middle" fill="#8C3B47" fontSize="10" fontFamily="monospace" fontWeight="bold">
-              {outcome && !("unsupported" in outcome) ? `${(25 + outcome.tempDeltaC).toFixed(1)}°C` : "25.0°C"}
-            </text>
+            {/* Thermometer on right (responds to reaction ΔT AND Spirit Lamp +22°C) */}
+            {(() => {
+              const effTemp = (outcome && !("unsupported" in outcome) ? 25 + outcome.tempDeltaC : 25) + (burnerOn ? 22 : 0);
+              const mercTop = Math.max(22, Math.min(126, 72 - (effTemp - 25) * 1.6));
+              return (
+                <>
+                  <rect x="204" y="18" width="12" height="120" rx="6" fill="#EDF2F7" stroke="#243447" strokeWidth="2" />
+                  <circle cx="210" cy="144" r="9" fill="#8C3B47" />
+                  <rect x="207" y={mercTop} width="6" height={144 - mercTop} fill="#8C3B47" />
+                  <text x="210" y="168" textAnchor="middle" fill="#8C3B47" fontSize="10" fontFamily="monospace" fontWeight="bold">
+                    {effTemp.toFixed(1)}°C
+                  </text>
+                </>
+              );
+            })()}
 
             {/* Beaker */}
             <path d="M 55 28 L 55 168 Q 55 182 70 182 L 166 182 Q 181 182 181 168 L 181 28" fill="none" stroke="#243447" strokeWidth="4" />
@@ -1171,7 +1173,7 @@ export function VirtualChemistryLabSim() {
               <div className="font-mono text-sm bg-[#243447] text-[#F6CD91] px-3.5 py-2.5 rounded-xl">{outcome.equation}</div>
               <div className="flex flex-wrap gap-2 font-mono text-xs">
                 <span className="px-2.5 py-1 rounded-lg bg-[#FFF8E7] border border-[#C99A43]/40">
-                  Nhiệt kế: {(25 + outcome.tempDeltaC).toFixed(1)} °C ({outcome.tempDeltaC >= 0 ? "+" : ""}{outcome.tempDeltaC} °C)
+                  Nhiệt kế: {(25 + outcome.tempDeltaC + (burnerOn ? 22 : 0)).toFixed(1)} °C ({outcome.tempDeltaC >= 0 ? "+" : ""}{outcome.tempDeltaC} °C{burnerOn ? " + 22°C đèn cồn" : ""})
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-[#FFF8E7] border border-[#C99A43]/40">
                   pH sau phản ứng: {outcome.resultingPh}

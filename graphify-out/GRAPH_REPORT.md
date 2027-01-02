@@ -1,7 +1,7 @@
 # Graph Report - TruongDoanTruongNhom  (2027-01-02)
 
 ## Corpus Check
-- 201 files · ~208,975 words
+- 201 files · ~209,011 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b1ef4472`
+- Built from commit: `b44b61f2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -546,16 +546,16 @@ Nodes (4): PeriodicTableSim(), getCellBg(), getQuantumBlock(), renderTile()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `FixedTimestepRunner` connect `FixedTimestepRunner` to `OhmLawEngine`, `ValidationResult`, `PhysicsSimulations.tsx`, `simulation-core/src/index.ts`, `System-Architecture.md`, `NewtonSecondLawEngine`, `FreeFallEngine`, `ProjectileMotionEngine`, `next`?**
-  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+- **Why does `react` connect `next` to `ui/src/index.ts`, `app/page.tsx`, `StemWorkshopStudio.tsx`, `formula-engine/src/index.ts`, `comprehensive-science.test.ts`, `educational-content/src/index.ts`, `web/package.json`, `animation-engine/src/index.ts`, `InteractiveFormulaPlayground.tsx`, `dependencies`, `simulation-core/src/index.ts`, `assessment-engine/src/index.ts`, `react`, `packages_ui_src_index_academybutton`, `PhysicsSimulations.tsx`, `ChemistrySimulations.tsx`, `CharacterDialogue`, `formula-to-world/page.tsx`?**
+  _High betweenness centrality (0.123) - this node is a cross-community bridge._
 - **Should `validation/src/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.0753045404208195 - nodes in this community are weakly interconnected._
 - **Why does `Động cơ Mô phỏng Hợp nhất (`@aetheria/simulation-core`)` connect `System-Architecture.md` to `FixedTimestepRunner`, `ExperimentRecorder`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Should `app/page.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `next` to `ui/src/index.ts`, `app/page.tsx`, `StemWorkshopStudio.tsx`, `formula-engine/src/index.ts`, `comprehensive-science.test.ts`, `educational-content/src/index.ts`, `web/package.json`, `animation-engine/src/index.ts`, `InteractiveFormulaPlayground.tsx`, `dependencies`, `simulation-core/src/index.ts`, `assessment-engine/src/index.ts`, `react`, `packages_ui_src_index_academybutton`, `PhysicsSimulations.tsx`, `ChemistrySimulations.tsx`, `CharacterDialogue`, `formula-to-world/page.tsx`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Why does `FixedTimestepRunner` connect `FixedTimestepRunner` to `OhmLawEngine`, `ValidationResult`, `PhysicsSimulations.tsx`, `simulation-core/src/index.ts`, `System-Architecture.md`, `NewtonSecondLawEngine`, `FreeFallEngine`, `ProjectileMotionEngine`, `next`?**
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **Should `main.py` be split into smaller, more focused modules?**
   _Cohesion score 0.1092436974789916 - nodes in this community are weakly interconnected._
 - **Should `scripts` be split into smaller, more focused modules?**

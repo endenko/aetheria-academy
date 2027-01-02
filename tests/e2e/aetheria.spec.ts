@@ -832,6 +832,7 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
     await expect(page.getByText(/Quỳ tím chuyển màu:/i)).toBeVisible();
     await page.getByRole("button", { name: /Bật Đèn cồn đun nhẹ/i }).click();
     await expect(page.getByRole("button", { name: /Tắt Đèn cồn \(\+22°C\)/i })).toBeVisible();
+    await expect(page.getByText(/Nhiệt kế: 44\.6 °C/i)).toBeVisible();
 
     expect(errors).toEqual([]);
   });
