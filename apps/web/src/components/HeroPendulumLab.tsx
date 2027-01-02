@@ -123,6 +123,13 @@ export function HeroPendulumLab() {
           <text x="18" y="24" fill="#C9B6E4" opacity="0.5" fontSize="10" fontFamily="serif" fontStyle="italic">F = m·a</text>
           <text x="348" y="130" fill="#A9D9EE" opacity="0.5" fontSize="10" fontFamily="serif" fontStyle="italic">E = ½mv²</text>
 
+          {/* Subtle brass observatory clockwork gear & amber lamp aura */}
+          <g transform="translate(210, 68)" opacity="0.22" className="animate-spin-slow">
+            <circle cx="0" cy="0" r="24" fill="none" stroke="#F6CD91" strokeWidth="4" strokeDasharray="5 4" />
+            <circle cx="0" cy="0" r="14" fill="none" stroke="#C99A43" strokeWidth="2" />
+          </g>
+          <ellipse cx="348" cy="192" rx="48" ry="18" fill="#F6CD91" opacity="0.16" />
+
           {/* Floating miniature solar system orrery (left) */}
           <g transform="translate(72, 138)">
             <ellipse cx="0" cy="0" rx="44" ry="14" fill="none" stroke="#C99A43" strokeOpacity="0.6" strokeDasharray="3 3" />

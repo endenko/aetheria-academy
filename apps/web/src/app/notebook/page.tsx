@@ -182,7 +182,12 @@ export default function NotebookPage() {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Ghi lại hiện tượng, giả thuyết và kết luận rút ra từ thí nghiệm..."
-              className={`w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] p-3 ${handwritingMode ? "font-handwritten text-lg" : "text-sm"}`}
+              style={{
+                backgroundImage:
+                  "linear-gradient(90deg, transparent 28px, rgba(140, 59, 71, 0.22) 28px, rgba(140, 59, 71, 0.22) 29.5px, transparent 29.5px), repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(201, 154, 67, 0.22) 27px, rgba(201, 154, 67, 0.22) 28px)",
+                lineHeight: "28px",
+              }}
+              className={`notebook-ruled-paper w-full rounded-xl border border-[#C99A43] bg-[#FFFDF7] pl-10 pr-4 py-1.5 ${handwritingMode ? "font-handwritten text-lg" : "text-sm"}`}
             />
 
             {/* Quick Formula Insert Chips + Live KaTeX Preview */}
@@ -242,7 +247,7 @@ export default function NotebookPage() {
 
           <div className="space-y-4">
             {visible.map((note) => (
-              <AcademyCard key={note.id} className="relative overflow-hidden pl-6 pr-5 py-5 space-y-3 bg-[#FFFDF7]">
+              <AcademyCard key={note.id} className="academy-interactive-card relative overflow-hidden pl-6 pr-5 py-5 space-y-3 bg-[#FFFDF7]">
                 <span
                   aria-hidden="true"
                   className="absolute left-0 top-0 bottom-0 w-2.5 border-r border-[#243447]/15"
@@ -257,9 +262,17 @@ export default function NotebookPage() {
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
-                <p className={`text-[#282622] leading-relaxed whitespace-pre-line ${handwritingMode ? "font-handwritten text-xl" : "text-sm"}`}>
-                  {note.content}
-                </p>
+                <div
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(90deg, transparent 24px, rgba(140, 59, 71, 0.22) 24px, rgba(140, 59, 71, 0.22) 25.5px, transparent 25.5px), repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(201, 154, 67, 0.2) 27px, rgba(201, 154, 67, 0.2) 28px)",
+                  }}
+                  className="notebook-ruled-paper rounded-xl border border-[#C99A43]/25 bg-[#FFFDF7]/90 pl-9 pr-4 py-1.5"
+                >
+                  <p style={{ lineHeight: "28px" }} className={`text-[#282622] whitespace-pre-line ${handwritingMode ? "font-handwritten text-xl" : "text-sm"}`}>
+                    {note.content}
+                  </p>
+                </div>
                 {note.formulas.length > 0 && (
                   <div className="rounded-xl bg-[#FFF8E7] border border-[#C99A43]/45 p-3 flex flex-wrap gap-4">
                     {note.formulas.map((f, i) => <MathFormula key={i} latex={f} />)}

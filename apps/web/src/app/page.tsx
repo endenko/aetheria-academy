@@ -68,6 +68,22 @@ export default function LandingPage() {
           <polygon points="300,90 312,288 300,265 288,288" fill="currentColor" opacity="0.45" />
         </svg>
 
+        {/* Engraved Classical Scientific Formula Calligraphy Motifs */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden lg:block select-none"
+        >
+          <span className="absolute top-8 right-12 font-serif italic text-xl text-[#C99A43]/30 rotate-[-4deg]">
+            T = 2π√(l / g)
+          </span>
+          <span className="absolute bottom-10 left-10 font-serif italic text-lg text-[#8C3B47]/25 rotate-[3deg]">
+            F = G · m₁m₂ / r²
+          </span>
+          <span className="absolute top-28 left-[46%] font-mono text-sm text-[#426B57]/25 rotate-[-6deg]">
+            pH = −log[H⁺]
+          </span>
+        </div>
+
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full bg-[#F4E4C1] border border-[#C99A43] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#243447] shadow-sm">
@@ -101,17 +117,20 @@ export default function LandingPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-3 pt-2 max-w-lg">
-              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/45 p-3">
+              <div className="academy-interactive-card relative overflow-hidden rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 px-3.5 pb-3 pt-4 shadow-sm">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#243447]" />
                 <div className="font-mono text-2xl font-bold text-[#243447]">{stats.total}</div>
-                <div className="text-xs text-[#74513C]">Trải nghiệm tương tác</div>
+                <div className="text-xs font-medium text-[#74513C]">Trải nghiệm tương tác</div>
               </div>
-              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/45 p-3">
+              <div className="academy-interactive-card relative overflow-hidden rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 px-3.5 pb-3 pt-4 shadow-sm">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#426B57]" />
                 <div className="font-mono text-2xl font-bold text-[#426B57]">{FORMULA_LIBRARY.length}+</div>
-                <div className="text-xs text-[#74513C]">Công thức chạm được</div>
+                <div className="text-xs font-medium text-[#74513C]">Công thức chạm được</div>
               </div>
-              <div className="rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/45 p-3">
+              <div className="academy-interactive-card relative overflow-hidden rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 px-3.5 pb-3 pt-4 shadow-sm">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#8C3B47]" />
                 <div className="font-mono text-2xl font-bold text-[#8C3B47]">118</div>
-                <div className="text-xs text-[#74513C]">Nguyên tố hóa học</div>
+                <div className="text-xs font-medium text-[#74513C]">Nguyên tố hóa học</div>
               </div>
             </div>
           </div>

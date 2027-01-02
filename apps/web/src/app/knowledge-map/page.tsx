@@ -107,24 +107,77 @@ export default function KnowledgeMapPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Interactive Concept Graph SVG + Filterable Nodes */}
         <AcademyCard className="lg:col-span-7 p-5 space-y-5">
-          <div className="rounded-2xl observatory-night border border-[#C99A43]/75 p-3">
+          <div className="rounded-2xl observatory-night border border-[#C99A43]/75 p-3 shadow-inner">
             <div className="flex items-center justify-between text-[11px] font-mono text-[#F6CD91] px-2 pb-1">
               <span>ĐỒ THỊ MẠNG LƯỚI TRI THỨC TRỰC QUAN</span>
               <span>{neighbors.length} liên kết trực tiếp</span>
             </div>
             <svg viewBox="0 0 540 260" className="w-full h-auto block" role="img" aria-label={`Đồ thị liên kết của khái niệm ${active.titleVi}`}>
+              {/* Celestial constellation twinkling starfield */}
+              {[
+                { cx: 42, cy: 36, r: 1.4, delay: "0s" },
+                { cx: 112, cy: 24, r: 1.1, delay: "0.9s" },
+                { cx: 492, cy: 32, r: 1.5, delay: "0.4s" },
+                { cx: 446, cy: 228, r: 1.3, delay: "1.6s" },
+                { cx: 74, cy: 224, r: 1.2, delay: "2.1s" },
+                { cx: 508, cy: 142, r: 1.4, delay: "1.2s" },
+                { cx: 28, cy: 138, r: 1.1, delay: "0.6s" },
+                { cx: 215, cy: 22, r: 1.0, delay: "1.8s" },
+                { cx: 342, cy: 238, r: 1.2, delay: "0.3s" },
+              ].map((star, idx) => (
+                <circle
+                  key={idx}
+                  cx={star.cx}
+                  cy={star.cy}
+                  r={star.r}
+                  fill="#F6CD91"
+                  className="animate-twinkle"
+                  style={{ animationDelay: star.delay }}
+                />
+              ))}
+
               {/* Celestial constellation orbit rings */}
-              <ellipse cx="270" cy="130" rx="178" ry="88" fill="none" stroke="#C99A43" strokeOpacity="0.22" strokeDasharray="4 5" />
-              <circle cx="270" cy="130" r="96" fill="none" stroke="#F6CD91" strokeOpacity="0.1" />
+              <ellipse cx="270" cy="130" rx="178" ry="88" fill="none" stroke="#C99A43" strokeOpacity="0.26" strokeDasharray="4 5" />
+              <circle cx="270" cy="130" r="96" fill="none" stroke="#F6CD91" strokeOpacity="0.14" />
+              <circle cx="270" cy="130" r="64" fill="#C99A43" fillOpacity="0.06" />
+
               {neighbors.map((nb, idx) => {
                 const angle = (idx / Math.max(1, neighbors.length)) * Math.PI * 2 - Math.PI / 2;
                 const nx = 270 + Math.cos(angle) * 178;
                 const ny = 130 + Math.sin(angle) * 88;
                 const nbTheme = SUBJECT_THEMES[nb.subject];
                 return (
-                  <g key={nb.id} onClick={() => selectNode(nb.id)} className="cursor-pointer">
-                    <line x1="270" y1="130" x2={nx} y2={ny} stroke="#C99A43" strokeWidth="2" strokeDasharray="5 3" strokeOpacity="0.82" />
-                    <rect x={nx - 66} y={ny - 18} width="132" height="36" rx="12" fill={nbTheme.accentHex} stroke="#FFF8E7" strokeWidth="1.8" />
+                  <g key={nb.id} onClick={() => selectNode(nb.id)} className="cursor-pointer group">
+                    <line
+                      x1="270"
+                      y1="130"
+                      x2={nx}
+                      y2={ny}
+                      stroke="#F6CD91"
+                      strokeWidth="2.2"
+                      strokeDasharray="6 4"
+                      strokeOpacity="0.88"
+                      className="animate-dash-flow"
+                    />
+                    <rect
+                      x={nx - 70}
+                      y={ny - 22}
+                      width="140"
+                      height="44"
+                      rx="15"
+                      fill={nbTheme.accentHex}
+                      fillOpacity="0.2"
+                    />
+                    <rect
+                      x={nx - 66}
+                      y={ny - 18}
+                      width="132"
+                      height="36"
+                      rx="12"
+                      fill={nbTheme.accentHex}
+                      stroke="#FFF8E7"
+                      strokeWidth="1.8"
+                    />
                     <text x={nx} y={ny + 4} textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#243447">
                       {nb.titleVi.length > 20 ? `${nb.titleVi.slice(0, 18)}…` : nb.titleVi}
                     </text>
@@ -133,7 +186,8 @@ export default function KnowledgeMapPage() {
               })}
               {/* Center Active Node with subtle brass halo */}
               <g>
-                <rect x="180" y="99" width="180" height="62" rx="18" fill="#C99A43" fillOpacity="0.2" />
+                <rect x="176" y="95" width="188" height="70" rx="22" fill="#C99A43" fillOpacity="0.16" />
+                <rect x="180" y="99" width="180" height="62" rx="18" fill="#C99A43" fillOpacity="0.24" />
                 <rect x="184" y="104" width="172" height="52" rx="16" fill="#243447" stroke="#C99A43" strokeWidth="3" />
                 <text x="270" y="127" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#FFF8E7">
                   {active.titleVi.length > 22 ? `${active.titleVi.slice(0, 20)}…` : active.titleVi}

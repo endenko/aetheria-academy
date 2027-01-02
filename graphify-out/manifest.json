@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/knowledge-map/page.tsx": {
-    "mtime": 1798655771.8214004,
-    "seen": 1798656050.7980988,
-    "ast_hash": "e99c01cd537cba635f939feaaf03f308",
+    "mtime": 1798913381.636353,
+    "seen": 1798913607.8956642,
+    "ast_hash": "c8a44cead3f2d0daa88815254262eb01",
     "semantic_hash": ""
   },
   "apps/web/src/app/laboratory/page.tsx": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/notebook/page.tsx": {
-    "mtime": 1798655821.2994885,
-    "seen": 1798656050.7986429,
-    "ast_hash": "053ab4ced9d4aabd6c7a4e42dd2f3624",
+    "mtime": 1798913382.0724244,
+    "seen": 1798913607.8963852,
+    "ast_hash": "6bd2765b71767676f2bb9fd5b9859deb",
     "semantic_hash": ""
   },
   "apps/web/src/app/onboarding/page.tsx": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/page.tsx": {
-    "mtime": 1798911269.725439,
-    "seen": 1798911706.7603223,
-    "ast_hash": "5caa649eb5651572f1a4500bd9886a25",
+    "mtime": 1798913381.12533,
+    "seen": 1798913607.8964758,
+    "ast_hash": "d197961f49387c6c970710d61d8b1b30",
     "semantic_hash": ""
   },
   "apps/web/src/app/periodic-table/page.tsx": {
@@ -450,15 +450,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/AppShell.tsx": {
-    "mtime": 1798911253.8804817,
-    "seen": 1798911706.7619617,
-    "ast_hash": "8d88171a83ec14a5c714cc010c7da343",
+    "mtime": 1798913326.9036,
+    "seen": 1798913607.8983035,
+    "ast_hash": "5324b21b4070629e11a0754db5df6e0e",
     "semantic_hash": ""
   },
   "apps/web/src/components/HeroPendulumLab.tsx": {
-    "mtime": 1798626286.298533,
-    "seen": 1798626464.2289326,
-    "ast_hash": "b914bcb86c918c72416d4bc7efa6fbd1",
+    "mtime": 1798913327.3619294,
+    "seen": 1798913607.8984883,
+    "ast_hash": "02a0cf5eca90bf02b619fc8f714e5308",
     "semantic_hash": ""
   },
   "apps/web/src/components/InteractiveFormulaPlayground.tsx": {
@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "packages/ui/src/Components.tsx": {
-    "mtime": 1798911462.7981558,
-    "seen": 1798911706.769131,
-    "ast_hash": "93cd29dd021e3b8f80cb0814b4b1c457",
+    "mtime": 1798913327.901733,
+    "seen": 1798913607.9033415,
+    "ast_hash": "af7006db17690785b8ac03ca0ab46502",
     "semantic_hash": ""
   },
   "packages/ui/src/MathFormula.tsx": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   ".serena/memories/current_phase.md": {
-    "mtime": 1798912283.1451821,
-    "seen": 1798912708.5681014,
-    "ast_hash": "38937bbfe866c8a003048638d0a0e6fb",
+    "mtime": 1798912720.7492177,
+    "seen": 1798913607.9052203,
+    "ast_hash": "fa25061784a726a0db39199ba76503ec",
     "semantic_hash": ""
   },
   ".serena/memories/curriculum_mapping.md": {
@@ -1539,6 +1539,18 @@
     "mtime": 1798912283.188839,
     "seen": 1798912708.5732758,
     "ast_hash": "89efbef0f50e55d1f40d0baca8996352",
+    "semantic_hash": ""
+  },
+  "tests/e2e/phase23-polish.spec.ts": {
+    "mtime": 1798913537.9416933,
+    "seen": 1798913607.9042199,
+    "ast_hash": "8eeb145d9167b82b4813cbb93b5d4d13",
+    "semantic_hash": ""
+  },
+  "docs/Aetheria-Vault/18-Development-Logs/Phase-22-Graphing-Calculus-Periodic-And-Tutor-Visuals.md": {
+    "mtime": 1798912720.7815192,
+    "seen": 1798913607.9095511,
+    "ast_hash": "e40907e14a7c1c29fbb90489e066120f",
     "semantic_hash": ""
   }
 }

@@ -162,23 +162,55 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <ChevronDown className={`w-4 h-4 transition-transform ${exploreOpen ? "rotate-180" : ""}`} />
               </button>
               {exploreOpen && (
-                <div className="absolute right-0 pt-2 w-80 z-50">
-                  <div className="rounded-2xl bg-[#FFFDF7] text-[#243447] border border-[#C99A43] shadow-xl p-2 grid grid-cols-1 gap-0.5">
-                    {EXPLORE_LINKS.map((link) => (
+                <div className="absolute right-0 pt-2 w-[560px] z-50">
+                  <div className="rounded-3xl bg-gradient-to-b from-[#FFFDF7] to-[#F7EED8] text-[#243447] border-2 border-[#C99A43] shadow-2xl p-4 space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <div className="px-2.5 pb-1 text-[11px] font-mono font-bold text-[#8C3B47] border-b border-[#C99A43]/35">
+                          THỬ NGHIỆM &amp; RẠP VIDEO
+                        </div>
+                        {EXPLORE_LINKS.slice(0, 8).map((link) => (
+                          <Link
+                            key={link.href}
+                            href={link.href}
+                            onClick={() => setExploreOpen(false)}
+                            className="flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium hover:bg-[#F4E4C1]/85 transition-colors"
+                          >
+                            <span className="truncate">{link.label}</span>
+                            {link.badge && (
+                              <span className="shrink-0 ml-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#C99A43]/30 text-[#8C3B47]">
+                                {link.badge}
+                              </span>
+                            )}
+                          </Link>
+                        ))}
+                      </div>
+                      <div className="space-y-1 border-l border-[#C99A43]/30 pl-3">
+                        <div className="px-2.5 pb-1 text-[11px] font-mono font-bold text-[#426B57] border-b border-[#C99A43]/35">
+                          CÔNG CỤ LAB &amp; TRI THỨC
+                        </div>
+                        {EXPLORE_LINKS.slice(8).map((link) => (
+                          <Link
+                            key={link.href}
+                            href={link.href}
+                            onClick={() => setExploreOpen(false)}
+                            className="flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium hover:bg-[#F4E4C1]/85 transition-colors"
+                          >
+                            <span className="truncate">{link.label}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="pt-2 border-t border-[#C99A43]/35 flex items-center justify-between text-xs px-2">
+                      <span className="text-[#74513C] font-serif italic">Chạm vào kiến thức — Khám phá thế giới</span>
                       <Link
-                        key={link.href}
-                        href={link.href}
+                        href="/laboratory"
                         onClick={() => setExploreOpen(false)}
-                        className="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F4E4C1]/70 transition-colors"
+                        className="font-semibold text-[#426B57] underline"
                       >
-                        <span>{link.label}</span>
-                        {link.badge && (
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#C99A43]/25 text-[#8C3B47]">
-                            {link.badge}
-                          </span>
-                        )}
+                        135 Phòng Thí nghiệm →
                       </Link>
-                    ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -352,6 +384,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </h3>
             <ul className="space-y-1.5 text-sm">
               <li><Link href="/explore/formula-to-world" className="hover:text-[#FFF8E7]">Biến công thức thành thế giới</Link></li>
+              <li><Link href="/media-hub" className="hover:text-[#FFF8E7]">Rạp Video &amp; Dữ liệu Thực tế</Link></li>
               <li><Link href="/library" className="hover:text-[#FFF8E7]">Thư viện bài học</Link></li>
               <li><Link href="/practice" className="hover:text-[#FFF8E7]">Bài tập & Luyện thi</Link></li>
               <li><Link href="/notebook" className="hover:text-[#FFF8E7]">Sổ tay & Thí nghiệm đã lưu</Link></li>

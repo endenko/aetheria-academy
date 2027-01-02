@@ -144,7 +144,7 @@ export function LessonCard({
 }) {
   const theme = SUBJECT_THEMES[subject];
   return (
-    <AcademyCard className="relative overflow-hidden pl-6 pr-5 py-5 flex flex-col justify-between hover:border-[#243447] transition-colors">
+    <AcademyCard className="relative overflow-hidden pl-6 pr-5 py-5 flex flex-col justify-between academy-interactive-card">
       {/* Antique Book Binding Spine */}
       <span
         aria-hidden="true"
@@ -190,7 +190,7 @@ export function FormulaCard({
 }) {
   const theme = SUBJECT_THEMES[subject];
   return (
-    <AcademyCard className="p-5 flex flex-col justify-between hover:border-[#243447] transition-colors relative overflow-hidden">
+    <AcademyCard className="p-5 flex flex-col justify-between academy-interactive-card relative overflow-hidden">
       <div className="absolute top-0 inset-x-0 h-1" style={{ backgroundColor: theme.accentHex }} />
       <div>
         <div className="flex items-center justify-between gap-2 mb-2">
@@ -234,7 +234,7 @@ export function SimulationCard({
 }) {
   const theme = SUBJECT_THEMES[subject];
   return (
-    <AcademyCard className="p-5 flex flex-col justify-between hover:border-[#243447] transition-colors relative overflow-hidden">
+    <AcademyCard className="p-5 flex flex-col justify-between academy-interactive-card relative overflow-hidden">
       <div className="absolute top-0 inset-x-0 h-1.5" style={{ backgroundColor: theme.accentHex }} />
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 pt-1">
@@ -282,7 +282,7 @@ export function SubjectCard({
 }) {
   const theme = SUBJECT_THEMES[subject];
   return (
-    <AcademyCard className="p-5 overflow-hidden relative flex flex-col justify-between">
+    <AcademyCard className="p-5 overflow-hidden relative flex flex-col justify-between academy-interactive-card">
       <div
         className="h-2.5 w-full absolute top-0 left-0 border-b border-[#243447]/10"
         style={{ backgroundColor: theme.accentHex }}
@@ -375,21 +375,30 @@ export function AchievementBadge({
     <div
       className={`rounded-2xl border p-4 flex items-start gap-3 transition-all ${
         unlocked
-          ? "bg-[#FFF8E7] border-[#C99A43] shadow-sm"
+          ? "bg-gradient-to-br from-[#FFFDF7] to-[#F7EED8] border-[#C99A43] ring-1 ring-[#C99A43]/40 shadow-[0_8px_22px_-12px_rgba(201,154,67,0.7)]"
           : "bg-[#F4E4C1]/30 border-[#C99A43]/30 opacity-75"
       }`}
     >
       <div
-        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
-          unlocked ? "bg-[#C99A43] text-[#243447]" : "bg-[#243447]/15 text-[#74513C]"
+        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${
+          unlocked
+            ? "bg-gradient-to-b from-[#F6CD91] to-[#C99A43] text-[#243447] border-[#9E7328] shadow-sm"
+            : "bg-[#243447]/15 text-[#74513C] border-transparent"
         }`}
       >
         <Award className="w-6 h-6" />
       </div>
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <h4 className="font-serif font-bold text-[#243447] text-sm">{titleVi}</h4>
-          <span className="text-xs font-mono text-[#426B57] font-semibold">+{xpBonus} XP</span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h4 className="font-serif font-bold text-[#243447] text-sm">{titleVi}</h4>
+            <span className="text-xs font-mono text-[#426B57] font-semibold">+{xpBonus} XP</span>
+          </div>
+          {unlocked && (
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#426B57] text-[#FFF8E7]">
+              ✓ Đã đạt
+            </span>
+          )}
         </div>
         <p className="text-xs text-[#5A4636] mt-1 leading-relaxed">{descriptionVi}</p>
       </div>
