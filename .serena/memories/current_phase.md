@@ -1,10 +1,18 @@
 # Current Phase
-- ALL 12 PHASES + MULTIPLE DEEP VISUAL & LEARNING-SUPPORT UPGRADE PASSES COMPLETED & VERIFIED (2027-01-02).
-- Upgraded Bespoke Models: Pulley Compound Rig, Dual Solid/Hydrostatic Pressure Chamber, Thermodynamic Gas Piston + Bourdon Dial, Wavelength-Colored Photoelectric Tube + Ammeter, Dynamic Point/Test-Charge Electric Field, Vibrating Lattice Heat Conduction, Chem Mole-Scale Balance + 24.79L Balloon, Haber-Bosch Reversible Molecule Swarm, Virtual Chem Lab Observation Log + Save, Biology 4-Tier Lindeman 10% Pyramid + Respiratory/Nervous/Digestive Annotations, Astronomy Orbital Velocity/Gravity Vectors + Planet Radius Comparator.
-- Upgraded Study Support System: UniversalSimulationWorkspace Cheat-Sheet + Quick Note Save + 2 Instant Practice Checks across all 135 sims; InteractiveFormulaPlayground Lumi AI deep-link; ExamPrepStudio Active-Recall Flip Flashcards + Timed 5-Question Sprint; Practice Keyword Search + Session Accuracy Telemetry + Formula Hint Toggle + Lumi Deep-Link; Lumi AI Subject Quick Prompts + URL Deep-Link + Save Reply to Notebook.
-- ESLint (`npm run lint`): 0 errors, 0 warnings.
-- TypeScript (`npm run typecheck`): 0 errors.
-- Vitest (`npm test`): 36/36 PASSED.
-- Pytest (`pytest apps/scientific-api/tests -v`): 5/5 PASSED.
-- Next.js 15 Production Build (`npm run build`): 234/234 pages + 14 API routes compiled cleanly.
-- Playwright E2E (`npx playwright test`): 19/19 PASSED.
+- ALL 14 PHASES COMPLETED & VERIFIED (2027-01-02): Core Platform + Study Support + Hands-On STEM Practical Studio + Cutaway Physics SVG Upgrades.
+- New Pure STEM Engineering Models (`packages/physics-engine/src/stem-kits.ts`):
+  - `evaluateStemBridge` (Euler-Bernoulli beam bending, Warren truss moment reduction, yield stress & safety factor, collapse detection).
+  - `evaluateWaterRocket` (Adiabatic compressed-air + reaction mass optimization peaking ~33-40% fill, cone vs blunt Cd drag & trajectory).
+  - `evaluateStemFiltration` (5-layer coarse-to-fine purification, clogging detection on inverted order, turbidity NTU reduction & activated-charcoal pH buffering).
+  - `evaluateSolarWindTurbine` (Swept wind power, Betz-bounded pitch/blade efficiency Cp, gearbox RPM -> DC voltage & 0-12 STEM LEDs).
+- New UI Route & Navigation (`/explore/stem-workshop` via `StemWorkshopStudio.tsx`): Linked from Landing banner, `EXPLORE_LINKS` in `AppShell.tsx`, and `/laboratory`.
+- Visual Surface & Cutaway Illustration Upgrades:
+  - Tactile `.academy-folio`, `.brass-frame`, `.stem-workbench-surface`, `.stem-blueprint-grid`, and `.academy-interactive-card` styling in `globals.css` & `Components.tsx`.
+  - Flagship physics SVG cutaways & `"Tại sao lại xảy ra?"` conceptual explainers in `PhysicsSimulations.tsx` (`Newton2Sim`, `FreeFallSim`, `PendulumSim`, `ProjectileSim`, `OhmLawSim`).
+- Verification Counts:
+  - ESLint (`npm run lint`): 0 errors, 0 warnings.
+  - TypeScript (`npm run typecheck`): 0 errors.
+  - Vitest (`npm test`): 37/37 PASSED.
+  - Pytest (`pytest apps/scientific-api/tests -v`): 5/5 PASSED.
+  - Next.js 15 Production Build (`npm run build`): 235/235 routes built cleanly.
+  - Playwright E2E (`npm run test:e2e`): 20/20 PASSED (all 52 route checks HTTP 200, 7 viewports `<= 4px` overflow).

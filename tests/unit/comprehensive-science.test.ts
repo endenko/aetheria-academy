@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { evaluateParametricChemistry, PARAMETRIC_CHEMISTRY_MODELS, PERIODIC_ELEMENTS } from "@aetheria/chemistry-engine";
-import { evaluateParametricPhysics } from "@aetheria/physics-engine";
+import {
+  evaluateParametricPhysics,
+  evaluateSolarWindTurbine,
+  evaluateStemBridge,
+  evaluateStemFiltration,
+  evaluateWaterRocket,
+} from "@aetheria/physics-engine";
 import { evaluateFormula, FORMULA_LIBRARY } from "@aetheria/formula-engine";
 import { BIOLOGY_MODELS, computeMendelianPunnett } from "@aetheria/biology-engine";
 import { createInitialOrbit, SOLAR_SYSTEM_PLANETS, stepOrbitRK4 } from "@aetheria/astronomy-engine";
@@ -259,5 +265,51 @@ describe("Comprehensive Scientific Invariants — All 5 Subjects, 321 Formulas &
     const bioQs = filterPracticeQuestions({ query: "Punnett", limit: 10 });
     expect(bioQs.total).toBeGreaterThanOrEqual(1);
     expect(bioQs.items[0].subject).toBe("biology");
+  });
+
+  it("STEM Practical Engineering Kits: Bridge, Water Rocket, 5-Layer Filtration & Wind Turbine enforce exact mechanical/physical laws", () => {
+    // 1. Bridge without truss collapses under heavy load; 6-truss bamboo passes safely with high safety factor
+    const bridgeFail = evaluateStemBridge({ spanM: 4.5, thicknessCm: 3.5, material: "balsa", trussTriangles: 0, truckMassKg: 400 });
+    expect(bridgeFail.collapsed).toBe(true);
+    expect(bridgeFail.statusVi).toBe("sap-cau");
+    expect(bridgeFail.challengePassed).toBe(false);
+
+    const bridgePass = evaluateStemBridge({ spanM: 4.0, thicknessCm: 8, material: "bamboo", trussTriangles: 6, truckMassKg: 300 });
+    expect(bridgePass.collapsed).toBe(false);
+    expect(bridgePass.safetyFactor).toBeGreaterThanOrEqual(1.8);
+    expect(bridgePass.challengePassed).toBe(true);
+
+    // 2. Water Rocket optimal ~36% water + cone beats overfilled 80% + blunt nose
+    const rocketBad = evaluateWaterRocket({ waterPct: 80, pressurePsi: 45, noseShape: "blunt", angleDeg: 60 });
+    const rocketOpt = evaluateWaterRocket({ waterPct: 36, pressurePsi: 80, noseShape: "cone", angleDeg: 75 });
+    expect(rocketOpt.apogeeM).toBeGreaterThan(rocketBad.apogeeM * 2);
+    expect(rocketOpt.optimalWaterZone).toBe(true);
+    expect(rocketOpt.challengePassed).toBe(true);
+
+    // 3. Water Filtration: coarse-to-fine 5-layer with charcoal clears turbidity >= 92% and buffers acidic pH toward 7
+    const filterInverted = evaluateStemFiltration({
+      layersTopToBottom: ["cotton", "fine-sand", "gravel", "coarse-sand"],
+      inputTurbidityNtu: 140,
+      inputPh: 5.0,
+    });
+    expect(filterInverted.orderCorrect).toBe(false);
+    expect(filterInverted.challengePassed).toBe(false);
+
+    const filterOpt = evaluateStemFiltration({
+      layersTopToBottom: ["gravel", "coarse-sand", "fine-sand", "activated-charcoal", "cotton"],
+      inputTurbidityNtu: 140,
+      inputPh: 5.0,
+    });
+    expect(filterOpt.orderCorrect).toBe(true);
+    expect(filterOpt.clarityPct).toBeGreaterThanOrEqual(92);
+    expect(filterOpt.outputPh).toBeGreaterThan(5.8);
+    expect(filterOpt.challengePassed).toBe(true);
+
+    // 4. Wind Turbine: 3 blades at 16 deg pitch out-generates stalled 6-blade 42-deg configuration and lights >= 10 LEDs
+    const windStall = evaluateSolarWindTurbine({ bladeCount: 6, bladePitchDeg: 42, windSpeedMs: 9, gearRatio: 11 });
+    const windOpt = evaluateSolarWindTurbine({ bladeCount: 3, bladePitchDeg: 16, windSpeedMs: 12, gearRatio: 6 });
+    expect(windOpt.cpEfficiencyPct).toBeGreaterThan(windStall.cpEfficiencyPct);
+    expect(windOpt.bulbsLitCount).toBeGreaterThanOrEqual(10);
+    expect(windOpt.challengePassed).toBe(true);
   });
 });

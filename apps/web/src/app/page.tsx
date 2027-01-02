@@ -14,7 +14,7 @@ import { FORMULA_LIBRARY } from "@aetheria/formula-engine";
 import { TIME_MACHINE_ERAS } from "@aetheria/design-system";
 import { HeroPendulumLab } from "@/components/HeroPendulumLab";
 import { AcademyFaqAccordion, AcademyProfessorsShowcase } from "@/components/LandingInteractiveSections";
-import { ArrowRight, Sparkles, Compass, GraduationCap, FlaskConical, CheckCircle2, Clock, Search, Swords, RotateCcw, Wand2 } from "lucide-react";
+import { ArrowRight, Sparkles, Compass, GraduationCap, FlaskConical, CheckCircle2, Clock, Search, Swords, RotateCcw, Wand2, Hammer } from "lucide-react";
 
 const LEARNING_CYCLE = [
   { step: "1", title: "Quan sát", desc: "Chứng kiến hiện tượng sống động trong xưởng cổ điển." },
@@ -123,23 +123,57 @@ export default function LandingPage() {
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-16">
-        {/* 1. GIỚI THIỆU HỌC VIỆN & 6 TÍNH NĂNG ĐẶC BIỆT */}
+        {/* 1. GIỚI THIỆU HỌC VIỆN & 7 MÔ HÌNH KHÁM PHÁ + STEM THỰC HÀNH */}
         <section className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#243447]">
-                Bước vào từng trang sách — Điều khiển mọi định luật
+                Bước vào từng trang sách — Chế tạo &amp; Điều khiển mọi định luật
               </h2>
               <p className="text-[#5A4636] mt-1 max-w-2xl">
-                6 chế độ khám phá độc quyền khiến khoa học trở thành cuộc phiêu lưu sống động mà học sinh muốn quay lại mỗi ngày.
+                Từ xưởng thực hành STEM chế tạo mô hình kỹ thuật đến 6 phòng thí nghiệm tư duy giúp học sinh hiểu sâu bản chất tự nhiên.
               </p>
             </div>
-            <Link href="/explore/formula-to-world">
-              <AcademyButton variant="secondary">
-                Thử ngay Formula to World <ArrowRight className="w-4 h-4" />
-              </AcademyButton>
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/explore/stem-workshop">
+                <AcademyButton variant="gold">
+                  <Hammer className="w-4 h-4" /> Xưởng Thực hành STEM
+                </AcademyButton>
+              </Link>
+              <Link href="/explore/formula-to-world">
+                <AcademyButton variant="secondary">
+                  Formula to World <ArrowRight className="w-4 h-4" />
+                </AcademyButton>
+              </Link>
+            </div>
           </div>
+
+          {/* Highlighted STEM Practical Kit Strip */}
+          <Link href="/explore/stem-workshop" className="block group">
+            <div className="rounded-3xl stem-workbench-surface p-5 sm:p-6 academy-interactive-card flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+              <div className="flex items-start gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-[#243447] border-2 border-[#C99A43] flex items-center justify-center shrink-0 shadow-md">
+                  <Hammer className="w-7 h-7 text-[#F6CD91]" />
+                </div>
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#8C3B47] bg-[#F3B8B8]/40 px-2.5 py-0.5 rounded-full border border-[#8C3B47]/25">
+                    MỚI · XƯỞNG KỸ THUẬT THỰC HÀNH STEM (4 BỘ KIT CHẾ TẠO)
+                  </div>
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#243447] group-hover:text-[#8C3B47] transition-colors">
+                    Tự tay thiết kế Cầu giàn chịu lực, Tên lửa nước, Cột lọc nước pH &amp; Tuabin gió
+                  </h3>
+                  <p className="text-sm text-[#4A433B] max-w-3xl leading-relaxed">
+                    Thay đổi vật liệu, ghép từng tầng lọc, cân chỉnh góc cánh quạt — quan sát độ võng, quỹ đạo bay, dòng chảy và bảng chẩn đoán kỹ sư ngay trước mắt.
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#426B57] text-[#FFF8E7] font-semibold text-sm px-4 py-3 shadow-sm group-hover:bg-[#355847] transition-colors">
+                Mở Xưởng STEM <ArrowRight className="w-4 h-4" />
+              </span>
+            </div>
+          </Link>
+
+          <div className="ornamental-divider" aria-hidden="true" />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
@@ -189,7 +223,7 @@ export default function LandingPage() {
               const Icon = item.icon;
               return (
                 <Link key={item.href} href={item.href} className="group">
-                  <AcademyCard className="p-5 h-full flex flex-col justify-between group-hover:border-[#243447] transition-all">
+                  <AcademyCard className="p-5 h-full flex flex-col justify-between academy-interactive-card group-hover:border-[#243447]">
                     <div>
                       <div
                         className="w-11 h-11 rounded-xl flex items-center justify-center mb-3 border border-[#74513C]/30"

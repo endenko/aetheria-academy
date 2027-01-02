@@ -33,9 +33,14 @@ export default function LaboratoryPage() {
             {stats.verified} mô phỏng trọng tâm đã kiểm chứng toán học đầy đủ · {stats.implemented} mô phỏng tương tác tham số hóa trực tiếp.
           </p>
         </div>
-        <Link href="/explore/formula-to-world">
-          <AcademyButton variant="gold">Biến công thức thành thế giới →</AcademyButton>
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/explore/stem-workshop">
+            <AcademyButton variant="primary">Xưởng Thực hành STEM</AcademyButton>
+          </Link>
+          <Link href="/explore/formula-to-world">
+            <AcademyButton variant="gold">Biến công thức thành thế giới →</AcademyButton>
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

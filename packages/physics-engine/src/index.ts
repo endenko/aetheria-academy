@@ -1019,3 +1019,24 @@ export class OhmLawEngine extends BaseSimulationEngine<OhmParameters, OhmState, 
 
 export { PARAMETRIC_PHYSICS_MODELS, evaluateParametricPhysics } from "./parametric";
 export type { ParametricPhysicsSpec } from "./parametric";
+export {
+  BRIDGE_MATERIALS,
+  FILTER_LAYERS,
+  evaluateStemBridge,
+  evaluateWaterRocket,
+  evaluateStemFiltration,
+  evaluateSolarWindTurbine,
+} from "./stem-kits";
+export type {
+  BridgeMaterialKey,
+  StemBridgeParams,
+  StemBridgeResult,
+  NoseConeShape,
+  WaterRocketParams,
+  WaterRocketResult,
+  FilterLayerId,
+  StemFiltrationParams,
+  StemFiltrationResult,
+  StemWindTurbineParams,
+  StemWindTurbineResult,
+} from "./stem-kits";

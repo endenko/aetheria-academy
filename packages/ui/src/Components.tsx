@@ -63,7 +63,7 @@ export function AcademyCard({
 }) {
   return (
     <div
-      className={`rounded-2xl bg-[#FFFDF7] border border-[#C99A43]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_26px_-12px_rgba(36,52,71,0.16)] ${className}`}
+      className={`rounded-2xl bg-gradient-to-b from-[#FFFDF7] to-[#FBF4E4] border border-[#C99A43]/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_12px_28px_-14px_rgba(36,52,71,0.18)] ${className}`}
     >
       {children}
     </div>

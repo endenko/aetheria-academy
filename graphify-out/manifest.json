@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/globals.css": {
-    "mtime": 1798653311.3995435,
-    "seen": 1798653756.1380043,
-    "ast_hash": "087d62f61ee1e304c18b4a09b956c5d2",
+    "mtime": 1798871048.8192074,
+    "seen": 1798871380.7309692,
+    "ast_hash": "10c74bef8df5edf28ceee74b61598e7c",
     "semantic_hash": ""
   },
   "apps/web/src/app/graphing/page.tsx": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/laboratory/page.tsx": {
-    "mtime": 1798605434.3526287,
-    "seen": 1798605770.8040326,
-    "ast_hash": "e5bebe293826c9103acf1c855dc8ade7",
+    "mtime": 1798871151.3570135,
+    "seen": 1798871380.7312417,
+    "ast_hash": "2f9053fcf335fdbe2ed6547169eeb2e3",
     "semantic_hash": ""
   },
   "apps/web/src/app/layout.tsx": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/page.tsx": {
-    "mtime": 1798653384.441251,
-    "seen": 1798653756.1389842,
-    "ast_hash": "26d85da964cd9d8b2c2266065186a989",
+    "mtime": 1798871097.445551,
+    "seen": 1798871380.7319717,
+    "ast_hash": "212087d2c3c2109e88720150486992e4",
     "semantic_hash": ""
   },
   "apps/web/src/app/periodic-table/page.tsx": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/AppShell.tsx": {
-    "mtime": 1798653692.3535967,
-    "seen": 1798653756.1404147,
-    "ast_hash": "af710ca527bd1bb65106c9a04bef5915",
+    "mtime": 1798871156.7164018,
+    "seen": 1798871380.73341,
+    "ast_hash": "a9d7f758a49c8e994bed8968f8948d09",
     "semantic_hash": ""
   },
   "apps/web/src/components/HeroPendulumLab.tsx": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/PhysicsSimulations.tsx": {
-    "mtime": 1798870613.4619062,
-    "seen": 1798870731.0771112,
-    "ast_hash": "56691c028b64dd2814ad48aad28b9588",
+    "mtime": 1798871207.6381476,
+    "seen": 1798871380.7341363,
+    "ast_hash": "a266315c07f0710519b3548318440e0d",
     "semantic_hash": ""
   },
   "apps/web/src/components/simulations/UniversalSimulationWorkspace.tsx": {
@@ -660,9 +660,9 @@
     "semantic_hash": ""
   },
   "packages/physics-engine/src/index.ts": {
-    "mtime": 1798604313.7185423,
-    "seen": 1798605770.8041096,
-    "ast_hash": "d0d8347582f1cbd8ca80137796a8af1c",
+    "mtime": 1798871097.495355,
+    "seen": 1798871380.7370665,
+    "ast_hash": "3a0f896574cd64407a0a39b25e6617d9",
     "semantic_hash": ""
   },
   "packages/physics-engine/src/parametric.ts": {
@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "packages/ui/src/Components.tsx": {
-    "mtime": 1798653311.6502297,
-    "seen": 1798653756.1443918,
-    "ast_hash": "3a0aa3dcf6fb0ce5529b6d65ce3be000",
+    "mtime": 1798871055.534887,
+    "seen": 1798871380.737776,
+    "ast_hash": "928893e3ce81b20981d14ac81d3b64fc",
     "semantic_hash": ""
   },
   "packages/ui/src/MathFormula.tsx": {
@@ -750,9 +750,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/aetheria.spec.ts": {
-    "mtime": 1798870211.4662077,
-    "seen": 1798870425.8811162,
-    "ast_hash": "a016bb057056821c0363fbd045c4f6d0",
+    "mtime": 1798871235.9138815,
+    "seen": 1798871380.7382162,
+    "ast_hash": "ba6f9c23803044dd4c2d686eca90f2af",
     "semantic_hash": ""
   },
   "tests/scientific/acceptance.test.ts": {
@@ -1134,9 +1134,9 @@
     "semantic_hash": ""
   },
   "tests/unit/comprehensive-science.test.ts": {
-    "mtime": 1798870300.0296805,
-    "seen": 1798870425.8812058,
-    "ast_hash": "e73a33f471016be5ceda23f109735656",
+    "mtime": 1798871235.8919916,
+    "seen": 1798871380.7383075,
+    "ast_hash": "0bfe80aeb156f21bc2fda90826c6a8ae",
     "semantic_hash": ""
   },
   "apps/web/src/components/ExamPrepStudio.tsx": {
@@ -1149,6 +1149,24 @@
     "mtime": 1798870442.8892078,
     "seen": 1798870445.2822363,
     "ast_hash": "f07f379d79e931731704b4343e102ea2",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/explore/stem-workshop/page.tsx": {
+    "mtime": 1798871151.342356,
+    "seen": 1798871380.730413,
+    "ast_hash": "5ea44d365a1f17b4dbbd1717f6838cb4",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/StemWorkshopStudio.tsx": {
+    "mtime": 1798871265.2866738,
+    "seen": 1798871380.7338593,
+    "ast_hash": "b40e25a8c4761b6054d9de92299a2213",
+    "semantic_hash": ""
+  },
+  "packages/physics-engine/src/stem-kits.ts": {
+    "mtime": 1798871097.476563,
+    "seen": 1798871380.7371597,
+    "ast_hash": "009a51e2aafdf1782b663292da75e09b",
     "semantic_hash": ""
   }
 }

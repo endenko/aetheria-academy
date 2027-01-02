@@ -405,8 +405,17 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
             <marker id="n2ArrowRed" markerWidth="12" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
               <polygon points="0 0, 12 5, 0 10" fill="#8C3B47" />
             </marker>
+            <marker id="n2ArrowFric" markerWidth="10" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+              <polygon points="0 0, 10 4, 0 8" fill="#C99A43" />
+            </marker>
           </defs>
-          <rect x="0" y="96" width="640" height="14" fill="#74513C" />
+          <rect x="0" y="96" width="640" height="16" fill="#74513C" />
+          {[0, 5, 10, 15, 20, 25, 30, 35].map((m) => (
+            <g key={`rulerA-${m}`} transform={`translate(${44 + m * 14}, 96)`}>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#F4E4C1" strokeWidth="1.2" />
+              <text x="0" y="13" textAnchor="middle" fill="#F4E4C1" fontSize="8" fontFamily="monospace">{m}m</text>
+            </g>
+          ))}
           <text x="14" y="24" fontSize="13" fontWeight="bold" fill="#426B57">
             Xe A: m = {massA} kg · F = {appliedForceA} N ⇒ a = {res.acceleration} m/s²
           </text>
@@ -418,13 +427,25 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
             <circle cx="20" cy="40" r="7" fill="#243447" />
             <circle cx="70" cy="40" r="7" fill="#243447" />
             {Math.abs(appliedForceA) > 0 && (
-              <line x1={appliedForceA > 0 ? 90 : 0} y1="26" x2={(appliedForceA > 0 ? 90 : 0) + appliedForceA * 1.4} y2="26" stroke="#426B57" strokeWidth="4" markerEnd="url(#n2ArrowGreen)" />
+              <g>
+                <line x1={appliedForceA > 0 ? 90 : 0} y1="26" x2={(appliedForceA > 0 ? 90 : 0) + appliedForceA * 1.4} y2="26" stroke="#426B57" strokeWidth="4" markerEnd="url(#n2ArrowGreen)" />
+                <text x={(appliedForceA > 0 ? 94 : -34) + appliedForceA * 0.7} y="16" fontSize="10" fontWeight="bold" fill="#426B57">F={appliedForceA}N</text>
+              </g>
+            )}
+            {frictionCoeff > 0 && Math.abs(st.cartA.velocity) > 0.05 && (
+              <line x1="45" y1="42" x2={st.cartA.velocity > 0 ? 45 - Math.min(40, frictionCoeff * massA * 2) : 45 + Math.min(40, frictionCoeff * massA * 2)} y2="42" stroke="#C99A43" strokeWidth="2.5" markerEnd="url(#n2ArrowFric)" />
             )}
           </g>
 
           {compareMode && (
             <>
-              <rect x="0" y="212" width="640" height="14" fill="#74513C" />
+              <rect x="0" y="212" width="640" height="16" fill="#74513C" />
+              {[0, 5, 10, 15, 20, 25, 30, 35].map((m) => (
+                <g key={`rulerB-${m}`} transform={`translate(${44 + m * 14}, 212)`}>
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="#F4E4C1" strokeWidth="1.2" />
+                  <text x="0" y="13" textAnchor="middle" fill="#F4E4C1" fontSize="8" fontFamily="monospace">{m}m</text>
+                </g>
+              ))}
               <text x="14" y="138" fontSize="13" fontWeight="bold" fill="#8C3B47">
                 Xe B: m = {massB} kg · F = {appliedForceB} N ⇒ a = {res.accelerationB} m/s²
               </text>
@@ -436,7 +457,13 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
                 <circle cx="20" cy="40" r="7" fill="#243447" />
                 <circle cx="70" cy="40" r="7" fill="#243447" />
                 {Math.abs(appliedForceB) > 0 && (
-                  <line x1={appliedForceB > 0 ? 90 : 0} y1="26" x2={(appliedForceB > 0 ? 90 : 0) + appliedForceB * 1.4} y2="26" stroke="#8C3B47" strokeWidth="4" markerEnd="url(#n2ArrowRed)" />
+                  <g>
+                    <line x1={appliedForceB > 0 ? 90 : 0} y1="26" x2={(appliedForceB > 0 ? 90 : 0) + appliedForceB * 1.4} y2="26" stroke="#8C3B47" strokeWidth="4" markerEnd="url(#n2ArrowRed)" />
+                    <text x={(appliedForceB > 0 ? 94 : -34) + appliedForceB * 0.7} y="16" fontSize="10" fontWeight="bold" fill="#8C3B47">F={appliedForceB}N</text>
+                  </g>
+                )}
+                {frictionCoeff > 0 && Math.abs(st.cartB.velocity) > 0.05 && (
+                  <line x1="45" y1="42" x2={st.cartB.velocity > 0 ? 45 - Math.min(40, frictionCoeff * massB * 2) : 45 + Math.min(40, frictionCoeff * massB * 2)} y2="42" stroke="#C99A43" strokeWidth="2.5" markerEnd="url(#n2ArrowFric)" />
                 )}
               </g>
             </>
@@ -491,9 +518,29 @@ export function Newton2Sim({ onTelemetry, onSaveRequest }: SimCallbacks) {
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-sm text-[#4A433B] mt-3 bg-[#F4E4C1]/45 rounded-xl p-3">
-            <strong>Giải thích tự động:</strong> Xe A ({massA} kg) đạt gia tốc <strong>{res.acceleration} m/s²</strong>, còn Xe B ({massB} kg) đạt <strong>{res.accelerationB} m/s²</strong>. Với cùng hợp lực, xe nặng hơn có mức quán tính lớn hơn nên tăng tốc chậm hơn.
-          </p>
+          <div className="text-sm text-[#4A433B] mt-3 bg-[#F4E4C1]/45 rounded-xl p-3 space-y-2">
+            <p>
+              <strong>Tại sao lại xảy ra?</strong> Xe A ({massA} kg) đạt gia tốc <strong>{res.acceleration} m/s²</strong>, còn Xe B ({massB} kg) đạt <strong>{res.accelerationB} m/s²</strong>. Với cùng hợp lực, xe nặng hơn có mức quán tính lớn hơn nên tăng tốc chậm hơn (tỉ lệ nghịch với khối lượng).
+            </p>
+            {compareMode && (
+              <div className="space-y-1 text-xs font-mono">
+                <div className="flex items-center gap-2">
+                  <span className="w-12 text-[#426B57] font-bold">a_A</span>
+                  <div className="flex-1 h-2.5 rounded-full bg-[#FFFDF7] border border-[#C99A43]/40 overflow-hidden">
+                    <div className="h-full bg-[#426B57]" style={{ width: `${Math.min(100, Math.abs(res.acceleration) * 8)}%` }} />
+                  </div>
+                  <span className="w-16 text-right">{res.acceleration} m/s²</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-12 text-[#8C3B47] font-bold">a_B</span>
+                  <div className="flex-1 h-2.5 rounded-full bg-[#FFFDF7] border border-[#C99A43]/40 overflow-hidden">
+                    <div className="h-full bg-[#8C3B47]" style={{ width: `${Math.min(100, Math.abs(res.accelerationB) * 8)}%` }} />
+                  </div>
+                  <span className="w-16 text-right">{res.accelerationB} m/s²</span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -834,21 +881,60 @@ export function FreeFallSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-6 rounded-2xl border border-[#C99A43]/60 bg-gradient-to-b from-[#243447] to-[#3B526B] p-3">
-          <svg viewBox="0 0 360 250" className="w-full h-auto block" role="img" aria-label="Ống rơi tự do">
-            <rect x="65" y="14" width="230" height="214" rx="14" fill="#FFF8E7" fillOpacity={airResistance ? "0.18" : "0.08"} stroke="#C99A43" strokeWidth="2.5" />
+          <svg viewBox="0 0 360 265" className="w-full h-auto block" role="img" aria-label="Ống rơi tự do có vector trọng lực và lực cản">
+            <defs>
+              <marker id="ffGravArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" fill="#F6CD91" />
+              </marker>
+              <marker id="ffDragArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" fill="#F3B8B8" />
+              </marker>
+            </defs>
+            {/* Vacuum valve & digital chronometer header */}
+            <rect x="65" y="4" width="136" height="18" rx="6" fill={airResistance ? "#8C3B47" : "#426B57"} stroke="#C99A43" strokeWidth="1" />
+            <text x="133" y="16" textAnchor="middle" fill="#FFF8E7" fontSize="9" fontWeight="bold" fontFamily="monospace">
+              {airResistance ? "KHÍ QUYỂN: CÓ CẢN" : "VAN HÚT CHÂN KHÔNG"}
+            </text>
+            <rect x="212" y="4" width="83" height="18" rx="6" fill="#182534" stroke="#C99A43" strokeWidth="1" />
+            <text x="253" y="16" textAnchor="middle" fill="#F6CD91" fontSize="9.5" fontFamily="monospace">
+              t = {res.time}s
+            </text>
+
+            {/* Glass Vacuum Cylinder */}
+            <rect x="65" y="24" width="230" height="214" rx="14" fill="#FFF8E7" fillOpacity={airResistance ? "0.18" : "0.08"} stroke="#C99A43" strokeWidth="2.5" />
             {[0, 0.25, 0.5, 0.75, 1].map((frac) => (
-              <g key={frac} transform={`translate(18, ${26 + frac * 185})`}>
+              <g key={frac} transform={`translate(18, ${36 + frac * 185})`}>
                 <line x1="36" y1="0" x2="46" y2="0" stroke="#F4E4C1" strokeWidth="1.5" />
                 <text x="0" y="4" fill="#F4E4C1" fontSize="10" fontFamily="monospace">
                   {(frac * height).toFixed(0)}m
                 </text>
               </g>
             ))}
-            <circle cx="135" cy={yA} r="13" fill={FALL_OBJECTS[objectA].color} stroke="#FFF8E7" strokeWidth="2" />
-            <text x="98" y="242" fill="#FFF8E7" fontSize="11" fontWeight="bold">{FALL_OBJECTS[objectA].nameVi}</text>
-            <circle cx="225" cy={yB} r="11" fill={FALL_OBJECTS[objectB].color} stroke="#C99A43" strokeWidth="2" />
-            <text x="192" y="242" fill="#F6CD91" fontSize="11" fontWeight="bold">{FALL_OBJECTS[objectB].nameVi}</text>
-            <line x1="65" y1="224" x2="295" y2="224" stroke="#C99A43" strokeWidth="4" />
+
+            {/* Body A + Gravity & Drag Vectors */}
+            <line x1="135" y1={yA + 10} x2="135" y2={Math.min(230, yA + 32)} stroke="#F6CD91" strokeWidth="2.5" markerEnd="url(#ffGravArrow)" />
+            <text x="143" y={Math.min(228, yA + 30)} fill="#F6CD91" fontSize="8.5" fontFamily="monospace">P</text>
+            {airResistance && res.velocity > 0.2 && (
+              <>
+                <line x1="135" y1={yA - 10} x2="135" y2={Math.max(30, yA - 28)} stroke="#F3B8B8" strokeWidth="2.2" markerEnd="url(#ffDragArrow)" />
+                <text x="143" y={Math.max(34, yA - 18)} fill="#F3B8B8" fontSize="8.5" fontFamily="monospace">F_cản</text>
+              </>
+            )}
+            <circle cx="135" cy={yA + 10} r="13" fill={FALL_OBJECTS[objectA].color} stroke="#FFF8E7" strokeWidth="2" />
+            <text x="98" y="254" fill="#FFF8E7" fontSize="11" fontWeight="bold">{FALL_OBJECTS[objectA].nameVi}</text>
+
+            {/* Body B + Gravity & Drag Vectors */}
+            <line x1="225" y1={yB + 10} x2="225" y2={Math.min(230, yB + 32)} stroke="#F6CD91" strokeWidth="2.5" markerEnd="url(#ffGravArrow)" />
+            <text x="233" y={Math.min(228, yB + 30)} fill="#F6CD91" fontSize="8.5" fontFamily="monospace">P</text>
+            {airResistance && res.velocityB > 0.2 && (
+              <>
+                <line x1="225" y1={yB - 10} x2="225" y2={Math.max(30, yB - 28)} stroke="#F3B8B8" strokeWidth="2.2" markerEnd="url(#ffDragArrow)" />
+                <text x="233" y={Math.max(34, yB - 18)} fill="#F3B8B8" fontSize="8.5" fontFamily="monospace">F_cản</text>
+              </>
+            )}
+            <circle cx="225" cy={yB + 10} r="11" fill={FALL_OBJECTS[objectB].color} stroke="#C99A43" strokeWidth="2" />
+            <text x="192" y="254" fill="#F6CD91" fontSize="11" fontWeight="bold">{FALL_OBJECTS[objectB].nameVi}</text>
+            <line x1="65" y1="234" x2="295" y2="234" stroke="#C99A43" strokeWidth="4" />
           </svg>
         </div>
 
@@ -877,6 +963,12 @@ export function FreeFallSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
             <div>Thời gian t = <strong>{res.time} s</strong> (lý thuyết chân không: {res.theoreticalTimeVacuum} s)</div>
             <div>{FALL_OBJECTS[objectA].nameVi}: s = <strong>{res.distance} m</strong> · v = <strong>{res.velocity} m/s</strong></div>
             <div>{FALL_OBJECTS[objectB].nameVi}: s = <strong>{res.distanceB} m</strong> · v = <strong>{res.velocityB} m/s</strong></div>
+          </div>
+          <div className="rounded-xl bg-[#F4E4C1]/55 border border-[#C99A43]/60 p-3 text-xs text-[#3B2D1F] leading-relaxed">
+            <strong>Tại sao lại xảy ra?</strong>{" "}
+            {!airResistance
+              ? "Trong chân không không có lực cản (F_cản = 0): mọi vật chịu gia tốc a = P/m = (m·g)/m = g giống hệt nhau! Vật nặng hơn bị Trái Đất hút mạnh hơn nhưng cũng có quán tính lớn hơn tương ứng, nên chúng rơi chạm đáy cùng lúc."
+              : "Khi có không khí, lực cản tác dụng hướng lên: vật nhẹ có tiết diện lớn (như Lông vũ / Tờ giấy) nhanh chóng bị F_cản làm giảm mạnh gia tốc rơi so với Quả cầu sắt."}
           </div>
         </div>
       </div>
@@ -952,12 +1044,59 @@ export function PendulumSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
       />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-6 rounded-2xl border border-[#C99A43]/60 bg-[#243447] p-3">
-          <svg viewBox="0 0 400 245" className="w-full h-auto block" role="img" aria-label="Con lắc đơn RK4">
+          <svg viewBox="0 0 400 250" className="w-full h-auto block" role="img" aria-label="Con lắc đơn RK4 có thước đo góc và vector lực kéo về">
+            <defs>
+              <marker id="pendTensionArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" fill="#A9D9EE" />
+              </marker>
+              <marker id="pendRestoreArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" fill="#F3B8B8" />
+              </marker>
+            </defs>
+            {/* Brass Protractor Arc showing Initial Amplitude */}
+            <path
+              d={`M ${200 - 46 * Math.sin((initialAngleDeg * Math.PI) / 180)} ${28 + 46 * Math.cos((initialAngleDeg * Math.PI) / 180)} A 46 46 0 0 0 ${200 + 46 * Math.sin((initialAngleDeg * Math.PI) / 180)} ${28 + 46 * Math.cos((initialAngleDeg * Math.PI) / 180)}`}
+              fill="none"
+              stroke="#C99A43"
+              strokeWidth="2"
+              strokeOpacity="0.65"
+            />
+            <text x="148" y="64" fill="#F4E4C1" fontSize="9.5" fontFamily="monospace">±{initialAngleDeg}°</text>
+
+            {/* Equilibrium Axis & Support Beam */}
             <rect x="100" y="18" width="200" height="10" rx="4" fill="#C99A43" />
-            <line x1="200" y1="28" x2="200" y2="230" stroke="#FFF8E7" strokeOpacity="0.25" strokeDasharray="4 4" />
+            <line x1="200" y1="28" x2="200" y2="228" stroke="#FFF8E7" strokeOpacity="0.25" strokeDasharray="4 4" />
             <line x1="200" y1="28" x2={bx} y2={by} stroke="#FFF8E7" strokeWidth="2.5" />
+
+            {/* Rope Tension T vector & Tangential Restoring Force Ft vector */}
+            <line
+              x1={bx}
+              y1={by}
+              x2={bx - 34 * Math.sin(rad)}
+              y2={by - 34 * Math.cos(rad)}
+              stroke="#A9D9EE"
+              strokeWidth="2.2"
+              markerEnd="url(#pendTensionArrow)"
+            />
+            {Math.abs(rad) > 0.03 && (
+              <>
+                <line
+                  x1={bx}
+                  y1={by}
+                  x2={bx - Math.sin(rad) * 44 * Math.cos(rad)}
+                  y2={by + Math.abs(Math.sin(rad)) * Math.sin(rad) * 44}
+                  stroke="#F3B8B8"
+                  strokeWidth="2.5"
+                  markerEnd="url(#pendRestoreArrow)"
+                />
+                <text x={bx + (rad > 0 ? -36 : 16)} y={by + 20} fill="#F3B8B8" fontSize="9" fontFamily="monospace">
+                  F_kt
+                </text>
+              </>
+            )}
+
             <circle cx={bx} cy={by} r={10 + mass * 1.5} fill="#C99A43" stroke="#FFF8E7" strokeWidth="2" />
-            <text x="16" y="232" fill="#F6CD91" fontSize="12" fontFamily="monospace">
+            <text x="16" y="240" fill="#F6CD91" fontSize="11.5" fontFamily="monospace">
               θ = {res.angleDeg}° · T(nhỏ) = {res.smallAnglePeriod}s · T(RK4) = {res.exactLargeAnglePeriod}s
             </text>
           </svg>
@@ -978,6 +1117,9 @@ export function PendulumSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
                 Lưu ý góc lớn ({initialAngleDeg}° &gt; 15°): công thức góc nhỏ sai lệch vì sin(θ) ≠ θ; bộ giải RK4 cho chu kỳ chính xác {res.exactLargeAnglePeriod} s.
               </p>
             )}
+            <p className="font-sans text-[#4A433B] pt-1 border-t border-[#C99A43]/30">
+              <strong>Vì sao đổi khối lượng m mà chu kỳ T không đổi?</strong> Do lực kéo về <span className="font-mono">F_kt = −m·g·sinθ = m·a</span> khiến khối lượng m hai vế tự triệt tiêu — chu kỳ chỉ phụ thuộc chiều dài dây <strong>l</strong> và trọng trường <strong>g</strong>!
+            </p>
           </div>
         </div>
       </div>
@@ -1057,23 +1199,58 @@ export function ProjectileSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
       />
 
       <div className="rounded-2xl border border-[#C99A43]/60 bg-gradient-to-b from-[#EEF7FB] to-[#FFF8E7] overflow-hidden">
-        <svg viewBox="0 0 640 240" className="w-full h-auto block" role="img" aria-label="Quỹ đạo ném xiên bóng rổ">
-          <rect x="0" y="210" width="640" height="30" fill="#426B57" />
+        <svg viewBox="0 0 640 250" className="w-full h-auto block" role="img" aria-label="Quỹ đạo ném xiên bóng rổ với phân tích vận tốc vx và vy">
+          <defs>
+            <marker id="projArrowTot" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <polygon points="0 0, 8 4, 0 8" fill="#243447" />
+            </marker>
+            <marker id="projArrowVx" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#2B6CB0" />
+            </marker>
+            <marker id="projArrowVy" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#8C3B47" />
+            </marker>
+          </defs>
+          {/* Apex altitude dashed reference */}
+          <line x1="20" y1={toSvgY(res.maxHeight)} x2="620" y2={toSvgY(res.maxHeight)} stroke="#C99A43" strokeWidth="1" strokeDasharray="4 4" strokeOpacity="0.65" />
+          <text x="26" y={Math.max(14, toSvgY(res.maxHeight) - 5)} fontSize="10" fontFamily="monospace" fill="#74513C">
+            H_max = {res.maxHeight} m
+          </text>
+
+          {/* Launch angle protractor at origin */}
+          <path
+            d={`M ${toSvgX(0) + 36} ${toSvgY(initialHeight)} A 36 36 0 0 0 ${toSvgX(0) + 36 * Math.cos((launchAngleDeg * Math.PI) / 180)} ${toSvgY(initialHeight) - 36 * Math.sin((launchAngleDeg * Math.PI) / 180)}`}
+            fill="none"
+            stroke="#8C3B47"
+            strokeWidth="2"
+          />
+          <text x={toSvgX(0) + 40} y={toSvgY(initialHeight) - 10} fontSize="10" fontFamily="monospace" fill="#8C3B47" fontWeight="bold">
+            α={launchAngleDeg}°
+          </text>
+
+          {/* Ground + Yard distance ruler ticks */}
+          <rect x="0" y="210" width="640" height="40" fill="#426B57" />
+          {[0, 5, 10, 15, 20, 25].map((m) => (
+            <g key={`p-${m}`} transform={`translate(${toSvgX(m)}, 210)`}>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#FFF8E7" strokeWidth="1.5" />
+              <text x="0" y="20" textAnchor="middle" fill="#F4E4C1" fontSize="9.5" fontFamily="monospace">{m}m</text>
+            </g>
+          ))}
+
+          {/* Basketball hoop */}
           <g transform={`translate(${toSvgX(20.4)}, ${toSvgY(0.2)})`}>
             <rect x="12" y="-34" width="6" height="38" fill="#74513C" />
             <ellipse cx="0" cy="-4" rx="14" ry="4" fill="none" stroke="#8C3B47" strokeWidth="3.5" />
             <text x="-22" y="-14" fontSize="11" fill="#8C3B47" fontWeight="bold">Rổ (20.4m)</text>
           </g>
           {poly && <polyline points={poly} fill="none" stroke="#C99A43" strokeWidth="3" strokeDasharray="5 3" />}
+
+          {/* Orthogonal Velocity Decomposition Triangle (vx blue, vy burgundy, v navy) */}
+          <line x1={toSvgX(st.x)} y1={toSvgY(st.y)} x2={toSvgX(st.x) + st.vx * 3} y2={toSvgY(st.y)} stroke="#2B6CB0" strokeWidth="2.2" markerEnd="url(#projArrowVx)" />
+          <line x1={toSvgX(st.x)} y1={toSvgY(st.y)} x2={toSvgX(st.x)} y2={toSvgY(st.y) - st.vy * 3} stroke="#8C3B47" strokeWidth="2.2" markerEnd="url(#projArrowVy)" />
+          <line x1={toSvgX(st.x)} y1={toSvgY(st.y)} x2={toSvgX(st.x) + st.vx * 3} y2={toSvgY(st.y) - st.vy * 3} stroke="#243447" strokeWidth="2.5" markerEnd="url(#projArrowTot)" />
           <circle cx={toSvgX(st.x)} cy={toSvgY(st.y)} r="9" fill="#D97236" stroke="#243447" strokeWidth="2" />
-          <line
-            x1={toSvgX(st.x)}
-            y1={toSvgY(st.y)}
-            x2={toSvgX(st.x) + st.vx * 3}
-            y2={toSvgY(st.y) - st.vy * 3}
-            stroke="#243447"
-            strokeWidth="2.5"
-          />
+
           {res.scored && (
             <g transform="translate(220, 22)">
               <rect x="0" y="0" width="210" height="36" rx="10" fill="#426B57" />
@@ -1097,6 +1274,10 @@ export function ProjectileSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
         <div className="rounded-xl bg-[#FFFDF7] border border-[#C99A43]/40 p-3">Độ cao cực đại: <strong>{res.maxHeight} m</strong></div>
         <div className="rounded-xl bg-[#FFFDF7] border border-[#C99A43]/40 p-3">Thời gian bay: <strong>{res.flightDuration} s</strong></div>
         <div className="rounded-xl bg-[#FFFDF7] border border-[#C99A43]/40 p-3">v_x / v_y: <strong>{res.vx} / {res.vy}</strong></div>
+      </div>
+
+      <div className="rounded-xl bg-[#F4E4C1]/55 border border-[#C99A43]/60 p-3 text-xs sm:text-sm text-[#3B2D1F] leading-relaxed">
+        <strong>Giải thích Tam giác Vận tốc (Chuyển động Độc lập):</strong> Theo phương ngang (<span className="text-[#2B6CB0] font-semibold">mũi tên xanh v_x = {res.vx} m/s</span>) chuyển động thẳng đều vì không có trọng lực nằm ngang. Theo phương thẳng đứng (<span className="text-[#8C3B47] font-semibold">mũi tên đỏ v_y = {res.vy} m/s</span>) chịu trọng lực g hướng xuống nên chậm dần đến đỉnh rồi đổi dấu rơi nhanh dần!
       </div>
     </div>
   );
@@ -1229,28 +1410,43 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
               </text>
             </g>
 
-            {/* Light bulb */}
+            {/* Light bulb with glowing tungsten filament */}
             <g transform="translate(230, 38)">
               <circle cx="0" cy="0" r={22 + glow * 16} fill="#F6CD91" opacity={0.18 + glow * 0.5} />
               <circle cx="0" cy="0" r="18" fill={glow > 0.05 ? "#FFE599" : "#3A4B5C"} stroke="#FFF8E7" strokeWidth="2" />
+              <path d="M -6,4 Q -3,-6 0,2 Q 3,-6 6,4" fill="none" stroke={glow > 0.05 ? "#D97706" : "#9CA3AF"} strokeWidth="2" />
               <text x="0" y="34" textAnchor="middle" fill="#FFF8E7" fontSize="11" fontFamily="monospace">
                 {res.power} W
               </text>
             </g>
 
-            {/* Ammeter */}
-            <g transform="translate(362, 82)">
-              <circle cx="33" cy="24" r="24" fill="#FFF8E7" stroke="#C99A43" strokeWidth="3" />
-              <text x="33" y="29" textAnchor="middle" fill="#243447" fontSize="12" fontFamily="monospace" fontWeight="bold">
+            {/* Analog Brass Ammeter with live rotating needle */}
+            <g transform="translate(362, 76)">
+              <circle cx="33" cy="28" r="28" fill="#FFF8E7" stroke="#C99A43" strokeWidth="3" />
+              <path d="M 13 34 A 21 21 0 0 1 53 34" fill="none" stroke="#243447" strokeWidth="1.5" strokeDasharray="3 3" />
+              <line
+                x1="33"
+                y1="34"
+                x2={33 - 17 * Math.cos(Math.min(Math.PI, (res.current / 8) * Math.PI))}
+                y2={34 - 17 * Math.sin(Math.min(Math.PI, (res.current / 8) * Math.PI))}
+                stroke="#8C3B47"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <circle cx="33" cy="34" r="2.5" fill="#243447" />
+              <text x="33" y="48" textAnchor="middle" fill="#243447" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
                 {res.current}A
               </text>
             </g>
 
-            {/* Resistor topology matching Single / Series / Parallel */}
+            {/* Resistor topology matching Single / Series / Parallel + Color Bands */}
             {circuitMode === "single" && (
               <g transform="translate(172, 158)">
                 <rect x="0" y="0" width="116" height="34" rx="8" fill="#8C3B47" stroke="#FFF8E7" strokeWidth="2" />
-                <text x="58" y="22" textAnchor="middle" fill="#FFF8E7" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                <rect x="10" y="1" width="5" height="32" fill="#C99A43" />
+                <rect x="20" y="1" width="5" height="32" fill="#426B57" />
+                <rect x="98" y="1" width="5" height="32" fill="#F6CD91" />
+                <text x="61" y="22" textAnchor="middle" fill="#FFF8E7" fontSize="12" fontFamily="monospace" fontWeight="bold">
                   R₁ = {resistance} Ω
                 </text>
               </g>
@@ -1335,6 +1531,9 @@ export function OhmLawSim({ onTelemetry, onSaveRequest }: SimCallbacks) {
                 </>
               )}
             </div>
+            <p className="text-xs text-[#3B2D1F] pt-2 border-t border-[#C99A43]/35 leading-relaxed">
+              <strong>Mô hình Hạt Tải Điện (Tại sao?):</strong> Hiệu điện thế <strong>U = {voltage} V</strong> tạo điện trường đẩy các electron (chấm xanh) dịch chuyển qua mạng tinh thể điện trở. Mạch nối tiếp cộng dồn cản trở (<span className="font-mono">R_eq = R₁ + R₂</span>), còn mạch song song mở thêm nhánh phụ giúp tổng trở giảm xuống!
+            </p>
           </div>
         </div>
       </div>

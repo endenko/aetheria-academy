@@ -167,7 +167,7 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
   });
 
   test("Accessibility & Landmark audit across flagship routes", async ({ page }) => {
-    const auditRoutes = ["/", "/simulations/newton-second-law", "/formulas/newton-second-law", "/periodic-table", "/practice", "/academy"];
+    const auditRoutes = ["/", "/simulations/newton-second-law", "/formulas/newton-second-law", "/periodic-table", "/practice", "/academy", "/explore/stem-workshop"];
     for (const r of auditRoutes) {
       await page.goto(r);
       const h1Count = await page.locator("h1").count();
@@ -177,7 +177,7 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
     }
   });
 
-  test("All 51 routes respond HTTP 200 + Full-Stack API Persistence, Anti-Farming XP, Quiz, Classroom & Admin Audit", async ({ request }) => {
+  test("All 52 routes respond HTTP 200 + Full-Stack API Persistence, Anti-Farming XP, Quiz, Classroom & Admin Audit", async ({ request }) => {
     const routes = [
       "/", "/login", "/register", "/forgot-password", "/onboarding",
       "/dashboard", "/academy", "/library", "/subjects", "/physics",
@@ -191,6 +191,7 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
       "/tutor", "/progress", "/profile", "/classrooms", "/teacher",
       "/teacher/assignments", "/teacher/students", "/presentation",
       "/admin", "/admin/content", "/admin/simulations", "/settings",
+      "/explore/stem-workshop",
       "/explore/formula-to-world", "/explore/what-if", "/explore/time-machine",
       "/explore/formula-battle", "/explore/science-detective", "/explore/reverse-simulation",
       "/api/health",
@@ -622,6 +623,65 @@ test.describe("Aetheria Academy — Exhaustive E2E, Upgraded Simulations, API & 
     const notesJson = await (await request.get("/api/notebooks")).json();
     for (const n of notesJson.notes ?? []) {
       if (typeof n.title === "string" && n.title.startsWith("Giải đáp từ Lumi AI")) {
+        await request.delete(`/api/notebooks?id=${encodeURIComponent(n.id)}`);
+      }
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Hands-On STEM Practical Studio (4 Kits) & Upgraded Physics Cutaway Illustrations work interactively", async ({ page, request }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/explore/stem-workshop");
+    await expect(page.getByRole("heading", { level: 1, name: /Xưởng Thực hành STEM/i })).toBeVisible();
+
+    // Kit 1: Truss Bridge — test failure without truss vs engineer pass config
+    await page.getByRole("button", { name: /Thử lỗi: Không dùng giàn/i }).click();
+    await expect(page.getByText(/GÃY DẦM GIỮA NHỊP/i)).toBeVisible();
+    await page.getByRole("button", { name: /Cấu hình Chuẩn Kỹ sư/i }).click();
+    await expect(page.getByText(/✓ Vượt Thử thách: Tải ≥ 250kg/i)).toBeVisible();
+    await page.getByRole("button", { name: /Lưu Báo cáo/i }).click();
+    await expect(page.getByText(/Đã lưu bản vẽ & kết quả đo STEM/i)).toBeVisible();
+
+    // Kit 2: Water Rocket — optimize launch
+    await page.getByRole("button", { name: /2\. Tên Lửa Nước Áp Suất/i }).click();
+    await page.getByRole("button", { name: /Phóng tối ưu/i }).click();
+    await expect(page.getByText(/✓ Vượt Thử thách: Hmax ≥ 32 m/i)).toBeVisible();
+
+    // Kit 3: 5-Layer Water Filtration — inverted clog fault vs standard order
+    await page.getByRole("button", { name: /3\. Cột Lọc Nước 5 Tầng/i }).click();
+    await page.getByRole("button", { name: /Thử lỗi: Xếp ngược tầng/i }).click();
+    await expect(page.getByText(/Thứ tự tầng bị ngược!/i)).toBeVisible();
+    await page.getByRole("button", { name: /Sắp xếp Chuẩn STEM/i }).click();
+    await expect(page.getByText(/✓ Đạt chuẩn STEM!/i)).toBeVisible();
+
+    // Kit 4: Wind Turbine Generator — Betz efficiency & LED lighting
+    await page.getByRole("button", { name: /4\. Tuabin Gió Phát Điện/i }).click();
+    await page.getByRole("button", { name: /Cấu hình Hiệu suất cao/i }).click();
+    await expect(page.getByText(/✓ Vượt Thử thách: ≥ 10 LED/i)).toBeVisible();
+
+    // Upgraded Flagship Physics Cutaway & Why-It-Happens Guides
+    await page.goto("/simulations/free-fall");
+    await expect(page.getByRole("img", { name: /Ống rơi tự do có vector trọng lực và lực cản/i })).toBeVisible();
+    await expect(page.getByText(/VAN HÚT CHÂN KHÔNG/i)).toBeVisible();
+
+    await page.goto("/simulations/simple-pendulum");
+    await expect(page.getByRole("img", { name: /Con lắc đơn RK4 có thước đo góc và vector lực kéo về/i })).toBeVisible();
+    await expect(page.getByText(/Vì sao đổi khối lượng m mà chu kỳ T không đổi/i)).toBeVisible();
+
+    await page.goto("/simulations/projectile-motion");
+    await expect(page.getByRole("img", { name: /Quỹ đạo ném xiên bóng rổ với phân tích vận tốc vx và vy/i })).toBeVisible();
+    await expect(page.getByText(/Giải thích Tam giác Vận tốc/i)).toBeVisible();
+
+    await page.goto("/simulations/ohm-law");
+    await expect(page.getByText(/Mô hình Hạt Tải Điện/i)).toBeVisible();
+
+    // Clean up STEM-saved note via API
+    const notesJson = await (await request.get("/api/notebooks")).json();
+    for (const n of notesJson.notes ?? []) {
+      if (typeof n.title === "string" && n.title.startsWith("Báo cáo STEM")) {
         await request.delete(`/api/notebooks?id=${encodeURIComponent(n.id)}`);
       }
     }
